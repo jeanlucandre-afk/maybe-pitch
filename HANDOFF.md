@@ -47,7 +47,7 @@ node tools/build-deck.mjs        # after any change in src/ → regenerates inde
 ## Runtime features (`assets/deck.js`)
 
 - `video[data-play]`: restarts when its slide opens, pauses when it closes. `data-rate="2"` sets playback speed (walkthrough, slide 13).
-- `[data-tiktok="https://www.tiktok.com/@user/video/<id>"]`: embeds the TikTok player in that box while the slide is open; add `data-autoplay` to start it by itself (only the first one on slide 8 does). Needs internet at the venue.
+- `[data-tiktok="https://www.tiktok.com/@user/video/<id>"]`: embeds the TikTok player in that box while the slide is open; add `data-autoplay` to start it by itself (all three on slide 8 do). Needs internet at the venue.
 - Keys: ← → move, F full screen, P speaker notes, 1–9 jump.
 
 ## Sources used on the new slides
@@ -62,7 +62,7 @@ node tools/build-deck.mjs        # after any change in src/ → regenerates inde
 
 1. Check the three TikToks play on the live site (slide 8).
 2. Slide 7's phone feed also tells the six-minute story; drop that card if it feels repeated after slide 8.
-3. You asked for slide 8 as a collage (X post in front, TikToks fanned behind it like petals, tilted). Not done yet.
+3. Slide 8 collage is in `src/Slide00e3.dc.html`: X post large in front, no other text, three TikToks autoplaying behind it at uneven angles.
 4. Official DICE and Dr. Lipp logos in the prototype marketplace: needs `dice.fm` and `www.drlipp.com` allowed in the Claude environment's network settings, or drop the SVGs into `app/img/` yourself, then re-record the walkthrough (`node tools/walkthrough/record.mjs` with a server on :8765).
 
 ## For Boris

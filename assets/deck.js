@@ -182,9 +182,6 @@
   go(start >= 0 ? start : 0);
 
   // ---------- voice agent ----------
-  const agent = $('[data-agent]');
-  const agentBtns = Array.from(document.querySelectorAll('[data-agent-open]'));
-  const tip = document.getElementById('agent-tip');
   const screens = () => Array.from(document.querySelectorAll('[data-live]')).map((b) => b.dataset.live);
 
   const clientTools = {
@@ -210,33 +207,18 @@
     }
   };
 
-  function disableAgent() {
-    agentBtns.forEach((b) => { b.setAttribute('aria-disabled', 'true'); b.title = 'Agent not connected yet'; });
-    agentBtns.forEach((b) => b.addEventListener('click', (e) => e.preventDefault()));
-  }
-
-  if (!AGENT_ID) {
-    disableAgent();
-  } else {
-    tip.textContent = 'Talk to the MAYBE agent';
+  if (AGENT_ID) {
     const w = document.createElement('elevenlabs-convai');
     w.setAttribute('agent-id', AGENT_ID);
     w.setAttribute('variant', 'compact');
     document.body.appendChild(w);
     w.addEventListener('elevenlabs-convai:call', (event) => {
       event.detail.config.clientTools = clientTools;
-      agent.classList.add('is-on');
     });
     const sc = document.createElement('script');
     sc.src = WIDGET_SRC;
     sc.async = true;
-    sc.onerror = () => { tip.textContent = 'Agent could not load'; disableAgent(); };
     document.head.appendChild(sc);
-    agentBtns.forEach((b) => b.addEventListener('click', () => {
-      const root = w.shadowRoot;
-      const btn = root && root.querySelector('button[aria-label*="call" i], button[aria-label*="start" i], button');
-      if (btn) btn.click();
-    }));
   }
 
   window.MAYBE_DECK = { go, clientTools };
