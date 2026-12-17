@@ -92,6 +92,7 @@
     document.querySelectorAll('.cx-log').forEach(n => n.scrollTop = n.scrollHeight);
     if (crm.view === 'chat') seen[crm.chan] = thread(crm.chan).length;
     const q = $('#crmq'); if (q && q.value) search(q.value);
+    const cur = $('.cx-steps .cur'); if (cur) cur.parentNode.scrollLeft = cur.offsetLeft - cur.parentNode.offsetLeft - 60;
     opening = false; tick(); startAutotype();
   }
   function paint() {
@@ -153,8 +154,8 @@
   const TOOL_OF = { deal: 'pipeline', calls: 'contacts', tasks: 'contacts' };
   function nextAct() {
     const open = PIDS.find(p => ['ringing', 'live', 'wrap'].includes(phaseOf(p)));
-    if (open) return ISL.act(phaseOf(open) === 'wrap' ? 'Log the call' : 'Back to the call', `href="#call-${open}"`, { icon: 'phone' });
-    const nx = nextCall(); if (!nx) return ISL.act('See your review', 'href="#results"', { icon: 'flag' });
+    if (open) return ISL.act(phaseOf(open) === 'wrap' ? 'Log the call' : 'Back to call', `href="#call-${open}"`, { icon: 'phone' });
+    const nx = nextCall(); if (!nx) return ISL.act('Your review', 'href="#results"', { icon: 'flag' });
     const dial = sec => ISL.act(`Call ${fname(nx)}`, `href="#call-${nx}" data-dial="${nx}"`, { icon: 'phone', sec });
     return katrinWaits() ? dial(true) + ISL.act('Join Katrin', 'href="#debrief"', { icon: 'video' }) : dial(false);
   }
@@ -173,25 +174,24 @@
   /* ---------- the desk ---------- */
   const frontOf = () => crm.front || nextCall() || 'tom';
   const order = () => { const f = frontOf(); return [f, ...PIDS.filter(p => p !== f).sort((a, b) => doneOf(a) - doneOf(b))]; };
-  /* who looks out from behind the open sheet: the person it is about, if there is a drawing of them */
-  function peekOf() {
+  /* who the open sheet is about, if there is a drawing of them: they look out from behind it */
+  function aboutOf() {
     const v = view();
-    if (v === 'chat') return crm.chan === 'dm-katrin' || !crm.chan.startsWith('dm-') ? 'katrin' : frontOf();
-    if (v === 'deal') return W.deals[crm.deal] && W.deals[crm.deal].pid || frontOf();
-    if (v === 'inbox') { const m = crm.compose ? { from: crm.drafts['nm-to'] || crm.compose.to } : mails().find(x => x.id === crm.mail); return m && m.from && m.from !== 'you' && PEEP[m.from] ? m.from : frontOf(); }
-    return frontOf();
+    if (v === 'chat') return crm.chan === 'dm-katrin' || !crm.chan.startsWith('dm-') ? 'katrin' : '';
+    if (v === 'deal') return (W.deals[crm.deal] || W.deals.kranich).pid;
+    if (v === 'inbox') { const m = crm.compose ? { from: crm.drafts['nm-to'] || crm.compose.to } : mails().find(x => x.id === crm.mail); return m && PEEP[m.from] ? m.from : ''; }
   }
   const tagOf = pid => {
     const ph = phaseOf(pid), mail = pid === 'tom' && crm.tom && !crm.read.tom;
-    return `<b>${fname(pid)}</b>${ph === 'logged' ? `${ic('check', 15)}${esc((recOf(pid) || {}).outcome || 'Called')}` : ph === 'wrap' ? 'Not logged yet' : mail ? `${ic('mail', 15)}Emailed you` : nextCall() === pid ? 'Next call' : dueOf(pid)}`;
+    return `<b>${fname(pid)}</b>${ph === 'logged' ? `${ic('check', 15)}<span>${esc((recOf(pid) || {}).outcome || 'Called')}</span>` : ph === 'wrap' ? 'Not logged yet' : mail ? `${ic('mail', 15)}<span>Emailed you</span>` : nextCall() === pid ? 'Next call' : dueOf(pid)}`;
   };
   function people() {
-    const tool = view() !== 'home', o = order(), peek = tool ? peekOf() : '';
+    const tool = view() !== 'home', o = order(), about = tool && aboutOf(), peek = tool ? about || o[0] : ''; // nobody in particular: your next buyer, still waiting
     const body = (pid, cls, role = '') => `<i data-peep="${pid}" data-key="desk" data-smile="${pid === 'tom' || pid === 'katrin' ? .9 : .5}" ${role} data-cls="cx-p ${cls}"></i>`;
     const back = inner => `<button class="rm-press" data-view="home" aria-label="Back to your desk">${inner}</button>`;
     return `<div class="cx-q">${PIDS.map(pid => {
       const i = o.indexOf(pid);
-      if (tool) return peek === pid ? back(body(pid, 'peek')) : body(pid, `p${i} off tint`);
+      if (tool) return peek === pid ? back(body(pid, about ? 'peek' : 'peek tint')) : body(pid, `p${i} off tint`);
       return i ? `<button class="rm-press" data-front="${pid}" aria-label="${pname(pid)}, bring to the front">${body(pid, `p${i} tint`)}<span class="cx-tag t${i}">${tagOf(pid)}</span></button>` : body(pid, 'p0');
     }).join('')}${peek === 'katrin' ? back(body('katrin', 'peek', 'data-role="them"')) : body('katrin', 'peek off')}</div>`;
   }
@@ -237,7 +237,7 @@
     const turn = done ? `You called at ${atOf(pid) || wnow()}.` : `${['First', 'Second', 'Last'][i]} call, due ${dueOf(pid)}.`;
     return `<section class="cx-know" data-scroll="know"><div>
       <h1 class="cx-name">${p.name}</h1><p class="cx-co">${p.role} at ${p.co}, ${p.size} people in ${p.city}. ${turn} <span class="rm-ai">AI buyer</span></p>
-      ${pid === 'aylin' && katrinWaits() ? `<p class="cx-first">Katrin wants two minutes with you before this call. <a href="#debrief">Join her</a></p>` : ''}
+      ${pid === 'aylin' && katrinWaits() ? `<p class="cx-first">Katrin wants two minutes with you before this call. <a class="cx-ph" href="#call-aylin" data-dial="aylin">Call Aylin now</a></p>` : ''}
       ${done ? outcome(pid) : knows(pid)}
       <button class="cx-pill" data-view="deal" data-deal="${id}">${ic('bld', 18)}Everything on ${p.co}</button></div></section>`;
   }
@@ -386,7 +386,7 @@
     const now = stageOf(id), steps = [...STAGES, 'Won', ...([...STAGES, 'Won'].includes(now) ? [] : [now])], si = steps.indexOf(now), all = activity(id), mineTasks = tasks().filter(t => t.deal === id), at = i => i < si && si < 6 ? 'past' : i === si ? 'cur' : '';
     const tab = { Activity: all, Emails: all.filter(x => ['email', 'open', 'reply'].includes(x.kind)), Calls: all.filter(x => ['call', 'log'].includes(x.kind)), Notes: all.filter(x => x.kind === 'note' || x.kind === 'log'), Tasks: null }[crm.tab];
     const fact = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
-    return sheet('file', d.name, `<div class="cx-main" data-scroll="file-${id}">
+    return sheet('file', d.name, `<div class="cx-filed" data-scroll="whole-${id}"><div class="cx-main" data-scroll="file-${id}">
       <header class="cx-h"><div><h1>${d.name}</h1><p>${d.industry} in ${d.city}, ${d.seats} people</p></div>${mine && p && !canDial(pid) ? `<div class="cx-hr">${callBtn(pid)}</div>` : ''}</header>
       ${mine ? '' : `<p class="cx-first">${ic('lock', 18)}${pname(d.owner)} owns this deal. You can look, not edit.</p>`}
       <div class="cx-steps" role="group" aria-label="Stage of the deal">${steps.map((x, i) => mine ? `<button class="${at(i)}" data-stage="${x}" ${i === si ? 'aria-current="step"' : `title="Move to ${x}"`}>${x}</button>` : `<span class="${at(i)}">${x}</span>`).join('')}</div>
@@ -394,7 +394,7 @@
       ${crm.composer && crm.composer.deal === id ? composer() : ''}
       ${tab ? (tab.length ? `<ol class="cx-tl">${tab.map(x => actItem(x, id)).join('')}</ol>` : '<p class="cx-none">Nothing here yet.</p>') : mineTasks.length ? mineTasks.map(t => taskRow(t)).join('') : '<p class="cx-none">No open tasks.</p>'}</div>
      <aside class="cx-facts" data-scroll="facts-${id}"><div class="cx-from">${p ? av(d.pid, 52) : iniAv(c[0], 52)}<div><b>${c[0]}</b>${p ? AI : ''}<span>${c[1]}</span></div></div>
-      <dl>${p ? fact('Phone', p.phone) + fact('Email', p.email) : ''}${fact('Uses today', d.uses)}${d.others.map(o => fact('Also there', `${o[0]}, ${nice(o[1])}`)).join('')}${fact('Came from', nice(d.source))}${fact('Worth', `${eur(dealVal(d))} a year<span>${d.seats} seats at €29 a month</span>`)}${fact('Expected close', d.close)}${fact('Lead score', `${d.score}, ${d.score >= 70 ? 'warm' : d.score >= 45 ? 'engaged' : 'cold'}<span>${PV.rule}</span>`)}${mine ? '' : fact('Owner', pname(d.owner))}</dl></aside>`, 'cx-filed');
+      <dl>${p ? fact('Phone', p.phone) + fact('Email', p.email) : ''}${fact('Uses today', d.uses)}${d.others.map(o => fact('Also there', `${o[0]}, ${nice(o[1])}`)).join('')}${fact('Came from', nice(d.source))}${fact('Worth', `${eur(dealVal(d))} a year<span>${d.seats} seats at €29 a month</span>`)}${fact('Expected close', d.close)}${fact('Lead score', `${d.score}, ${d.score >= 70 ? 'warm' : d.score >= 45 ? 'engaged' : 'cold'}<span>${PV.rule}</span>`)}${mine ? '' : fact('Owner', pname(d.owner))}</dl></aside></div>`);
   }
 
   /* search everything: one box over contacts, calls and tasks */
@@ -455,7 +455,7 @@
     save(); paint();
   }
   function tomArrive(via) {
-    crm.tom = { at: Math.round(elapsed()), t: wnow(), via }; crm.fresh = 1;
+    crm.tom = { at: Math.round(elapsed()), t: wnow(), via };
     track('curveball.arrived', { via, world: crm.tom.t });
     notify({ who: 'tom', title: 'Tom Fischer', body: T.curveball ? T.curveball.subj : W.tomMail.s, go: { view: 'inbox', mail: 'tom' } }, via !== 'call');
     save(); paint();
@@ -545,13 +545,13 @@
     }
   });
   document.addEventListener('paste', e => { if (!onCrm()) return; const k = e.target.dataset && e.target.dataset.draft; track('clipboard.paste', { field: k || e.target.id || 'page', chars: ((e.clipboardData && e.clipboardData.getData('text')) || '').length }); });
-  /* Ctrl K finds anything from anywhere in the CRM; Esc puts the open tool away */
+  /* Ctrl K finds anything from anywhere in the CRM; Esc puts the open tool away (first in line, so one Esc never closes the map and the tool) */
   addEventListener('keydown', e => {
     if (!onCrm() || !$('#map').hidden) return;
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); if (!$('#crmq')) { openView({ view: 'contacts' }); paint(); } $('#crmq').focus(); }
     else if (e.key === 'Escape' && crm.notifOpen) { crm.notifOpen = false; paint(); }
     else if (e.key === 'Escape' && view() !== 'home') { openView({ view: 'home' }); paint(); }
-  });
+  }, true);
 
   function openView(ds) {
     const v = ds.view;
@@ -563,7 +563,7 @@
     if (v === 'inbox' && !ds.mail) { extra.mail = null; }
     if (v === 'deal' && crm.composer && crm.composer.deal !== (ds.deal || crm.deal)) extra.composer = null;
     go(v, extra);
-    if (ds.mail && !crm.read[ds.mail]) { crm.read[ds.mail] = true; track(ds.mail === 'tom' ? 'curveball.opened' : 'email.opened', { mail: ds.mail, secsAfterArrival: ds.mail === 'tom' && crm.tom ? Math.round(elapsed()) - crm.tom.at : undefined, beforeCall: !callDone() }); if (ds.mail === 'tom') crm.fresh = 0; }
+    if (ds.mail && !crm.read[ds.mail]) { crm.read[ds.mail] = true; track(ds.mail === 'tom' ? 'curveball.opened' : 'email.opened', { mail: ds.mail, secsAfterArrival: ds.mail === 'tom' && crm.tom ? Math.round(elapsed()) - crm.tom.at : undefined, beforeCall: !callDone() }); }
     if (ds.mail === 'sam' || ds.mail === 'katrin') crm.research[ds.mail === 'sam' ? 'handover' : 'brief'] = 1;
     const label = v + (ds.deal ? ':' + ds.deal : ds.chan ? ':' + ds.chan : ds.mail ? ':' + ds.mail : '');
     if (!crm.dialAt) crm.research.views.push(label);
