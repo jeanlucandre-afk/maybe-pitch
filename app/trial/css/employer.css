@@ -93,7 +93,7 @@
 .e-room .e-l{font-size:17px;line-height:1.42;margin-top:6px;max-width:38em;text-wrap:pretty;letter-spacing:-.012em}
 .e-room .e-mo.big .e-l{margin-top:10px}.e-room .e-mo.big .e-l.them{font-size:19px}.e-room .e-mo.big .e-l.you{font-size:clamp(20px,1.6vw,24px);line-height:1.28;font-weight:620;letter-spacing:-.028em}
 .e-room .e-mo.on .e-l.them{color:var(--lil)}.e-room .e-l.you .e-res{font-size:17px;letter-spacing:-.01em}
-.e-room .e-l.facts{display:flex;flex-wrap:wrap;gap:2px 0}.e-room .e-l.facts span+span{border-left:2px solid rgba(255,255,255,.28);margin-left:12px;padding-left:12px}
+.e-room .e-l.facts{display:flex;flex-wrap:wrap;gap:2px 0}.e-room .e-l.facts .pv{margin-left:6px}.e-room .e-l.facts>span+span{border-left:2px solid rgba(255,255,255,.28);margin-left:12px;padding-left:12px}
 .e-room .e-l.flag{color:var(--no-d);font-weight:600}.e-room .e-l.res{font-weight:620;color:var(--lil)}.e-room .e-l.res.ok{color:var(--ok-d)}.e-room .e-l.res.no{color:var(--no-d)}
 .e-room .e-l.src{font-size:15px;color:var(--lil)}.e-room .e-l.src .pv{margin-right:7px}
 .e-room .e-at{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 11px 0 8px;border:0;border-radius:14px;background:rgba(255,255,255,.16);font-size:14px;font-weight:600;letter-spacing:0;position:relative;z-index:1;vertical-align:2px;white-space:nowrap}.e-room .e-at:hover{background:var(--lime);color:#0b0b0f}
@@ -192,7 +192,7 @@
 .e-room .e-tbl .e-asktd{white-space:normal;min-width:180px;max-width:230px;font-size:15px;line-height:1.35}.e-room .e-tbl tr.click{cursor:pointer}.e-room .e-tbl tr.click:hover td{background:var(--lav2)}.e-room .e-tbl tr.sel td{background:#f8ffd9}
 .e-room .e-cellwho{display:flex;align-items:center;gap:12px;font-weight:620}.e-room .e-cellwho a{text-decoration:none}.e-room .e-cellwho a:hover{text-decoration:underline;text-underline-offset:3px}.e-room .e-cellwho small{display:block;color:var(--mut);font-weight:500;font-size:14.5px}.e-room .e-cellwho .e-smp,.e-room .e-cellwho .e-live{color:var(--mut);opacity:1}
 .e-room .e-num .pv{display:flex;font-size:13px;letter-spacing:0;font-weight:500}.e-room .e-num{font-size:21px;font-weight:720;letter-spacing:-.04em}
-.e-room .e-check{width:28px;height:28px;border:2px solid #b9b9c2;border-radius:9px;background:#fff;display:grid;place-items:center;padding:0;flex:none}.e-room .e-check.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.e-room .e-check{width:28px;height:28px;border:2px solid #b9b9c2;border-radius:9px;background:#fff;display:grid;place-items:center;padding:0;flex:none}.e-room .e-check:disabled{opacity:.35}.e-room .e-check.on{background:var(--violet);border-color:var(--violet);color:#fff}
 .e-room .e-empty{color:var(--mut);padding:26px 0}
 .e-room .e-cell{display:inline-grid;place-items:center;min-width:64px;height:36px;border:0;border-radius:11px;background:var(--lav2);font-weight:620;color:var(--ink2)}.e-room .e-cell.ok{background:#dcfce7;color:#14532d}.e-room .e-cell.mid{background:#fef3c7;color:#713f12}.e-room .e-cell.no{background:#fee2e2;color:#7f1d1d}.e-room button.e-cell:hover{box-shadow:inset 0 0 0 2px currentColor}.e-room .e-cell.ic{min-width:48px}
 .e-room .e-med td{color:var(--mut)}
@@ -226,6 +226,7 @@
   /* the candidate: one page that scrolls, the line of the hour stays on top */
   .screen.e-room.e-ca{display:block;overflow:hidden auto;overscroll-behavior:contain}.screen.e-room.e-ca.has-sheet{overflow:hidden}
   .e-room.e-ca::after{content:"";position:fixed;z-index:3;left:0;right:0;bottom:0;height:calc(var(--isl) + 46px);background:linear-gradient(transparent,var(--violet3) 62%);pointer-events:none}
+  .e-room.e-ca.has-sheet .e-left,.e-room.e-ca.has-sheet .e-choice{visibility:hidden}
   .e-room .e-one{left:85%;top:70px;bottom:auto;height:282px;z-index:1}
   .e-room .e-left{position:relative;left:auto;top:auto;width:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0}.e-room .e-left h1{font-size:38px;margin-top:8px}.e-room .e-left h1 small{display:block;margin:6px 0 0;font-size:19px}.e-room .e-sub{font-size:15px;margin-top:6px}
   .e-room .e-verdict{font-size:16px;margin-top:10px;max-width:56vw}.e-room .e-pair{margin-top:12px;gap:14px}.e-room .e-pair>div+div{padding-left:14px}.e-room .e-pair dd{font-size:30px}.e-room .e-pair dt{font-size:14.5px}.e-room .e-pair .pv{font-size:13px}
@@ -233,7 +234,7 @@
   .e-room .e-track{position:sticky;left:auto;right:auto;top:0;margin:14px 0 0;padding:16px 16px 10px;background:var(--violet3);border-radius:26px 26px 0 0;z-index:4}.e-room .e-rail{height:30px}.e-room .e-rail::before{top:14px}.e-room .e-seg{height:30px;border-radius:9px;min-width:20px}.e-room .e-seg .e-face{width:24px;height:24px;margin:6px -12px 0;clip-path:inset(-8px 1px 0 -3px)}.e-room .e-tick{top:0}.e-room .e-scale{margin-top:5px}
   .e-room .e-hour{position:relative;left:auto;top:auto;bottom:auto;overflow:visible;padding:6px 16px 0;background:var(--violet3);-webkit-mask-image:none;mask-image:none}.e-room .e-hour ol{padding-bottom:calc(var(--isl) + 40vh)}
   .e-room .e-mo{grid-template-columns:42px 40px minmax(0,1fr);column-gap:9px;padding:11px 0}.e-room .e-mo::before{left:70px}.e-room .e-time{font-size:14px}.e-room .e-node .e-face,.e-room .e-mo.big .e-node .e-face{width:38px;height:38px;margin-top:-7px}.e-room .e-mo.big .e-time{padding-top:7px}
-  .e-room .e-mo h3{font-size:19px}.e-room .e-mo.big h3{font-size:28px}.e-room .e-l{font-size:16px}.e-room .e-mo.big .e-l.them{font-size:16.5px}.e-room .e-mo.big .e-l.you{font-size:19px}.e-room .e-l.facts{display:block}.e-room .e-l.facts span{display:block}.e-room .e-l.facts span+span{border:0;margin:0;padding:0}.e-room .e-div{margin:8px 0 14px 100px}
+  .e-room .e-mo h3{font-size:19px}.e-room .e-mo.big h3{font-size:28px}.e-room .e-l{font-size:16px}.e-room .e-mo.big .e-l.them{font-size:16.5px}.e-room .e-mo.big .e-l.you{font-size:19px}.e-room .e-l.facts{display:block}.e-room .e-l.facts>span{display:block}.e-room .e-l.facts>span+span{border:0;margin:0;padding:0}.e-room .e-div{margin:8px 0 14px 100px}
   /* a sheet fills the screen above the island, and scrolls as one */
   .e-room .e-sh,.e-room .e-sh-side,.e-room .e-sh-side.l,.e-room .e-sh-side.r{position:fixed;left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100dvh - var(--isl) - 10px);display:block;overflow:auto;overscroll-behavior:contain;border-radius:22px}
   .e-room .e-sh-h{padding:18px 16px 0;gap:12px}.e-room .e-sh-h h2{font-size:27px}.e-room .e-sh-h .e-face.xl{width:52px;height:52px}.e-room .e-x{position:fixed;top:20px;right:22px;z-index:3;background:#fff;box-shadow:0 4px 16px rgba(30,10,80,.18)}.e-room .e-sh-t{padding-right:56px}
