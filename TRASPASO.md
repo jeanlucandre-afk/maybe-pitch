@@ -5,11 +5,15 @@
 
 ## Qué pidió Boris (por orden)
 1. Diseño 4 = el 3 corregido: serio, retratos pequeños, papel y blanco, datos y procedencia. Muestra de 3 pantallas: hecha.
-2. Portada nueva para empresas («See the work, not the CV»): hecha (`js/cover-pro.js`). No dijo que no; el encargo siguiente la da por buena.
+2. Portada nueva para empresas («See the work, not the CV»): se hizo y Boris la RETIRÓ (punto 4). `js/cover-pro.js` borrado; queda en el historial (`5d29366`).
 3. 18-dic, tras probarlo en vivo: navegación «súper confusa» → barra SUPERIOR fija igual en todas las pantallas con los nombres de Luc
    (Overview | Candidate: Onboarding · CRM · Live call · 1:1 · Results | Company: Cohort · Candidate | Presenter), acciones dentro de
    cada pantalla, una línea que diga qué es cada pantalla; y dejar EVIDENTE que el resultado llega al final (candado en la barra,
    tarjeta neutra al colgar, estado claro si se abre Results antes). Aplicar a TODAS las pantallas.
+
+4. 18-dic 01:00, corrección: SIN portada ni «Overview». La demo es el software: la raíz abre `#onboarding`, como en Luc. La barra
+   queda: Candidate (Onboarding · CRM · Live call · 1:1 · Results) | Company (Cohort · Candidate) | Presenter. La bienvenida de
+   Katrin: su mensaje centrado y protagonista, sobrio, con subtítulos y su voz; sin columna lateral (avisado a D).
 
 ## Hecho (commits en `boris/serio`)
 - `aaa4d29` barra superior (`js/nav-pro.js`, `css/nav-pro.css`), menú Presenter pequeño, `PRO.hour()`, `PRO.next()`, `PRO.head()`,

@@ -25,11 +25,13 @@ The client is the company that hires. The screen must read as a business tool in
 
 `index.html` has a fixed top bar (`#top`, painted by `js/nav-pro.js`), the same on every screen:
 
-`MAYBE · Overview | Candidate: Onboarding · CRM · Live call · 1:1 · Results | Company: Cohort · Candidate | Presenter`
+`MAYBE | Candidate: Onboarding · CRM · Live call · 1:1 · Results | Company: Cohort · Candidate | Presenter`
+
+There is no cover or "Overview" page (Boris, 18 Dec): the demo is the software. `/app/trial/` opens `#onboarding`, as in Luc's design. The product has to look serious by itself, not through a page that presents it.
 
 - These names are Luc's. Use exactly these in titles and buttons: Onboarding, CRM, Live call, 1:1, Results, Cohort, Candidate. Not "Welcome", "Accounts", "Feedback", "Review", "Your desk".
 - The bar shows what is done (green check), where you are (violet), what is pending, and Results locked "after your 3 calls".
-- Height: `var(--top)` (56 px; 96 px in two rows under 1230 px wide). `#app` already starts below it.
+- Height: `var(--top)` (56 px; 96 px in two rows under 1152 px wide). `#app` already starts below it.
 - Presenter tools (load a sample hour, start over, the made-up-data note) live only in the Presenter button. Do not repeat them.
 - Do not add a logo, a second navigation, a stepper of the hour, or a bar at the bottom.
 
@@ -52,7 +54,7 @@ The client is the company that hires. The screen must read as a business tool in
 
 Shared pieces (styles in `css/pro.css` and `css/nav-pro.css`): `.p-card` (with `>header`), `.p-head`, `.p-facts` (a `dl` of label and value), `.p-status`, `.p-mut`, `.p-note`, `.p-link`, `.btn`, `.btn.ghost`, `.p-tool`, `.rm-tabs` (segmented tabs), `.rm-ai` (the "AI buyer" / "AI manager" tag), `.p-tiles` + `.p-tile` (video tiles), `PRO.bar(value)`, `PRO.lanes(turns, len, { focus, buyer })`, `canvas[data-wave="them|you"]` and `em[data-state="them|you"]` (drawn from your screen's `voice()`).
 
-Finished examples to copy from: `js/call-pro.js` (Live call), `js/review-pro.js` (Results, also the locked state), `js/company-pro.js` (Cohort), `js/cover-pro.js` (Overview).
+Finished examples to copy from: `js/call-pro.js` (Live call), `js/review-pro.js` (Results, also the locked state), `js/company-pro.js` (Cohort).
 
 ## Results come after the hour, and the screen says so
 
