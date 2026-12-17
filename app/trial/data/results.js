@@ -22,7 +22,7 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
       ] },
       'Call 2 · Aylin': { buyer: 'aylin', len: '4:12', at: '20:05', lines: [
         ['00:03', 'Aylin', 'Aylin. I have a lot going on, so quickly please.'],
-        ['00:05', 'You', 'I know you\'re busy. Can I ask two quick questions first?', 'good', 'Used Katrin\'s feedback from the 1:1'],
+        ['00:05', 'You', 'Understood. What would make this call worth it for you?', 'good', 'Used Katrin\'s feedback: a question before answering her push-back'],
         ['00:09', 'Aylin', 'You have four minutes.'],
         ['00:14', 'You', 'How do you staff 12 events at once today?', 'good', 'Discovery: open question'],
         ['00:22', 'Aylin', 'Freelancers, a big sheet, and a lot of phone calls.'],
@@ -45,7 +45,7 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
       '1:1s · Katrin': { buyer: 'katrin', len: '6:20', at: '17:02', coaching: true, lines: [
         ['00:02', 'Katrin', 'Okay, call one done. How did that feel, 1 to 5?'],
         ['00:08', 'You', 'A 3. I rushed the part where I showed the product.', 'good', 'Honest self-assessment'],
-        ['00:30', 'Katrin', 'One thing for the next call: ask two questions before you show anything.'],
+        ['00:30', 'Katrin', 'One thing for the next call: when a buyer pushes back, ask one question before you answer it.'],
         ['00:44', 'You', 'Should I still mention the sheet import early?'],
         ['00:50', 'Katrin', 'Only once you know it fixes their problem.'],
         ['25:10', 'Katrin', 'Last thing: brief the next hire in three sentences.'],
@@ -75,7 +75,7 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
     },
     /* each line links to a moment: [text, call, time] */
     well: [
-      ['Asked two questions before showing anything on Aylin\'s call, right after Katrin\'s tip', 'Call 2 · Aylin', '00:05'],
+      ['Asked Aylin a question before answering her push-back, right after Katrin\'s tip', 'Call 2 · Aylin', '00:05'],
       ['Used Jonas\'s word "mostly" to get to the real pain', 'Call 1 · Jonas', '00:20'],
       ['Ended Jonas\'s call with a day, a time and both decision makers', 'Call 1 · Jonas', '00:58'],
     ],
@@ -84,7 +84,8 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
       ['Call 3 ended with "I\'ll send info" instead of a time', 'Call 3 · Tom', '04:40'],
       ['52 seconds without a question on Aylin\'s call; aim for under 45', 'Call 2 · Aylin', '02:55'],
     ],
-    practise: 'When someone hesitates on price, ask one question about what the problem costs them before you say a number. Then end with a time, not an email.',
+    /* Katrin's one piece of feedback (agent brief, section 09). The same sentence in the 1:1, here and on the employer side. */
+    practise: 'When a buyer pushes back, ask one question before you answer it.',
     /* analytics tiles: [label, shown value, numeric value, scale min, scale max, good low, good high, note] */
     analytics: [
       ['Talk / listen', '44 / 56%', 44, 0, 100, 40, 50, 'Your share of talking, all 3 calls'],
@@ -98,7 +99,7 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
     progress: [['Questions before your first pitch', [0, 3, 1]], ['Seconds to your first question', [12, 5, 28]]],
     objections: [
       ['"We tried a tool, nobody updated it"', 'Asked who owned updates, then offered the sheet import', 'Handled', 'Call 1 · Jonas', '00:41'],
-      ['"You have four minutes"', 'Asked for two questions and kept it short', 'Handled', 'Call 2 · Aylin', '00:09'],
+      ['"You have four minutes"', 'Asked what would make it worth her time, then kept it short', 'Handled', 'Call 2 · Aylin', '00:09'],
       ['"Is this even worth it for nine people?"', 'Gave the price, no question back', 'Missed', 'Call 3 · Tom', '00:28'],
       ['"I\'d need to think about it"', 'Offered to send info, no time agreed', 'Missed', 'Call 3 · Tom', '02:10'],
     ],
