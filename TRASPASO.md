@@ -8,7 +8,7 @@ Base del método: `investigacion-hyperbound-2026-12-17.md`, sección 08 (resulta
 - Servidor local con la API: `node tools/serve-trial.js` → http://localhost:8792/app/trial/ (lee `.env.local`; recoge la clave sin reiniciar).
 - Sin voz: en la consola del navegador `MAYBE_HOUR.simulate('good')` (o `'average'`, `'bad'`, o `['jonas-good','aylin-average','tom-bad']`)
   dispara `call:ended` con las transcripciones de `app/trial/data/test-calls.js`. Luego `#results`, `#employer`, `#candidate-live`.
-- Pruebas sin gasto: `node --test api/_grade/grade.test.js` (26 en verde).
+- Pruebas sin gasto: `node --test api/_grade/grade.test.js` (31 en verde).
 - Prueba con IA real (gasta): `node api/_grade/live-check.js` (9 llamadas × 3; pasa si resultado, alertas y coachability coinciden y se repiten).
 
 ## Hecho (commits)
@@ -16,6 +16,12 @@ Base del método: `investigacion-hyperbound-2026-12-17.md`, sección 08 (resulta
 - f7acc01 `js/hour.js` (escucha `call:ended`), Katrin con IA en `#debrief`, `#results` con datos reales; consejo unificado en `data/results.js`.
 - 4d4e63d `#employer`/`#candidate-live` reales: llamada a llamada, alertas, coachability con citas, notas vs transcripción, mercado (`api/market-review.js`).
 - 7bd9312, 76b1105, f1bf0df: frases sin IA en 2.ª persona, columna coach en vivo, servidor con clave en caliente, respaldo sin red.
+- d4649be Paquetes 1 y 3 del chat C: rúbrica de Plotline (5 secciones, 18 comprobaciones met/partial/missed/no aplica, mismos ids
+  para los 3 compradores), resultado y coachability por código, alertas por regla + IA, CRM contra la llamada, corrección por la
+  empresa (lógica), adaptador de resultados con bien/mejorar/practica por regla fija, cifras con rango y fuente, curva de la hora.
+  Más 8 de los 9 hallazgos de la revisión independiente (llamadas repetidas, citas de una palabra, día/hora solo donde se acordó…).
+- 94c5fcb Paquete 4: orden por nota con el resultado al lado, motivo obligatorio al invitar, cuadrícula candidato × etapa,
+  ficha por llamada con Edit (motivo obligatorio, registro `score_override`), dónde intervenir / qué reforzar, integridad.
 
 ## Contrato con el chat A
 `document.dispatchEvent(new CustomEvent('call:ended', { detail: { prospect, mode, startedAt, durationMs, endedBy, turns, whispers, notes, disposition } }))`
@@ -28,10 +34,14 @@ Si el registro en el CRM (`call.disposition`, con `prospect` si no es Jonas) lle
 
 ## Falta
 - [ ] Prueba con IA real: espera a que Boris ponga `OPENAI_API_KEY` en `.env.local`.
-- [ ] Revisión independiente del código (en curso) y corregir lo que salga.
+- [x] Revisión independiente del código: 9 hallazgos, todos corregidos (d4649be, 94c5fcb).
+- [ ] Reproductor de audio en `#results` y `#candidate-live` cuando A tenga `recording` + `TRIAL_AUDIO.url(id)`.
 - [ ] Recorrido final en navegador 1440/375, claro/oscuro, con IA real.
 
 ## Decisiones
+- «A medias» = 0,5 (paquete 1, 3.1), no 0.
+- «Practica esto» en resultados = el tip de la comprobación fallada que más pesa (paquete 3); el consejo de Katrin sigue siendo
+  el del brief y es la comprobación `asked_before_answering` (coachability).
 - Consejo de Katrin único: «When a buyer pushes back, ask one question before you answer it.» (brief, 09). Unificado en
   `data/results.js` y en el texto de coachability de `js/employer.js`.
 - Modelo: `OPENAI_GRADE_MODEL` o `OPENAI_REVIEW_MODEL` o `gpt-6.1-terra`, temperatura 0 si el modelo la acepta.
