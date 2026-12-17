@@ -46,6 +46,6 @@ Si el registro en el CRM (`call.disposition`, con `prospect` si no es Jonas) lle
   `data/results.js` y en el texto de coachability de `js/employer.js`.
 - Modelo: `OPENAI_GRADE_MODEL` o `OPENAI_REVIEW_MODEL` o `gpt-6.1-terra`, temperatura 0 si el modelo la acepta.
 - Plazo por petición 9 s (cabe en los 10 s por defecto de Vercel); a los 4,5 s sale una petición gemela.
-- Resultado = código (Booked si hay día y hora dichos en la llamada; Advanced si salió el dolor o se acordó email/prueba/llamada sin hora).
+- Resultado = código (paquete 1, 3.6): Booked si se acordó demo o llamada con día y hora dichos donde se acordó; Advanced si se acordó prueba o email, o salió el dolor; si no, Not advanced.
 - «How they work» del candidato en vivo: no se puntúa (no hay datos); se dice así en pantalla.
 - La nota de Katrin para la empresa del candidato en vivo la escribe el código con los hechos de la hora, sin veredicto.
