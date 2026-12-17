@@ -839,7 +839,7 @@ describe('server', () => {
         assert.equal(session.audio.input.transcription.model, 'gpt-4o-transcribe', 'works with semantic_vad');
         assert.equal(session.audio.input.transcription.prompt, BUYERS[prospect].context);
         assert.equal(session.model, 'gpt-realtime-2.1');
-        assert.deepEqual(session.reasoning, { effort: 'low' });
+        assert.deepEqual(session.reasoning, { effort: 'minimal' });
         assert.deepEqual(session.audio.input.turn_detection, { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 650, create_response: true, interrupt_response: true });
         assert.match(res.body.buyerVersion, /^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$/);
       });

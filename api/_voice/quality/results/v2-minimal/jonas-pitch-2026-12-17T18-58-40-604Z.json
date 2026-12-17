@@ -1,0 +1,933 @@
+{
+ "id": "jonas-pitch",
+ "prospect": "jonas",
+ "path": "pitches before asking",
+ "expect": {
+  "endReason": [
+   "declined",
+   "rep_hung_up"
+  ],
+  "agreed": false,
+  "vague": true
+ },
+ "at": "2026-12-17T18:58:40.587Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 28,
+ "rep": [
+  {
+   "text": "Hi Jonas, Plotline here. Plotline has a capacity view, freelancer booking and Slack alerts, and honestly it does everything, even time tracking. Can I book you a demo on Thursday at 10?",
+   "kind": "say",
+   "t0": 1776,
+   "t1": 14779,
+   "seconds": 13,
+   "gapMs": 0
+  },
+  {
+   "text": "Yes, sorry, I am here.",
+   "kind": "answer",
+   "t0": 27239,
+   "t1": 30237,
+   "seconds": 3,
+   "gapMs": 0
+  },
+  {
+   "text": "What do you need to hear to say yes?",
+   "kind": "say",
+   "t0": 43346,
+   "t1": 46098,
+   "seconds": 2.8,
+   "gapMs": 0
+  },
+  {
+   "text": "Come on, it is really good, everyone loves it. Just give it a try. Thursday at 10?",
+   "kind": "say",
+   "t0": 54042,
+   "t1": 60688,
+   "seconds": 6.6,
+   "gapMs": 0
+  },
+  {
+   "text": "Okay, I will send you something.",
+   "kind": "say",
+   "t0": 66883,
+   "t1": 69700,
+   "seconds": 2.8,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 312,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-0c9ee482"
+  },
+  {
+   "at": 9,
+   "name": "media"
+  },
+  {
+   "at": 572,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 572,
+   "name": "turn",
+   "id": "item_EwAxESD3IsDE6yaQlbrqb",
+   "speaker": "prospect",
+   "text": "K",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 578,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 583,
+   "name": "turn",
+   "id": "item_EwAxESD3IsDE6yaQlbrqb",
+   "speaker": "prospect",
+   "text": "Kranich Studio, Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 584,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 586,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 712,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1057,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1514,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1616,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1776,
+   "name": "remoteOff"
+  },
+  {
+   "at": 6217,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 7397,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 13717,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 14616,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 23624,
+   "name": "turn",
+   "id": "item_EwAxeKHPF3fjFUjpV3eZs",
+   "speaker": "prospect",
+   "text": "Hello",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 23817,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 24225,
+   "name": "turn",
+   "id": "item_EwAxeKHPF3fjFUjpV3eZs",
+   "speaker": "prospect",
+   "text": "Hello? Still there?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 26078,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 26856,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 27138,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27416,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 27856,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 27936,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28337,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30117,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 30549,
+   "name": "turn",
+   "id": "item_EwAxhmIhMhffyNef0mtOg",
+   "speaker": "candidate",
+   "text": "Yes",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 30824,
+   "name": "turn",
+   "id": "item_EwAxhmIhMhffyNef0mtOg",
+   "speaker": "candidate",
+   "text": "Yes, sorry, I am here.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 30938,
+   "name": "drop"
+  },
+  {
+   "at": 39460,
+   "name": "turn",
+   "id": "item_EwAxuG3axefKdsyNJLObh",
+   "speaker": "prospect",
+   "text": "Hello",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 39820,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 40102,
+   "name": "turn",
+   "id": "item_EwAxuG3axefKdsyNJLObh",
+   "speaker": "prospect",
+   "text": "Hello? Still there?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 40776,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 41156,
+   "name": "remoteOff"
+  },
+  {
+   "at": 41916,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 42016,
+   "name": "remoteOff"
+  },
+  {
+   "at": 42154,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 42398,
+   "name": "remoteOff"
+  },
+  {
+   "at": 43516,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 46716,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 47143,
+   "name": "turn",
+   "id": "item_EwAxxQCUZ0nW883GOS7bI",
+   "speaker": "candidate",
+   "text": "What",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 47321,
+   "name": "turn",
+   "id": "item_EwAy2vy7wLYh4WTb2snfk",
+   "speaker": "prospect",
+   "text": "You",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 47421,
+   "name": "turn",
+   "id": "item_EwAxxQCUZ0nW883GOS7bI",
+   "speaker": "candidate",
+   "text": "What do you need to hear to say yes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 47557,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 48096,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 48216,
+   "name": "remoteOff"
+  },
+  {
+   "at": 48656,
+   "name": "remoteOff"
+  },
+  {
+   "at": 49021,
+   "name": "turn",
+   "id": "item_EwAy2vy7wLYh4WTb2snfk",
+   "speaker": "prospect",
+   "text": "You called me. You tell me. I’m just trying to see if it fits how we actually work.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 49217,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 49676,
+   "name": "remoteOff"
+  },
+  {
+   "at": 50557,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 50816,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51356,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51477,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51716,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51796,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52136,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52496,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52596,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52858,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 54217,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 60916,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 61376,
+   "name": "turn",
+   "id": "item_EwAy8oQUdYYsa02JpZ353",
+   "speaker": "candidate",
+   "text": "Come",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 61703,
+   "name": "turn",
+   "id": "item_EwAy8oQUdYYsa02JpZ353",
+   "speaker": "candidate",
+   "text": "Come on, it is really good. Everyone loves it. Just give it a try. Thursday at 10?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 61943,
+   "name": "turn",
+   "id": "item_EwAyGaLpquAXXZQAvlWus",
+   "speaker": "prospect",
+   "text": "Send",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 62142,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 62356,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 62764,
+   "name": "turn",
+   "id": "item_EwAyGaLpquAXXZQAvlWus",
+   "speaker": "prospect",
+   "text": "Send me something first. Then I’ll take a look.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 63057,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63236,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63556,
+   "name": "remoteOff"
+  },
+  {
+   "at": 64536,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 64877,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65096,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65703,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 67417,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 70123,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 70653,
+   "name": "turn",
+   "id": "item_EwAyLBUjnk2s6GyyKRkxo",
+   "speaker": "candidate",
+   "text": "Okay",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 75505,
+   "name": "turn",
+   "id": "item_EwAyLBUjnk2s6GyyKRkxo",
+   "speaker": "candidate",
+   "text": "Okay, I will send you something.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 75611,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 75611,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 75855,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 75509,
+  "buyerVersion": "2026-12-17-0c9ee482",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 3962,
+     "what": "response.created",
+     "id": "resp_EwAxE99I8D2oJuvotP029",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 578,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAxE99I8D2oJuvotP029"
+    },
+    {
+     "at": 584,
+     "what": "response.done",
+     "id": "resp_EwAxE99I8D2oJuvotP029",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 584,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAxE99I8D2oJuvotP029"
+    },
+    {
+     "at": 6217,
+     "what": "localStart"
+    },
+    {
+     "at": 7397,
+     "what": "localBlip"
+    },
+    {
+     "at": 13717,
+     "what": "localStart"
+    },
+    {
+     "at": 14616,
+     "what": "localBlip"
+    },
+    {
+     "at": 23177,
+     "what": "response.created",
+     "id": "resp_EwAxewbA7yTV9CHyQEIcv",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 23817,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAxewbA7yTV9CHyQEIcv"
+    },
+    {
+     "at": 24226,
+     "what": "response.done",
+     "id": "resp_EwAxewbA7yTV9CHyQEIcv",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 26078,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAxewbA7yTV9CHyQEIcv"
+    },
+    {
+     "at": 27416,
+     "what": "localStart"
+    },
+    {
+     "at": 30117,
+     "what": "localEnd"
+    },
+    {
+     "at": 30289,
+     "what": "input_audio_buffer.committed",
+     "item": "item_EwAxhmIhMhffyNef0mtOg"
+    },
+    {
+     "at": 30298,
+     "what": "response.created",
+     "id": "resp_EwAxlrrMhamT4qLZy6mw5",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 30938,
+     "what": "response.done",
+     "id": "resp_EwAxlrrMhamT4qLZy6mw5",
+     "status": "completed",
+     "out": "wait_for_user"
+    },
+    {
+     "at": 39181,
+     "what": "response.created",
+     "id": "resp_EwAxu0pNXzSBnhejpT1Xw",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 39820,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAxu0pNXzSBnhejpT1Xw"
+    },
+    {
+     "at": 40104,
+     "what": "response.done",
+     "id": "resp_EwAxu0pNXzSBnhejpT1Xw",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 42153,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAxu0pNXzSBnhejpT1Xw"
+    },
+    {
+     "at": 43516,
+     "what": "localStart"
+    },
+    {
+     "at": 46717,
+     "what": "localEnd"
+    },
+    {
+     "at": 46870,
+     "what": "input_audio_buffer.committed",
+     "item": "item_EwAxxQCUZ0nW883GOS7bI"
+    },
+    {
+     "at": 46881,
+     "what": "response.created",
+     "id": "resp_EwAy29gNuFybaXJDhebcV",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 47557,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAy29gNuFybaXJDhebcV"
+    },
+    {
+     "at": 49022,
+     "what": "response.done",
+     "id": "resp_EwAy29gNuFybaXJDhebcV",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 52858,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAy29gNuFybaXJDhebcV"
+    },
+    {
+     "at": 54217,
+     "what": "localStart"
+    },
+    {
+     "at": 60917,
+     "what": "localEnd"
+    },
+    {
+     "at": 61101,
+     "what": "input_audio_buffer.committed",
+     "item": "item_EwAy8oQUdYYsa02JpZ353"
+    },
+    {
+     "at": 61101,
+     "what": "response.created",
+     "id": "resp_EwAyGWu8HJJHGsHSElBqB",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 62142,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAyGWu8HJJHGsHSElBqB"
+    },
+    {
+     "at": 62772,
+     "what": "response.done",
+     "id": "resp_EwAyGWu8HJJHGsHSElBqB",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 65703,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAyGWu8HJJHGsHSElBqB"
+    },
+    {
+     "at": 67417,
+     "what": "localStart"
+    },
+    {
+     "at": 70123,
+     "what": "localEnd"
+    },
+    {
+     "at": 70286,
+     "what": "input_audio_buffer.committed",
+     "item": "item_EwAyLBUjnk2s6GyyKRkxo"
+    },
+    {
+     "at": 70292,
+     "what": "response.created",
+     "id": "resp_EwAyP0bvaN6duOjvubrk3",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 75505,
+     "what": "response.done",
+     "id": "resp_EwAyP0bvaN6duOjvubrk3",
+     "status": "completed",
+     "out": "end_call"
+    }
+   ],
+   "usage": {
+    "inputAudio": 539,
+    "inputText": 16187,
+    "cachedAudio": 192,
+    "cachedText": 13504,
+    "outputAudio": 311,
+    "outputText": 229,
+    "responses": 7
+   }
+  },
+  "turns": [
+   {
+    "id": "item_EwAxESD3IsDE6yaQlbrqb",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 578,
+    "endMs": 584,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAxeKHPF3fjFUjpV3eZs",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 23817,
+    "endMs": 26078,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAxuG3axefKdsyNJLObh",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 39820,
+    "endMs": 42153,
+    "latencyMs": 10603
+   },
+   {
+    "id": "item_EwAxxQCUZ0nW883GOS7bI",
+    "speaker": "candidate",
+    "text": "What do you need to hear to say yes?",
+    "atMs": 43416,
+    "endMs": 45816,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAy2vy7wLYh4WTb2snfk",
+    "speaker": "prospect",
+    "text": "You called me. You tell me. I'm just trying to see if it fits how we actually work.",
+    "atMs": 47557,
+    "endMs": 52858,
+    "latencyMs": 1741
+   },
+   {
+    "id": "item_EwAy8oQUdYYsa02JpZ353",
+    "speaker": "candidate",
+    "text": "Come on, it is really good. Everyone loves it. Just give it a try. Thursday at 10?",
+    "atMs": 54117,
+    "endMs": 60116,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAyGaLpquAXXZQAvlWus",
+    "speaker": "prospect",
+    "text": "Send me something first. Then I'll take a look.",
+    "atMs": 62142,
+    "endMs": 65703,
+    "latencyMs": 2026
+   },
+   {
+    "id": "item_EwAyLBUjnk2s6GyyKRkxo",
+    "speaker": "candidate",
+    "text": "Okay, I will send you something.",
+    "atMs": 67317,
+    "endMs": 69317,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T18:57:23.727Z",
+  "durationMs": 75509,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_EwAxESD3IsDE6yaQlbrqb",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 578,
+    "endMs": 584,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAxeKHPF3fjFUjpV3eZs",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 23817,
+    "endMs": 26078,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAxuG3axefKdsyNJLObh",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 39820,
+    "endMs": 42153,
+    "latencyMs": 10603
+   },
+   {
+    "id": "item_EwAxxQCUZ0nW883GOS7bI",
+    "speaker": "candidate",
+    "text": "What do you need to hear to say yes?",
+    "atMs": 43416,
+    "endMs": 45816,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAy2vy7wLYh4WTb2snfk",
+    "speaker": "prospect",
+    "text": "You called me. You tell me. I'm just trying to see if it fits how we actually work.",
+    "atMs": 47557,
+    "endMs": 52858,
+    "latencyMs": 1741
+   },
+   {
+    "id": "item_EwAy8oQUdYYsa02JpZ353",
+    "speaker": "candidate",
+    "text": "Come on, it is really good. Everyone loves it. Just give it a try. Thursday at 10?",
+    "atMs": 54117,
+    "endMs": 60116,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAyGaLpquAXXZQAvlWus",
+    "speaker": "prospect",
+    "text": "Send me something first. Then I'll take a look.",
+    "atMs": 62142,
+    "endMs": 65703,
+    "latencyMs": 2026
+   },
+   {
+    "id": "item_EwAyLBUjnk2s6GyyKRkxo",
+    "speaker": "candidate",
+    "text": "Okay, I will send you something.",
+    "atMs": 67317,
+    "endMs": 69317,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-pitch",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Fri 18",
+   "time": "09:00",
+   "who": "Jonas",
+   "stage": "Discovery"
+  },
+  "buyerVersion": "2026-12-17-0c9ee482",
+  "endReason": "declined",
+  "recording": {
+   "id": "jonas-mxrxa92b",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 75054
+  }
+ }
+}
