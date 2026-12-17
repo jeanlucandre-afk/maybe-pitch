@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-17T20:18:56.510Z",
+        "reason": "brief: the redesign must keep the MAYBE brand style, and Geist is the brand typeface (maybe-web/CLAUDE.md, tokens.css)"
+      }
+    ]
+  }
+}
