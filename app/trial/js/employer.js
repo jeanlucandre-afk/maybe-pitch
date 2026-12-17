@@ -430,6 +430,8 @@ function eMoments(c) {
     const s = eSec(t), m = out.filter(x => x.kind === 'call' && s >= x.at && s <= x.at + x.dur + 15).pop() || out.filter(x => x.at <= s).pop();
     if (m) m.lines.push(['note', text]);
   });
+  /* the same buyer called twice live: only the last call is reviewed */
+  if (c.live) out.forEach((m, i) => { m.earlier = m.kind === 'call' && out.slice(i + 1).some(x => x.kind === 'call' && x.ev[0].who === m.ev[0].who); });
   return out.map(m => eTell(c, m)).concat(eAfter(c));
 }
 /* one moment → its face, its title and what to show under it */
@@ -439,7 +441,8 @@ function eTell(c, m) {
     const i = E_ASK.indexOf(e.who), who = hFirst(e.who);
     Object.assign(m, { who: e.who, face: e.who, big: true, title: `Called ${who}`, sheet: 'call:' + e.who });
     const told = [];
-    if (c.live) {
+    if (m.earlier) { m.sheet = ''; m.facts = [`${eMm(m.dur)} long`]; told.push(['plain', `An earlier try. Only the last call with ${who} is reviewed.`]); }
+    else if (c.live) {
       const call = c.hour && c.hour.calls.find(x => x.prospect === e.who), g = call && call.grade, a = i >= 0 ? eAnswer(c, i) : { none: 'No review yet.' };
       if (g) m.facts = [g.outcome.text.replace(' · ', ', '), g.score == null ? 'Too short to score' : `Score ${g.score}`];
       if (a.none) told.push(['plain', a.none]);
