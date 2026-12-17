@@ -1,3 +1,46 @@
+# CERRADO (17-dic, noche): este diseño NO va al inversor
+
+Decisión de Boris, por la planificación: «muy bonito, pero parece un videojuego; le quita seriedad y credibilidad». Al inversor va la v3 del chat D
+con la voz v2. Este diseño queda guardado en `boris/rediseno` y, unido a la voz, en `boris/final`. Nada pendiente ni programado.
+
+## Por qué parece un videojuego (para no repetirlo)
+
+Cada pieza por separado era defendible; lo que falla es la suma:
+- Dibujos a pantalla completa en **todas** las salas. En la v3 son retratos pequeños, y ahí sí parecen marca.
+- Fondos enteros de color saturado que cambian en cada pantalla (violeta, lima, lila, violeta noche).
+- Bocas que se mueven, sombras que se encienden, puntos que laten y salas que se abren en círculo.
+- Titulares gigantes y en tono de juego («Day one», «One question got Jonas talking»).
+
+Error de método: enseñé **una** sola dirección y solo a Boris. La próxima vez, dos muestras de la misma pantalla (una sobria y una atrevida) antes de
+construir, y la pregunta directa: «¿le darías dinero a la empresa que enseña esto?».
+
+## Qué sirve en un tono serio
+
+Por orden de valor. La idea es lo que se aprovecha, no el aspecto.
+
+1. **La misma frase del comprador y qué contestó cada candidato** (`#employer`). Es el argumento de MAYBE en una pantalla. En serio: la frase arriba, una
+   lista con retrato pequeño, respuesta, resultado y origen, sobre blanco. Código: `js/employer.js`.
+2. **Portada que explica MAYBE** (`#start`): «One hour of a real sales job» y una frase. En serio: una línea de tiempo de la hora con seis pasos y la
+   vista de la empresa al final, sin puertas de colores. Código: `map()` en `js/rooms.js`.
+3. **Resultados de uno en uno** (`#results` a `#results-5`): un hallazgo por pantalla, con su cita y su audio. En serio: una página sobria con los cinco
+   hallazgos en orden y titulares neutros («Your question at 0:29 led to the real problem»). Código: `rsMoments()` en `js/review-room.js`; elige por regla, sin IA.
+4. **La hora del candidato como línea de tiempo**, con cada prueba en el momento en que pasó y su hoja de detalle. Casi no cambia: quitar el dibujo
+   grande y pasar a fondo blanco. Código: `js/employer.js`.
+5. **Subtítulos grandes en la llamada** y un estado «pensando» mientras llega la respuesta: la espera de la voz deja de parecer un fallo.
+   En la v3 cabe junto al retrato, sin mover bocas. Código: `callVoice()` en `js/call-room.js`.
+6. **Registrar la llamada con una pregunta** («What came out of it?») y una sola acción principal por pantalla.
+7. **La voz grabada de Katrin** (`app/trial/audio/`, siete frases): sirve en el vídeo de bienvenida de la v3 tal como está.
+
+## Utilidades que no dependen del diseño
+
+- «Load a sample hour» y «Start over» (`mapDo()` en `js/rooms.js` y el primer script de `index.html`): llenar o limpiar la demo antes de enseñarla.
+- `ROOM.listen(audio)`: el nivel de un audio mientras suena. Sirve para una onda sobria en el reproductor.
+- La sala de la llamada se dibuja en un archivo aparte (`js/call-room.js`) sin tocar `js/call.js`: permite cambiar el aspecto sin chocar con la voz.
+
+Si algo de esto se lleva a la v3, va por piezas y copiando la idea. Unir esta rama trae el diseño entero.
+
+---
+
 # TRASPASO · chat E · rediseño radical (rama boris/rediseno, sale de boris/diseno d40ade1)
 
 - FASE 1 hecha (17-dic noche): dirección «Una hora con personas» en `DIRECCION.md`; maqueta real en `direccion/maqueta/`
