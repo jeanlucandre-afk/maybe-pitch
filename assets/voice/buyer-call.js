@@ -1,9 +1,11 @@
 /* Live voice for the sales trial's calls (app/trial, #call): the student talks to Jonas, Aylin or Tom over OpenAI Realtime (WebRTC).
  * The same engine as the deck's Mara (assets/voice/mara.js), without the slide: the call screen draws everything from the callbacks below.
  * The buyer picks up and speaks first. The page never sees the real key: /api/realtime-session?prospect=<id> gives a short-lived one.
- * Before the buyer picks up, any problem (no key, no microphone, no network) calls on.unavailable(reason) and nothing else:
+ * The buyer "picks up" at the first sound of the opening line. Until then, any problem (no key, no microphone, no network,
+ * an opening line that never comes) calls on.unavailable(reason) and nothing else:
  * the call screen then plays the scripted call. After pick-up the call reconnects once by itself, then waits for "Try again".
- * Rehearsal switches in the URL: ?ptt=1 (hold T to talk) ?vad=server ?noise=near|far|off ?voicedebug. See app/trial/VOICE.md.
+ * Rehearsal switches in the URL: ?ptt=1 (hold T to talk; the T key does nothing without it) ?vad=server ?noise=near|far|off ?voicedebug.
+ * See app/trial/VOICE.md.
  *
  *   const call = MAYBE_VOICE.start({ prospect: 'jonas', on: { pickup, turn, drop, mode, level, phase, notice, media, unavailable, ended } });
  * Each turn: { id, speaker, text, atMs, endMs, latencyMs } (ms from pick-up; latencyMs = the buyer's first sound after the student stopped).
@@ -64,6 +66,7 @@
 
   let call = null;
   let manual = params.get('ptt') === '1', talking = false;
+  const PTT_KEYS = params.has('ptt'); // a stray T must not switch a student's call to push to talk
 
   const now = () => performance.now();
   const elapsed = c => Math.max(0, Math.round(now() - c.startedAt));
@@ -266,6 +269,7 @@
 
   // ---------- the buyer speaking and hanging up ----------
   function speakingStarted(c, responseId) {
+    if (!c.everLive) pickUp(c);
     c.agentSpeaking = true;
     c.lastActivity = now();
     if (responseId) {
@@ -356,7 +360,7 @@
       console.warn('[voice] response failed', code);
       if (NO_CREDITS.test(code)) { fail(c, 'credits'); return; }
       if (++c.failedResponses >= 2) { fail(c, 'noAnswer'); return; }
-      send(c, { type: 'response.create' });
+      send(c, c.everLive ? { type: 'response.create' } : { type: 'response.create', response: { tool_choice: 'none' } });
     }
     if (status === 'completed') c.failedResponses = 0;
     // A cut-in the student's voice cancelled before it made a sound: once more (package 2, section 2.5).
@@ -374,7 +378,11 @@
         if (lastSaidIsTheirs(c)) send(c, { type: 'response.create', response: { tool_choice: 'none' } });
       }
     }
-    if (status === 'completed' && !c.answered && !hasMessage) answered(c); // an opening with no words still opens the line
+    if (!c.everLive && status === 'completed') {
+      if (hasMessage) pickUp(c); // words but no audio event: the line is open anyway
+      else if (++c.emptyOpenings >= 2) { fail(c, 'noAnswer'); return; } // an opening with no words: once more, then the script
+      else { send(c, { type: 'response.create', response: { tool_choice: 'none' } }); return; }
+    }
     const closes = calls.some(item => item.name === 'end_call') || c.closingResponse === id;
     c.closingResponse = null;
     if (status === 'completed' && closes) hangUpAfterSpeech(c, id, hasMessage, 'prospect');
@@ -675,7 +683,10 @@
     sendStartupSettings(c);
     if (c.everLive) {
       sendHistory(c);
-      // The drop left the student's last line unanswered, or the buyer never got to pick up properly.
+      // The silence clock starts again: the drop was nobody's silence.
+      c.lastActivity = now();
+      c.silenceNudged = c.silenceEnding = false;
+      // The drop left the student's last line unanswered, or the buyer never got to finish the opening.
       if (lastSaidIsTheirs(c) || !c.answered) { send(c, { type: 'response.create' }); watchForReply(c); }
       emit(c, 'phase', 'live');
     }
@@ -684,20 +695,30 @@
     levels(c, link);
     renderNotice(c);
     if (!c.everLive) {
-      // The phone rings a little longer, then they pick up and speak first.
+      // The phone rings a little longer, then the buyer is asked for the opening line. It still rings until that line sounds.
       const wait = Math.max(0, c.opts.ringMinMs - (now() - c.dialedAt));
-      c.pickupTimer = setTimeout(() => pickUp(c), wait);
+      c.pickupTimer = setTimeout(() => askOpening(c), wait);
     } else armTimers(c);
   }
 
+  // No tools on the opening: it must be words, not wait_for_user or end_call.
+  function askOpening(c) {
+    if (call !== c || c.phase !== 'live' || c.everLive) return;
+    send(c, { type: 'response.create', response: { tool_choice: 'none' } });
+    clearTimeout(c.openingTimer);
+    c.openingTimer = setTimeout(() => { if (!c.everLive) fail(c, 'noAnswer'); }, OPENING_GIVE_UP_MS);
+  }
+
+  // The first sound of the opening line: now the call exists, and its clock starts.
   function pickUp(c) {
     if (call !== c || c.phase !== 'live' || c.everLive) return;
+    clearTimeout(c.openingTimer);
+    const base = elapsed(c);
     c.everLive = true;
     c.startedAt = now();
     c.startedAtIso = new Date().toISOString();
     c.lastActivity = now();
-    send(c, { type: 'response.create' });
-    c.openingTimer = setTimeout(() => { if (!c.answered && !c.responseActive && !c.agentSpeaking) fail(c, 'noAnswer'); else answered(c); }, OPENING_GIVE_UP_MS);
+    c.turns.forEach(t => { t.atMs = Math.max(0, t.atMs - base); if (t.endMs != null) t.endMs = Math.max(0, t.endMs - base); });
     c.ticker = setInterval(() => tick(c), TICK_MS);
     armTimers(c);
     emit(c, 'pickup', { startedAt: c.startedAtIso, buyerVersion: c.buyerVersion });
@@ -710,7 +731,12 @@
     const left = Math.max(MIN_AFTER_RETRY_MS, c.opts.maxMs - elapsed(c));
     clearTimeout(c.wrapTimer);
     clearTimeout(c.endTimer);
-    c.wrapTimer = setTimeout(() => { if (c.phase === 'live' && !c.hangingUp) { c.timeUp = true; ask(c, SAY.wrap); } }, Math.max(0, left - (c.opts.maxMs - c.opts.wrapMs)));
+    c.wrapTimer = setTimeout(() => {
+      if (c.phase !== 'live' || c.hangingUp) return;
+      if (c.held) { c.wrapPending = true; return; } // nobody hears a goodbye on hold
+      c.timeUp = true;
+      ask(c, SAY.wrap);
+    }, Math.max(0, left - (c.opts.maxMs - c.opts.wrapMs)));
     c.endTimer = setTimeout(() => {
       if (c.phase !== 'live') return;
       c.timeUp = true;
@@ -727,7 +753,7 @@
     if (talking) { talking = false; clearTimeout(c.talkTail); c.talkTail = null; }
     const link = c.link;
     if (link) { releaseMedia(link); closeTransport(link); c.link = null; }
-    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.hangUpTimer].forEach(clearTimeout);
+    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.hangUpTimer, c.openingTimer, c.resendTimer].forEach(clearTimeout);
     c.responseActive = c.hangingUp = c.micHold = c.audioBlocked = c.owesReply = c.cuttingIn = false;
     c.failedResponses = 0;
     c.talkStartedAt = null;
@@ -811,7 +837,8 @@
   function start(options) {
     if (call) endCall(call, false, 'candidate');
     talking = false;
-    const opts = Object.assign({ endpoint: '/api/realtime-session' }, DEFAULTS, options || {});
+    const given = Object.fromEntries(Object.entries(options || {}).filter(([, v]) => v !== undefined)); // undefined keeps the default
+    const opts = Object.assign({ endpoint: '/api/realtime-session' }, DEFAULTS, given);
     const c = {
       prospect: String(opts.prospect || ''), opts, on: opts.on || {},
       dialedAt: now(), startedAt: now(), startedAtIso: null, durationMs: 0, endedBy: null, closer: null,
@@ -822,6 +849,7 @@
       lastCommitted: null, owesReply: false, draining: false, ended: false, muted: !!opts.muted, held: false,
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
+      emptyOpenings: 0, wrapPending: false,
     };
     call = c;
     openLink(c);
@@ -841,6 +869,7 @@
           const secs = Math.round((now() - c.heldAt) / 1000);
           c.lastActivity = now();
           if (secs * 1000 >= HOLD_NOTICE_MS && c.phase === 'live' && c.answered && !c.hangingUp) ask(c, SAY.held(secs));
+          if (c.wrapPending && c.phase === 'live' && !c.hangingUp) { c.wrapPending = false; c.timeUp = true; ask(c, SAY.wrap); }
         }
       },
       retry: () => retry(c),
@@ -856,7 +885,7 @@
   document.addEventListener('keydown', e => {
     if (!call || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
     unlockAudio(call);
-    if ((e.key || '').toLowerCase() !== 't') return;
+    if (!PTT_KEYS || (e.key || '').toLowerCase() !== 't') return;
     e.preventDefault();
     if (e.repeat && (talking || !manual)) return;
     if (e.shiftKey) { setManual(call, false); return; }

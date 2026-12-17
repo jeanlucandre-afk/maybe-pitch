@@ -51,6 +51,8 @@
   const callDur = () => durOf('jonas');
   const stageOf = id => { const r = PID_OF[id] && recOf(PID_OF[id]); return r && r.stage ? r.stage : W.deals[id].stage; };
   const dialBtn = (pid, h = '') => `<a class="btn" href="#call-${pid}" data-dial="${pid}" ${h ? `style="height:${h}px"` : ''}>${ic('phone', h ? 15 : 16)} ${h ? 'Dial' : 'Call ' + pname(pid).split(' ')[0]}</a>`;
+  /* the way back to a call that is still open, or still to be logged */
+  const openCallBtn = (pid, h = '') => { const ph = phaseOf(pid); if (!['ringing', 'live', 'wrap'].includes(ph)) return ''; return `<a class="btn" href="#call-${pid}" ${h ? `style="height:${h}px"` : ''}>${ic('phone', h ? 15 : 16)} ${ph === 'wrap' ? 'Log the call' : 'Back to call'}</a>`; };
 
   /* ---------- people ---------- */
   const PEEP = { katrin: T.manager.name, you: 'You', jonas: T.prospects.jonas.name, aylin: T.prospects.aylin.name, tom: T.prospects.tom.name };
@@ -355,7 +357,7 @@
     const tab = { Activity: all, Emails: all.filter(x => ['email', 'open', 'reply'].includes(x.kind)), Calls: all.filter(x => ['call', 'log'].includes(x.kind)), Notes: all.filter(x => x.kind === 'note' || x.kind === 'log'), Tasks: null }[crm.tab];
     const dtasks = tasks().filter(t => t.deal === id);
     const pid = PID_OF[id];
-    const callBtn = !p || !pid ? '' : doneOf(pid) ? `<span class="chip">${ic('check', 14)} Called · ${durOf(pid)}</span>` : canDial(pid) ? dialBtn(pid) : `<button class="btn" disabled title="Queued in your dialer">${ic('phone', 16)} Queued · ${QUEUE.find(q => q[0] === pid)[2]}</button>`;
+    const callBtn = !p || !pid ? '' : openCallBtn(pid) || (doneOf(pid) ? `<span class="chip">${ic('check', 14)} Called · ${durOf(pid)}</span>` : canDial(pid) ? dialBtn(pid) : `<button class="btn" disabled title="Queued in your dialer">${ic('phone', 16)} Queued · ${QUEUE.find(q => q[0] === pid)[2]}</button>`);
     const score = d.score >= 70 ? 'warm' : d.score >= 45 ? 'engaged' : 'cold';
     return `<div class="split" style="--cols:minmax(0,1fr) 320px;flex:1">
      <main class="cx-page">
@@ -399,7 +401,7 @@
     const hist = [...mine, ['ole', 'Lea Hartmann', 'Pixelhof', 'Dec 15', '4:12', 'Call back in January'], ['priya', 'Sophie Wolff', 'Formfabrik', 'Dec 14', '6:30', 'Meeting booked'], ['ole', 'Finn Petersen', 'Kollektiv Nord', 'Dec 14', '2:05', 'Follow-up'], ['sam', 'Jonas Weber', 'Kranich Studio', 'Dec 9', '0:00', 'No answer']];
     return page(`${head('Calls', 'Dialer · caller ID +49 40 555 0100 (Hamburg)', `<span class="chip">${ic('headset', 14)} Laptop mic</span><span class="chip"><span class="cx-dot"></span> Connected</span>`)}
      <section class="panel"><div class="cx-ph">Queue · today</div>
-      ${QUEUE.map(([pid, d, due]) => `<div class="cx-li">${av(pid, 34)}<span style="flex:1"><b style="font-weight:500">${pname(pid)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${W.deals[d].name} · <span class="mono">${T.prospects[pid].phone}</span></span></span>${doneOf(pid) ? `<span class="chip">${ic('check', 14)} ${durOf(pid)}</span>` : canDial(pid) ? dialBtn(pid, 32) : `<span class="mono mut" style="font-size:12px">${due}</span><button class="btn ghost" disabled style="height:32px">Queued</button>`}</div>`).join('')}
+      ${QUEUE.map(([pid, d, due]) => `<div class="cx-li">${av(pid, 34)}<span style="flex:1"><b style="font-weight:500">${pname(pid)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${W.deals[d].name} · <span class="mono">${T.prospects[pid].phone}</span></span></span>${openCallBtn(pid, 32) || (doneOf(pid) ? `<span class="chip">${ic('check', 14)} ${durOf(pid)}</span>` : canDial(pid) ? dialBtn(pid, 32) : `<span class="mono mut" style="font-size:12px">${due}</span><button class="btn ghost" disabled style="height:32px">Queued</button>`)}</div>`).join('')}
      </section>
      <section class="panel" style="overflow:auto"><div class="cx-ph">Recent calls · team</div><table class="tbl"><thead><tr><th>Rep</th><th>Contact</th><th>When</th><th>Duration</th><th>Outcome</th><th>Recording</th></tr></thead><tbody>${hist.map(([rep, n, co, t, dur, o, me]) => `<tr ${me ? 'class="cx-mine-row"' : ''}><td><span class="row" style="gap:6px">${pav(rep, 22)}${pname(rep)}</span></td><td>${n}<br><span class="mut" style="font-size:12px">${co}</span></td><td class="mono" style="font-size:12.5px">${t}</td><td class="mono">${dur}</td><td>${esc(o)}</td><td class="mut" style="font-size:12.5px">${me ? 'Processing · yours after the hour' : dur === '0:00' ? '—' : `${ic('lock', 13)} Rep only`}</td></tr>`).join('')}</tbody></table></section>`);
   }

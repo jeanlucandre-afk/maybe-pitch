@@ -9,13 +9,16 @@ IC.rec = 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10';
 IC.whisper = 'M4 5h16v11H9l-5 4zM9 10h6';
 
 /* The voice engine lives with the other voice code; it is loaded here so index.html stays as it is. */
-(() => {
-  if (window.MAYBE_VOICE || document.querySelector('script[data-voice]')) return;
+/* A reload straight onto #call dials before it has arrived, so dialing waits for it (clVoiceReady), up to 5 s. */
+const clVoiceReady = new Promise(ok => {
+  if (window.MAYBE_VOICE) { ok(); return; }
   const s = document.createElement('script');
-  s.src = '/assets/voice/buyer-call.js?v=1217a'; // absolute: the trial may be served as /app/trial or /app/trial/
+  s.src = '/assets/voice/buyer-call.js?v=1217b'; // absolute: the trial may be served as /app/trial or /app/trial/
   s.dataset.voice = '';
+  s.onload = s.onerror = () => ok();
+  setTimeout(ok, 5000);
   document.head.appendChild(s);
-})();
+});
 
 const CALL_TICK = 250;
 const clNoServer = { voice: null, katrin: false }; // what this server can't do (no key, no api/), learnt once per visit
@@ -283,12 +286,17 @@ function ringTone() {
 function clDial() {
   Object.assign(call, { phase: 'ringing', ring: 0, mode: 'pending', fallback: null, notice: null });
   track('call.dial', { to: call.pid, number: CD().number });
-  const V = window.MAYBE_VOICE;
-  if (!clVoiceWanted()) clFallback(call, 'off');
-  else if (clNoServer.voice) clFallback(call, clNoServer.voice); // asked once this visit: no key, no need to ask again
-  else if (!V) clFallback(call, 'engine');
-  else if (!V.supported()) clFallback(call, 'unsupported');
-  else clStartVoice(call);
+  const s = call;
+  const go = () => {
+    if (clCalls[s.pid] !== s || s.phase !== 'ringing' || s.mode !== 'pending' || s.session) return;
+    const V = window.MAYBE_VOICE;
+    if (!clVoiceWanted()) clFallback(s, 'off');
+    else if (clNoServer.voice) clFallback(s, clNoServer.voice); // asked once this visit: no key, no need to ask again
+    else if (!V) clFallback(s, 'engine');
+    else if (!V.supported()) clFallback(s, 'unsupported');
+    else clStartVoice(s);
+  };
+  if (window.MAYBE_VOICE || !clVoiceWanted()) go(); else clVoiceReady.then(go);
   clRender(); later(clRing, 900);
 }
 function clRing() {
@@ -498,7 +506,16 @@ window.TRIAL_AUDIO = {
   async get(id) { try { return (await audioTx('readonly', st => st.get(id))) || null; } catch { return null; } },
   async list() { try { return ((await audioTx('readonly', st => st.getAll())) || []).map(({ blob, ...meta }) => meta); } catch { return []; } },
   async clear() { audioUrls.forEach(u => URL.revokeObjectURL(u)); audioUrls.clear(); try { await audioTx('readwrite', st => st.clear()); } catch { } },
+  /* Another student's voice does not stay on a shared laptop: recordings from another trial session go after an hour. */
+  async prune(maxAgeMs = 3600000) {
+    try {
+      const old = ((await audioTx('readonly', st => st.getAll())) || []).filter(r => r.session !== String(trialStart) && Date.now() - (r.savedAt || 0) > maxAgeMs).map(r => r.id);
+      if (old.length) await audioTx('readwrite', st => { old.forEach(id => st.delete(id)); return null; });
+      return old.length;
+    } catch { return 0; }
+  },
 };
+if (window.indexedDB) setTimeout(() => TRIAL_AUDIO.prune(), 1500);
 /* A recorder per live call: the student's microphone and the buyer's voice, mixed. If anything is missing, no recording. */
 function clRecorder(s) {
   try {
@@ -530,7 +547,7 @@ function clRecorder(s) {
             close();
             if (failed || !chunks.length) { ok(null); return; }
             const type = mr.mimeType || mimeType || chunks[0].type || 'audio/webm';
-            const rec = { id: `${s.pid}-${Date.now().toString(36)}`, prospect: s.pid, startedAt: s.startedAtIso, mimeType: type, durationMs, blob: new Blob(chunks, { type }) };
+            const rec = { id: `${s.pid}-${Date.now().toString(36)}`, prospect: s.pid, session: String(trialStart), savedAt: Date.now(), startedAt: s.startedAtIso, mimeType: type, durationMs, blob: new Blob(chunks, { type }) };
             try { await audioTx('readwrite', st => st.put(rec)); track('call.recording', { to: s.pid, id: rec.id, bytes: rec.blob.size, durationMs }); ok({ id: rec.id, mimeType: type, durationMs }); }
             catch (e) { console.warn('[call] recording not saved', e && e.name); ok(null); }
           };
@@ -594,29 +611,33 @@ function clDetail(s, disposition, recording = null) {
     recording,
   };
 }
-async function clReport(s, disposition) {
+const CALLS_ENDED_KEY = 'maybe-trial-calls-ended';
+T.callsEnded = (() => { try { return JSON.parse(sessionStorage.getItem(CALLS_ENDED_KEY) || '{}') || {}; } catch { return {}; } })();
+/* The one place a call is reported: stored, tracked and announced, once. */
+function clEmit(s, detail) {
   if (s.reported) return;
   s.reported = true;
-  // the last words of a live call are still being transcribed for up to 3 s after it ends
-  if (s.mode === 'live' && !s.finalTurns) await new Promise(ok => { s.turnsWait = ok; setTimeout(ok, 3500); });
-  const recording = s.recDone ? await Promise.race([s.recDone, new Promise(ok => setTimeout(() => ok(null), 4000))]).catch(() => null) : null;
-  const detail = clDetail(s, disposition, recording);
   T.callsEnded = Object.assign(T.callsEnded || {}, { [s.pid]: detail });
-  try { sessionStorage.setItem('maybe-trial-calls-ended', JSON.stringify(T.callsEnded)); } catch { }
+  try { sessionStorage.setItem(CALLS_ENDED_KEY, JSON.stringify(T.callsEnded)); } catch { }
   track('call.ended', detail);
   document.dispatchEvent(new CustomEvent('call:ended', { detail }));
 }
-/* closing the tab before logging still reports what happened, with no disposition */
+async function clReport(s, disposition) {
+  if (s.reported || s.reporting) return;
+  s.reporting = { disposition };
+  // the last words of a live call are still being transcribed for up to 3 s after it ends
+  if (s.mode === 'live' && !s.finalTurns) await new Promise(ok => { s.turnsWait = ok; setTimeout(ok, 3500); });
+  const recording = s.recDone ? await Promise.race([s.recDone, new Promise(ok => setTimeout(() => ok(null), 4000))]).catch(() => null) : null;
+  clEmit(s, clDetail(s, disposition, recording)); // nothing happens if the page closed meanwhile and pagehide reported it
+}
+/* closing the tab before logging (or while the report waits for the last words) still reports what happened */
 addEventListener('pagehide', () => CL_PIDS().forEach(p => {
   const s = clCalls[p];
   if (!s || s.reported) return;
-  if (s.phase === 'live') { if (s.session) s.session.hangUp(); s.dur = Math.floor(s.mode === 'live' ? (Date.now() - s.pickedAt) / 1000 : s.sec); s.endedBy = 'candidate'; }
-  else if (s.phase !== 'wrap') return;
+  if (s.phase === 'live') { if (s.session) s.session.hangUp(); s.dur = Math.floor(s.mode === 'live' ? (Date.now() - s.pickedAt) / 1000 : s.sec); s.endedBy = s.endedBy || 'candidate'; }
+  else if (s.phase !== 'wrap' && !s.reporting) return;
   if (s.mode === 'live' && !s.finalTurns && s.session) s.finalTurns = s.session.transcript();
-  s.reported = true;
-  const detail = clDetail(s, null);
-  track('call.ended', detail);
-  document.dispatchEvent(new CustomEvent('call:ended', { detail }));
+  clEmit(s, clDetail(s, s.reporting ? s.reporting.disposition : null, null));
 }));
 
 function logCall() {

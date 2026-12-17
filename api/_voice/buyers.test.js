@@ -152,8 +152,12 @@ describe('the buyer call engine', () => {
       assert.equal(p.sentOf('response.create').length, 0);
       assert.equal(p.track.enabled, false, 'no microphone while it rings');
       await p.clock.advance(3000);
-      assert.equal(p.of('pickup').length, 1);
-      assert.equal(p.sentOf('response.create').length, 1, 'the buyer is asked to pick up and speak');
+      assert.equal(p.sentOf('response.create').length, 1, 'the buyer is asked for the opening line');
+      assert.equal(p.sentOf('response.create')[0].response.tool_choice, 'none', 'words, not a tool');
+      assert.equal(p.of('pickup').length, 0, 'it still rings until the opening line sounds');
+      await p.server({ type: 'response.created', response: { id: 'resp_0' } });
+      await p.server({ type: 'output_audio_buffer.started', response_id: 'resp_0' });
+      assert.equal(p.of('pickup').length, 1, 'picked up at the first sound');
       assert.equal(p.track.enabled, false, 'still closed while the opening line plays');
       await buyerSays(p, 0, 'Hello, this is the buyer.');
       await p.clock.advance(400);
@@ -304,12 +308,12 @@ describe('the buyer call engine', () => {
     await p.open();
     const remote = { getAudioTracks: () => [{}], id: 'remote' };
     p.state.pcs.at(-1).ontrack({ streams: [remote] });
-    assert.equal(p.of('media').length, 0, 'nothing to record while it rings');
     await p.clock.advance(3000);
+    assert.equal(p.of('media').length, 0, 'nothing to record while it rings');
+    await buyerSays(p, 0, 'Kranich Studio, Jonas speaking.');
     assert.equal(p.of('pickup')[0][0].buyerVersion, '2026-12-17-abcd1234');
     assert.equal(p.of('media').length, 1);
     assert.equal(p.events.find((e) => e.name === 'media').args[0].remote, remote);
-    await buyerSays(p, 0, 'Kranich Studio, Jonas speaking.');
     await buyerSays(p, 1, 'Sure, send it. Bye.', { endCall: true });
     await p.clock.advance(1000);
     assert.equal(p.of('ended')[0][0].buyerVersion, '2026-12-17-abcd1234');
@@ -348,6 +352,98 @@ describe('the buyer call engine', () => {
       if (reason === 'notConfigured' || reason === 'noServer') assert.equal(p.state.micRequests, 0, 'the microphone is never asked for');
     });
   }
+
+  it('an opening line that never comes means the script, not a dead call', async () => {
+    const p = page();
+    p.start({ prospect: 'jonas' });
+    await p.open();
+    await p.clock.advance(3000);
+    await p.clock.advance(12500);
+    assert.deepEqual(p.of('unavailable'), [['noAnswer']]);
+    assert.equal(p.of('pickup').length, 0);
+    assert.equal(p.of('ended').length, 0);
+    assert.equal(p.track.stopped, true);
+  });
+
+  it('an opening that fails twice means the script', async () => {
+    const p = page();
+    p.start({ prospect: 'aylin' });
+    await p.open();
+    await p.clock.advance(3000);
+    for (const id of ['r1', 'r2']) {
+      await p.server({ type: 'response.created', response: { id } });
+      await p.server({ type: 'response.done', response: { id, status: 'failed', output: [], status_details: { error: { code: 'server_error' } } } });
+    }
+    assert.deepEqual(p.of('unavailable'), [['noAnswer']]);
+    assert.equal(p.sentOf('response.create')[1].response.tool_choice, 'none', 'the second try is words too');
+  });
+
+  it('running out of credits before the opening means the script', async () => {
+    const p = page();
+    p.start({ prospect: 'tom' });
+    await p.open();
+    await p.clock.advance(3000);
+    await p.server({ type: 'error', error: { code: 'insufficient_quota' } });
+    assert.deepEqual(p.of('unavailable'), [['credits']]);
+  });
+
+  it('turns are timed from the pick-up, not from the dial', async () => {
+    const p = page();
+    await connected(p, 'jonas', 'Kranich Studio, Jonas speaking.');
+    await repSays(p, 1, 'Hi Jonas.');
+    await buyerSays(p, 1, 'Bye.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.equal(ended.turns[0].atMs, 0, 'the opening starts the call');
+    assert.ok(ended.turns[1].atMs < 2000);
+  });
+
+  it('after a reconnect the silence clock starts again', async () => {
+    const p = page();
+    await connected(p, 'jonas');
+    await p.clock.advance(8500); // nudged once
+    await buyerSays(p, 1, 'Hello?');
+    p.state.pcs.at(-1).connectionState = 'failed';
+    p.state.pcs.at(-1).onconnectionstatechange();
+    await p.clock.advance(700);
+    await p.clock.advance(5000); // a slow reconnect
+    await p.open();
+    await p.clock.advance(1000);
+    assert.ok(!p.systemSaid().some((t) => /still silent/.test(t)), 'no goodbye right after reconnecting');
+  });
+
+  it('the wrap-up waits until the call is off hold', async () => {
+    const p = page();
+    const call = await connected(p, 'aylin', 'Demir. Yes?', { quietMs: 1e9 });
+    call.setHeld(true);
+    await p.clock.advance(60000);
+    assert.ok(!p.systemSaid().some((t) => /Time is up/.test(t)), 'nobody hears a goodbye on hold');
+    call.setHeld(false);
+    assert.ok(p.systemSaid().some((t) => /Time is up/.test(t)));
+  });
+
+  it('options left undefined keep their defaults', async () => {
+    const p = page();
+    await connected(p, 'jonas', 'Hi.', { wrapMs: undefined, maxMs: undefined, monologueMs: undefined });
+    await p.clock.advance(5000);
+    assert.equal(p.of('ended').length, 0, 'the call did not end at pick-up');
+  });
+
+  it('the T key does nothing without ?ptt in the URL', async () => {
+    const p = page();
+    await connected(p, 'jonas');
+    p.fire('document', 'keydown', { key: 't', preventDefault() {}, target: {} });
+    assert.equal(p.track.enabled, true, 'still automatic: the microphone stays open');
+    assert.equal(p.sentOf('session.update').length, 0);
+  });
+
+  it('with ?ptt=1 the student holds T to talk', async () => {
+    const p = page({ search: '?ptt=1' });
+    await connected(p, 'jonas');
+    assert.equal(p.track.enabled, false, 'closed until T is held');
+    p.fire('document', 'keydown', { key: 't', preventDefault() {}, target: {} });
+    assert.equal(p.track.enabled, true);
+  });
 
   it('no network at all means the script too', async () => {
     const p = page();

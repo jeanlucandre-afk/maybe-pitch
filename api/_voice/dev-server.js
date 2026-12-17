@@ -76,10 +76,11 @@ function serve() {
       return;
     }
     const target = path.normalize(path.join(ROOT, decodeURIComponent(url.pathname)));
-    if (!target.startsWith(ROOT) || /[\\/]\.(env|git)/.test(target.slice(ROOT.length))) { res.writeHead(403); res.end(); return; }
+    if ((target !== ROOT && !target.startsWith(ROOT + path.sep)) || /[\\/]\.(env|git|claude)/.test(target.slice(ROOT.length))) { res.writeHead(403); res.end(); return; }
     sendFile(res, target);
   });
-  server.listen(PORT, () => {
+  // This computer only: anyone else on the network could otherwise start calls on your key.
+  server.listen(PORT, process.env.HOST || '127.0.0.1', () => {
     console.log(`MAYBE trial on http://localhost:${PORT}/app/trial/  ·  OPENAI_API_KEY ${process.env.OPENAI_API_KEY ? 'set' : 'NOT set (calls use the script)'}`);
   });
   return server;

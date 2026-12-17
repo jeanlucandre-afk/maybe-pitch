@@ -12,16 +12,17 @@ In the trial hour the student calls three AI buyers from the CRM: **Jonas Weber*
 | Fallback scripts for the three calls | `data/call.js` (`T.calls`) |
 | Dialing from the CRM, the call on the deal, calendar, tasks | `js/crm.js` |
 | Tests: fake Realtime, microphone, network and clock; no credits | `node --test api/_voice/buyers.test.js` |
-| Local server with the endpoints | `node api/_voice/dev-server.js` → http://localhost:3010/app/trial/ |
+| Local server with the endpoints (this computer only) | `node api/_voice/dev-server.js` → http://localhost:3010/app/trial/ |
+| Simulated rep, in text, against each buyer's prompt (spends credits) | `node api/_voice/simulate-buyers.js [runs]` |
 
 Environment variables, by name: `OPENAI_API_KEY` (required, the same one Mara uses). Optional: `OPENAI_REALTIME_MODEL` (keep it fixed for a whole cohort: it is part of `buyerVersion`), `OPENAI_TRANSCRIBE_MODEL`, `OPENAI_WHISPER_MODEL` (Katrin; defaults to `OPENAI_REVIEW_MODEL`, then `gpt-6.1-terra`), `OPENAI_WHISPER_EFFORT`, `BUYER_EXTRAS=off` (drops what we added beyond Luc's brief, below). Locally they go in `.env.local` (ignored by git); on Vercel in Settings → Environment Variables.
 
 ## How a call goes
 
-1. The CRM offers **Dial** for the next call in the queue only: Jonas, then Aylin once Jonas is logged, then Tom. The link is `#call-<id>`.
-2. The phone rings. Meanwhile the page asks for the key and the microphone, and opens WebRTC. The ringing lasts at least about 4 seconds.
-3. The buyer picks up and speaks first, with the opening line from the brief. The microphone opens when that line is over.
-4. The student talks; both sides appear as bubbles while they are said. The buyer's microphone is closed while the buyer speaks (no echo loops), so the student cannot interrupt by voice. Holding **T** talks over them (push to talk).
+1. The CRM offers **Dial** for the next call in the queue only: Jonas, then Aylin once Jonas is logged, then Tom. The link is `#call-<id>`. While a call rings, is live or is not logged yet, the CRM shows **Back to call** / **Log the call** instead.
+2. The phone rings. Meanwhile the page asks for the key and the microphone, and opens WebRTC. The ringing lasts at least about 4 seconds; then the buyer is asked for the opening line, and the phone keeps ringing until that line actually sounds. That first sound is the pick-up: the call's clock starts there.
+3. The buyer speaks first, with the opening line from the brief. The microphone opens when that line is over.
+4. The student talks; both sides appear as bubbles while they are said. The student's microphone is closed while the buyer speaks (no echo loops), so the student cannot interrupt by voice. With `?ptt=1` in the URL, holding **T** talks over them (push to talk); without it the T key does nothing, so a stray key cannot change the call.
 5. The call ends when the buyer hangs up (`end_call`, or a line ending in goodbye), when the student presses **End**, or at the time limit.
 6. After-call work: outcome, next step, date, time, who attends, deal stage. **Log call** writes it to the deal, the calendar and the tasks, and fires `call:ended`.
 
@@ -51,7 +52,7 @@ The call screen recognises the yes sentences (`T.calls.<id>.live.agreed` in `dat
 
 ## When the script plays instead
 
-Before the buyer picks up, any problem means the scripted call, with a grey line saying why (e.g. "Microphone blocked · playing the demo call"):
+Before the buyer's opening line sounds, any problem means the scripted call, with a grey line saying why (e.g. "Microphone blocked · playing the demo call"):
 
 | Cause | Line |
 |---|---|
@@ -59,10 +60,11 @@ Before the buyer picks up, any problem means the scripted call, with a grey line
 | A static server with no `api/` (404) | Live voice needs the app server |
 | Microphone blocked, missing or busy | Microphone blocked / No microphone found / Microphone in use by another app |
 | No network, OpenAI refusing, no credits | No connection to the voice service / The voice service could not connect / is out of credits |
+| The opening line never comes (12 s), or fails twice | The voice service did not answer |
 | Still not connected after about 27 seconds of ringing (e.g. the microphone prompt never answered) | Live voice did not start in time |
 | `?voice=off` in the URL | (no line: the presenter asked for it) |
 
-After the pick-up the call never switches to the script: a dropped line reconnects once by itself with the conversation so far, then shows **Try again**. Ending a call on a dropped line reports `endedBy: 'error'`. With no key the server is asked once per visit, so the console shows one `503` line and no more.
+A reload straight onto `#call` waits up to 5 seconds for the voice engine to load before deciding. After the pick-up the call never switches to the script: a dropped line reconnects once by itself with the conversation so far, then shows **Try again**. Ending a call on a dropped line reports `endedBy: 'error'`. With no key the server is asked once per visit, so the console shows one `503` line and no more.
 
 ## The `call:ended` event (contract with the grading, chat B)
 
@@ -109,7 +111,7 @@ await TRIAL_AUDIO.list();    // the same without the blob, for every recording i
 await TRIAL_AUDIO.clear();
 ```
 
-`TRIAL_AUDIO` is defined by `js/call.js`, so it exists on every screen. Chrome writes WebM without a duration: an `<audio>` shows `Infinity` until played to the end, so show `recording.durationMs` instead.
+`TRIAL_AUDIO` is defined by `js/call.js`, so it exists on every screen. So that one student's voice does not stay on a shared laptop, recordings from another trial session (another tab, or after `TRIAL_LOG.clear()`) are deleted an hour after they were made (`TRIAL_AUDIO.prune()`, run at load). Chrome writes WebM without a duration: an `<audio>` shows `Infinity` until played to the end, so show `recording.durationMs` instead.
 
 ## Katrin's whispers
 
