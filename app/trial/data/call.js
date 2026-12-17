@@ -100,13 +100,15 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
 
 /* The three calls of the hour, by prospect. Live calls use the AI buyers (api/_voice/buyers.js); these scripts are the
    fallback when there is no voice (no key, microphone or network) and the demo when ?voice=off. Same shapes as call 1 above.
-   live: how long a live call may run (ms). The buyer is told to wrap up at wrapMs; the line closes at maxMs. */
+   live: how a live call runs (research package 2, section 2.4). The buyer is told to wrap up at wrapMs; the line closes at maxMs.
+   monologueMs: the student talking that long without a break gets cut in on; monologueEnds: and the buyer then hangs up.
+   agreed / email: the buyer's literal yes sentences in api/_voice/buyers.js, so the code knows how the call ended (endReason). */
 (T => {
   T.calls = {
     jonas: {
       order: 1, deal: 'kranich', script: T.script, callEnd: T.callEnd, number: T.callNumber, dip: T.connectionDip,
       notes: T.notes, demoNotes: T.demoNotes, whisper: T.whisper, whisperBusy: T.whisperBusy, curveball: true,
-      live: { wrapMs: 330000, maxMs: 390000 },
+      live: { wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, agreed: /send the invite to both of us/i },
     },
     aylin: {
       order: 2, deal: 'brightside', number: '+49 221 555 0190', dip: [40, 43], callEnd: 66,
@@ -146,7 +148,7 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
         { until: 999, x: 'Ask for a day and a time. She likes short.' },
       ],
       whisperBusy: 'Keep it short. We\'ll talk after.',
-      live: { wrapMs: 270000, maxMs: 330000 },
+      live: { wrapMs: 270000, maxMs: 330000, monologueMs: 40000, monologueEnds: true, agreed: /tuesday,? (at )?(8:30|eight[ -]thirty),? before my day|twenty minutes\.? send the invite/i, email: /three lines\.? i'?ll read it/i },
     },
     tom: {
       order: 3, deal: 'nordlicht', number: '+49 30 555 0117', dip: [33, 36], callEnd: 62,
@@ -184,7 +186,7 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
         { until: 999, x: 'Suggest a time. Don\'t discount.' },
       ],
       whisperBusy: 'You\'ve got this. We\'ll talk after.',
-      live: { wrapMs: 330000, maxMs: 390000 },
+      live: { wrapMs: 330000, maxMs: 390000, monologueMs: 50000, monologueEnds: false, agreed: /would be lovely/i },
     },
   };
   T.callOrder = ['jonas', 'aylin', 'tom'];

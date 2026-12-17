@@ -5,7 +5,9 @@
  * the call screen then plays the scripted call. After pick-up the call reconnects once by itself, then waits for "Try again".
  * Rehearsal switches in the URL: ?ptt=1 (hold T to talk) ?vad=server ?noise=near|far|off ?voicedebug. See app/trial/VOICE.md.
  *
- *   const call = MAYBE_VOICE.start({ prospect: 'jonas', on: { pickup, turn, drop, mode, level, phase, notice, unavailable, ended } });
+ *   const call = MAYBE_VOICE.start({ prospect: 'jonas', on: { pickup, turn, drop, mode, level, phase, notice, media, unavailable, ended } });
+ * Each turn: { id, speaker, text, atMs, endMs, latencyMs } (ms from pick-up; latencyMs = the buyer's first sound after the student stopped).
+ * on.media({ mic, remote }) hands over the call's audio streams (for the recording), again after a reconnect.
  *   call.hangUp(); call.setMuted(true); call.setHeld(true); call.retry(); call.unlockAudio(); call.transcript();
  */
 (function () {
@@ -17,7 +19,8 @@
   const MIN_TALK_MS = 250, TALK_TAIL_MS = 200, DRAIN_MS = 3000, MIC_PROMPT_MS = 700, CUT_IN_HOLD_MS = 8000;
   const HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000, TICK_MS = 500;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
-  const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, silenceMs: 11000 };
+  // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
+  const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
 
   const GOODBYE = /\b(good ?bye|bye(?:-bye)?|take care|ciao|tsch(?:ü|u)ss)\b[.!]*\s*$/i;
   const NO_CREDITS = /insufficient_quota|credit_balance_exhausted|spend_limit_exceeded|usage_limit_exceeded/;
@@ -41,12 +44,14 @@
   };
 
   // System messages to the buyer. Their persona says how to react to each (api/_voice/buyers.js).
+  // Wording from research package 2, section 2.5.
   const SAY = {
-    wrap: 'Time is nearly up: you have to go now. In your next reply wrap up in character. Agree to a next step only if the rep has met your conditions, otherwise decline politely. Then say goodbye and call end_call.',
-    monologue: 'The rep has been talking for a long time without letting you speak. Cut in now, as your instructions say under Long monologues.',
-    quiet: 'The line has been quiet for a while. React as your instructions say under Silence, in a few words.',
-    silent: 'The line is still silent. Say goodbye as your instructions say under Silence, and call end_call.',
-    held: secs => `The rep put you on hold for ${secs} seconds and is back now. React as your instructions say under Silence and hold, in a few words.`,
+    wrap: 'Time is up: you have to go now. In your next reply, if every condition under The decision has happened, agree with your exact sentence; otherwise say your ending sentence. Then call end_call.',
+    monologue: 'The rep has been talking for a long time without asking anything. Cut in now with one short sentence, in character.',
+    monologueEnd: 'The rep has talked too long. Say your ending sentence now and call end_call.',
+    quiet: 'The line has been quiet for a while. Ask briefly if the rep is still there.',
+    silent: 'The line is still silent. Say your ending sentence now and call end_call.',
+    held: secs => `The rep put you on hold for ${secs} seconds and is back now. React briefly, as your instructions say under Hold.`,
     dropped: 'The connection dropped for a moment. Do not greet the rep again, do not repeat your opening line and do not mention it. The conversation so far:\n',
   };
 
@@ -92,16 +97,19 @@
     let t = c.byId.get(id);
     if (!t) {
       const atMs = speaker === 'candidate' && c.talkStartedAt != null ? c.talkStartedAt : elapsed(c);
-      t = { id, speaker, text: '', atMs, final: false, responseId: null };
+      t = { id, speaker, text: '', atMs, endMs: null, final: false, responseId: null };
       c.byId.set(id, t);
       c.turns.push(t);
     }
     return t;
   }
+  // A buyer's line starts when its sound starts, and ends when its sound ends.
+  const startOf = (c, t) => (t.responseId && c.audioAt.has(t.responseId) ? c.audioAt.get(t.responseId) : t.atMs);
+  const endOf = (c, t) => (t.speaker === 'prospect' ? (t.responseId && c.audioEnd.get(t.responseId)) || null : t.endMs);
   function show(c, t) {
     if (!WORDS.test(t.text)) return;
     t.shown = true;
-    emit(c, 'turn', { id: t.id, speaker: t.speaker, text: t.text, atMs: t.atMs, final: t.final });
+    emit(c, 'turn', { id: t.id, speaker: t.speaker, text: t.text, atMs: startOf(c, t), final: t.final });
   }
   function dropTurn(c, t) {
     c.turns.splice(c.turns.indexOf(t), 1);
@@ -114,13 +122,23 @@
   }
   function finalTurns(c) {
     let last = 0;
+    const end = elapsed(c);
     return c.turns
       .filter(t => WORDS.test(t.text))
       .slice(-MAX_TURNS)
       .map(t => {
-        last = Math.max(last, t.atMs);
-        return { id: t.id, speaker: t.speaker, text: t.text.replace(/’/g, "'").trim().slice(0, MAX_TURN_LENGTH), atMs: last };
+        last = Math.max(last, startOf(c, t));
+        const said = endOf(c, t);
+        const endMs = Math.max(last, said != null ? said : Math.min(end, last + 400 * t.text.split(/\s+/).length)); // no end event: estimated from the words
+        const latency = t.speaker === 'prospect' && t.responseId ? c.latency.get(t.responseId) : undefined;
+        return { id: t.id, speaker: t.speaker, text: t.text.replace(/’/g, "'").trim().slice(0, MAX_TURN_LENGTH), atMs: last, endMs, latencyMs: latency == null ? null : latency };
       });
+  }
+  function latencyReport(c) {
+    const all = Array.from(c.latency.values()).sort((a, b) => a - b);
+    if (!all.length) return;
+    const at = q => all[Math.min(all.length - 1, Math.floor(q * all.length))];
+    console.info(`[voice] reply latency p50 ${at(0.5)} ms · p90 ${at(0.9)} ms · ${all.length} replies`);
   }
 
   // ---------- microphone, sound, level ----------
@@ -250,7 +268,14 @@
   function speakingStarted(c, responseId) {
     c.agentSpeaking = true;
     c.lastActivity = now();
-    if (responseId) c.spoken.add(responseId);
+    if (responseId) {
+      c.spoken.add(responseId);
+      if (!c.audioAt.has(responseId)) c.audioAt.set(responseId, elapsed(c));
+      // How long the student waited: from when they stopped to the buyer's first sound. Only for replies to them.
+      if (c.replyFrom != null && !c.latency.has(responseId)) c.latency.set(responseId, Math.max(0, elapsed(c) - c.replyFrom));
+    }
+    c.replyFrom = null;
+    c.lastResponse = responseId || c.lastResponse;
     clearTimeout(c.micTailTimer);
     clearTimeout(c.cutInTimer);
     c.micHold = false;
@@ -259,10 +284,12 @@
     updateMic(c);
     refreshMode(c);
   }
-  function speakingStopped(c, immediate) {
+  function speakingStopped(c, immediate, responseId) {
     if (!c.agentSpeaking) return;
     c.agentSpeaking = false;
     c.lastActivity = now();
+    const said = responseId || c.lastResponse;
+    if (said && !c.audioEnd.has(said)) c.audioEnd.set(said, elapsed(c));
     clearTimeout(c.speechWatchdog);
     if (!c.answered) answered(c);
     refreshMode(c);
@@ -332,6 +359,12 @@
       send(c, { type: 'response.create' });
     }
     if (status === 'completed') c.failedResponses = 0;
+    // A cut-in the student's voice cancelled before it made a sound: once more (package 2, section 2.5).
+    if (status === 'cancelled' && id === c.cutInResponse && !c.spoken.has(id) && !c.cutInResent) {
+      c.cutInResent = true;
+      clearTimeout(c.resendTimer);
+      c.resendTimer = setTimeout(() => { if (c.phase === 'live' && !c.responseActive) { c.cutInPending = true; send(c, { type: 'response.create' }); } }, 300);
+    }
     if (status === 'cancelled' && !c.spoken.has(id)) { c.owesReply = true; askAgainAfterTap(c); }
     else if (c.spoken.has(id)) c.owesReply = false;
     if (status === 'completed' && !hasMessage && calls.length && calls.every(item => item.name === 'wait_for_user')) {
@@ -375,10 +408,15 @@
     } else if (type === 'input_audio_buffer.speech_stopped') {
       c.userSpeaking = false;
       c.lastActivity = now();
+      const t = c.byId.get(event.item_id);
+      if (t && t.speaker === 'candidate' && t.endMs == null) t.endMs = elapsed(c);
+      c.replyFrom = elapsed(c);
       clearTimeout(c.monologueTimer);
       refreshMode(c);
     } else if (type === 'input_audio_buffer.committed') {
-      turn(c, event.item_id, 'candidate');
+      const said = turn(c, event.item_id, 'candidate');
+      if (said.endMs == null) said.endMs = elapsed(c); // push to talk: no speech_stopped
+      if (c.replyFrom == null) c.replyFrom = said.endMs;
       c.lastCommitted = event.item_id;
       c.lastActivity = now();
       c.silenceNudged = c.silenceEnding = false;
@@ -407,6 +445,7 @@
       c.responseActive = true;
       c.lastActivity = now();
       clearTimeout(c.replyTimer);
+      if (c.cutInPending && event.response) { c.cutInResponse = event.response.id; c.cutInPending = false; }
     } else if (type === 'response.output_item.added') {
       if (event.item && event.item.type === 'message') turn(c, event.item.id, 'prospect').responseId = event.response_id;
     } else if (type === 'response.output_audio_transcript.delta') {
@@ -424,9 +463,9 @@
     } else if (type === 'output_audio_buffer.started') {
       speakingStarted(c, event.response_id);
     } else if (type === 'output_audio_buffer.stopped') {
-      speakingStopped(c, false);
+      speakingStopped(c, false, event.response_id);
     } else if (type === 'output_audio_buffer.cleared') {
-      speakingStopped(c, true);
+      speakingStopped(c, true, event.response_id);
     } else if (type === 'response.done') {
       if (event.response) onResponseDone(c, event.response);
     } else if (type === 'error') {
@@ -443,8 +482,11 @@
     clearTimeout(c.cutInTimer);
     c.cutInTimer = setTimeout(() => { c.micHold = false; updateMic(c); }, CUT_IN_HOLD_MS);
     c.userSpeaking = false;
+    c.cutIns = (c.cutIns || 0) + 1;
+    if (c.opts.monologueEnds) c.monologueEnding = true;
     send(c, { type: 'input_audio_buffer.commit' });
-    system(c, SAY.monologue);
+    system(c, c.opts.monologueEnds ? SAY.monologueEnd : SAY.monologue);
+    c.cutInPending = true;
     send(c, { type: 'response.create' });
     watchForReply(c);
     refreshMode(c);
@@ -455,7 +497,8 @@
     if (c.phase !== 'live' || !c.answered || c.hangingUp || c.held) return;
     if (!idle(c) || c.pending.size || c.talkTail) return;
     const quiet = now() - c.lastActivity;
-    if (quiet < c.opts.silenceMs) return;
+    const limit = !c.silenceNudged ? c.opts.quietMs : !c.silenceEnding ? c.opts.silentMs : c.opts.quietMs;
+    if (quiet < limit) return;
     c.lastActivity = now();
     if (!c.silenceNudged) { c.silenceNudged = true; ask(c, SAY.quiet); }
     else if (!c.silenceEnding) { c.silenceEnding = true; ask(c, SAY.silent); }
@@ -493,7 +536,7 @@
     return request(link, `${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}`, { method: 'POST' }, async response => {
       const body = await response.json().catch(() => ({}));
       if (response.status === 503 && body.code === 'not_configured') throw problemError('notConfigured');
-      if (response.ok && typeof body.value === 'string') return body.value;
+      if (response.ok && typeof body.value === 'string') { if (body.buyerVersion) c.buyerVersion = String(body.buyerVersion); return body.value; }
       if (body.code === 'no_credits') throw problemError('credits');
       if (response.status === 429) throw problemError('busy');
       if (response.status === 403) throw problemError('origin');
@@ -518,7 +561,7 @@
     if (link.ctx) link.ctx.close().catch(() => {});
   }
   function clearCallTimers(c) {
-    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.wrapTimer, c.endTimer, c.retryTimer, c.hangUpTimer, c.talkTail, c.openingTimer, c.pickupTimer].forEach(clearTimeout);
+    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.wrapTimer, c.endTimer, c.retryTimer, c.hangUpTimer, c.talkTail, c.openingTimer, c.pickupTimer, c.resendTimer].forEach(clearTimeout);
     clearInterval(c.ticker);
     c.talkTail = null;
   }
@@ -557,6 +600,7 @@
       const mic = listen(link, stream);
       link.micAnalyser = mic.analyser;
       link.micData = mic.data;
+      link.micStream = stream;
 
       const pc = link.pc = new RTCPeerConnection();
       link.audio = new Audio();
@@ -565,6 +609,8 @@
       pc.ontrack = event => {
         if (!alive() || link.audio.srcObject) return;
         link.audio.srcObject = event.streams[0];
+        link.remoteStream = event.streams[0];
+        if (c.everLive) emit(c, 'media', { mic: link.micStream, remote: link.remoteStream }); // after a reconnect; the first one goes with pickup
         const remote = listen(link, event.streams[0]);
         link.remoteAnalyser = remote.analyser;
         link.remoteData = remote.data;
@@ -654,7 +700,8 @@
     c.openingTimer = setTimeout(() => { if (!c.answered && !c.responseActive && !c.agentSpeaking) fail(c, 'noAnswer'); else answered(c); }, OPENING_GIVE_UP_MS);
     c.ticker = setInterval(() => tick(c), TICK_MS);
     armTimers(c);
-    emit(c, 'pickup', { startedAt: c.startedAtIso });
+    emit(c, 'pickup', { startedAt: c.startedAtIso, buyerVersion: c.buyerVersion });
+    if (c.link && c.link.remoteStream) emit(c, 'media', { mic: c.link.micStream, remote: c.link.remoteStream });
     emit(c, 'phase', 'live');
   }
 
@@ -753,7 +800,11 @@
     c.draining = false;
     clearTimeout(c.drainTimer);
     if (c.link) { closeTransport(c.link); c.link = null; }
-    emit(c, 'ended', { turns: finalTurns(c), endedBy: c.endedBy, durationMs: c.durationMs, startedAt: c.startedAtIso });
+    latencyReport(c);
+    emit(c, 'ended', {
+      turns: finalTurns(c), endedBy: c.endedBy, durationMs: c.durationMs, startedAt: c.startedAtIso, buyerVersion: c.buyerVersion || null,
+      cues: { monologue: !!c.monologueEnding, cutIns: c.cutIns || 0, silence: !!c.silenceEnding, wrapAsked: !!c.timeUp },
+    });
   }
 
   // ---------- public ----------
@@ -770,6 +821,7 @@
       audioBlocked: false, waitingForMic: false, talkStartedAt: null, closingResponse: null, answered: false,
       lastCommitted: null, owesReply: false, draining: false, ended: false, muted: !!opts.muted, held: false,
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
+      audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
     };
     call = c;
     openLink(c);

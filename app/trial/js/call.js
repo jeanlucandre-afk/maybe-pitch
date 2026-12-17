@@ -41,7 +41,7 @@ function clFresh(pid) {
     muteN: 0, holdN: 0, mutedWait: 0, nudged: false, endedBy: null, dur: 0, durationMs: 0, dipped: false,
     notes: '', ownNotes: false, typeQ: [], typing: false, keys: 0, ni: 0,
     whispers: [], whisperLog: [], wOpen: false, toast: false, toastSeen: false, wrapStart: 0, form: {}, err: '',
-    finalTurns: null, turnsWait: null, reported: false, blockedFor: null,
+    finalTurns: null, turnsWait: null, reported: false, blockedFor: null, buyerVersion: null, cues: null, recorder: null, recDone: null,
   };
 }
 function clRecKey(pid) { return pid === 'jonas' ? 'maybe-trial-call1' : `maybe-trial-call-${pid}`; }
@@ -314,9 +314,10 @@ function clStartVoice(s) {
   const opts = CD().live || {};
   const mine = () => clCalls[s.pid] === s;
   s.session = window.MAYBE_VOICE.start({
-    prospect: s.pid, wrapMs: opts.wrapMs, maxMs: opts.maxMs, muted: s.muted,
+    prospect: s.pid, wrapMs: opts.wrapMs, maxMs: opts.maxMs, monologueMs: opts.monologueMs, monologueEnds: !!opts.monologueEnds, muted: s.muted,
     on: {
-      pickup: ({ startedAt }) => { if (!mine() || s.phase !== 'ringing') return; s.mode = 'live'; s.startedAtIso = startedAt; s.linePhase = 'live'; track('call.voice', { to: s.pid, mode: 'live' }); clConnect(s); },
+      pickup: ({ startedAt, buyerVersion }) => { if (!mine() || s.phase !== 'ringing') return; s.mode = 'live'; s.startedAtIso = startedAt; s.buyerVersion = buyerVersion || null; s.linePhase = 'live'; track('call.voice', { to: s.pid, mode: 'live', buyerVersion: s.buyerVersion }); clConnect(s); },
+      media: streams => { if (!mine() || s.phase !== 'live') return; if (!s.recorder && !s.recDone) s.recorder = clRecorder(s); if (s.recorder) s.recorder.add(streams); },
       turn: t => { if (mine()) clLiveTurn(s, t); },
       drop: id => { if (!mine()) return; s.heard = s.heard.filter(l => l.id !== id); if (s === call && clOnScreen()) { const el = document.querySelector(`[data-tid="${CSS.escape(id)}"]`); if (el) el.remove(); } },
       mode: m => { s.orb = m; if (s === call) paintLive(); },
@@ -337,7 +338,8 @@ function clStartVoice(s) {
       },
       ended: d => {
         if (!mine()) return;
-        s.finalTurns = d.turns; s.durationMs = d.durationMs;
+        s.finalTurns = d.turns; s.durationMs = d.durationMs; s.cues = d.cues || null;
+        if (d.buyerVersion) s.buyerVersion = d.buyerVersion;
         if (s.phase === 'live') clEndCall(s, d.endedBy || 'error');
         if (s.turnsWait) { s.turnsWait(); s.turnsWait = null; }
       },
@@ -444,6 +446,7 @@ function clEndCall(s, by) {
   s.notice = null;
   if (s === call && clOnScreen()) { const t = $('#cltoast'); if (t) t.remove(); }
   s.phase = 'wrap'; s.wrapStart = Date.now();
+  if (s.recorder) { s.recDone = s.recorder.stop(); s.recorder = null; } // before the engine lets go of the microphone
   if (s.session && s.session.live) s.session.hangUp(); // after the phase changes: the engine's own "ending" comes straight back here
   track('call.summary', { to: s.pid, mode: s.mode, endedBy: s.endedBy, dur: s.dur, ...talkStats(s), muteCount: s.muteN, holdCount: s.holdN, holdSec: Math.round(s.holdSec), whispers: s.whispers.filter(w => w.me).length, endedEarly: s.mode === 'scripted' ? s.i < D.script.length : undefined, linesHeard: s.mode === 'scripted' ? s.i : s.heard.filter(l => !l.sys).length, ownNotes: s.ownNotes, readCurveball: s.toastSeen });
   if (s === call && clOnScreen()) {
@@ -463,26 +466,132 @@ function noteCoverage(s = call) {
   return { covered: hit.map(r => r[0]), of: refs.length };
 }
 
+/* ---------- the recording: both voices mixed, kept in this browser only (IndexedDB), never uploaded ---------- */
+const AUDIO_DB = 'maybe-trial-audio', AUDIO_STORE = 'recordings';
+function audioDb() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open(AUDIO_DB, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(AUDIO_STORE)) r.result.createObjectStore(AUDIO_STORE, { keyPath: 'id' }); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+}
+async function audioTx(mode, fn) {
+  const db = await audioDb();
+  try {
+    return await new Promise((ok, no) => {
+      const tx = db.transaction(AUDIO_STORE, mode), store = tx.objectStore(AUDIO_STORE);
+      const req = fn(store);
+      tx.oncomplete = () => ok(req && 'result' in req ? req.result : undefined);
+      tx.onerror = tx.onabort = () => no(tx.error);
+    });
+  } finally { db.close(); }
+}
+const audioUrls = new Map();
+/* For the results and employer screens: const src = await TRIAL_AUDIO.url(detail.recording.id); audio.src = src; */
+window.TRIAL_AUDIO = {
+  async url(id) {
+    if (!id) return null;
+    if (audioUrls.has(id)) return audioUrls.get(id);
+    try { const r = await audioTx('readonly', st => st.get(id)); if (!r || !r.blob) return null; const u = URL.createObjectURL(r.blob); audioUrls.set(id, u); return u; } catch { return null; }
+  },
+  async get(id) { try { return (await audioTx('readonly', st => st.get(id))) || null; } catch { return null; } },
+  async list() { try { return ((await audioTx('readonly', st => st.getAll())) || []).map(({ blob, ...meta }) => meta); } catch { return []; } },
+  async clear() { audioUrls.forEach(u => URL.revokeObjectURL(u)); audioUrls.clear(); try { await audioTx('readwrite', st => st.clear()); } catch { } },
+};
+/* A recorder per live call: the student's microphone and the buyer's voice, mixed. If anything is missing, no recording. */
+function clRecorder(s) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!window.MediaRecorder || !AC || !window.indexedDB) return null;
+    const ctx = new AC(), dest = ctx.createMediaStreamDestination();
+    const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    const mr = new MediaRecorder(dest.stream, mimeType ? { mimeType, audioBitsPerSecond: 48000 } : undefined);
+    const chunks = [];
+    let t0 = 0, failed = false;
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onerror = () => { failed = true; };
+    const close = () => { try { ctx.close(); } catch { } };
+    return {
+      add(streams) {
+        [streams && streams.mic, streams && streams.remote].forEach(st => {
+          if (!st || !st.getAudioTracks || !st.getAudioTracks().length) return;
+          try { ctx.createMediaStreamSource(st).connect(dest); } catch { }
+        });
+        if (mr.state === 'inactive' && !failed) {
+          try { if (ctx.state === 'suspended') ctx.resume().catch(() => { }); mr.start(1000); t0 = performance.now(); } catch { failed = true; }
+        }
+      },
+      stop() {
+        return new Promise(ok => {
+          if (mr.state === 'inactive') { close(); ok(null); return; }
+          const durationMs = Math.round(performance.now() - t0);
+          const done = async () => {
+            close();
+            if (failed || !chunks.length) { ok(null); return; }
+            const type = mr.mimeType || mimeType || chunks[0].type || 'audio/webm';
+            const rec = { id: `${s.pid}-${Date.now().toString(36)}`, prospect: s.pid, startedAt: s.startedAtIso, mimeType: type, durationMs, blob: new Blob(chunks, { type }) };
+            try { await audioTx('readwrite', st => st.put(rec)); track('call.recording', { to: s.pid, id: rec.id, bytes: rec.blob.size, durationMs }); ok({ id: rec.id, mimeType: type, durationMs }); }
+            catch (e) { console.warn('[call] recording not saved', e && e.name); ok(null); }
+          };
+          mr.onstop = done;
+          try { mr.stop(); } catch { done(); }
+        });
+      },
+    };
+  } catch (e) { console.warn('[call] no recording', e && e.name); return null; }
+}
+
 /* ---------- the call:ended contract (read by the grading in js/results.js and js/employer.js) ---------- */
 function clTurns(s) {
   if (s.mode === 'live' && s.finalTurns) return s.finalTurns;
   let last = 0;
-  return s.heard.filter(l => !l.sys && /[\p{L}\p{N}]/u.test(l.x)).map((l, k) => {
+  const said = s.heard.filter(l => !l.sys && /[\p{L}\p{N}]/u.test(l.x));
+  return said.map((l, k) => {
     last = Math.max(last, Math.round(l.t * 1000));
-    return { id: l.id || `${s.pid}-s${k + 1}`, speaker: l.w === 'you' ? 'candidate' : 'prospect', text: l.x.trim(), atMs: last };
+    // the script has no audio: a line lasts as long as it takes to say, and never past the next one
+    const next = said[k + 1] ? Math.round(said[k + 1].t * 1000) : Math.round(s.dur * 1000);
+    const endMs = Math.max(last, Math.min(last + Math.round(speakDur(l.x) * 1000), Math.max(next, last + 300)));
+    return { id: l.id || `${s.pid}-s${k + 1}`, speaker: l.w === 'you' ? 'candidate' : 'prospect', text: l.x.trim(), atMs: last, endMs, latencyMs: null };
   });
 }
-function clDetail(s, disposition) {
+/* A short fixed name for the buyer the student talked to: the server's for a live call, the script's otherwise. */
+function clScriptVersion(pid) {
+  let h = 2166136261;
+  for (const ch of JSON.stringify(T.calls[pid].script)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return 'script-' + (h >>> 0).toString(16).padStart(8, '0');
+}
+/* Why the call ended, in more detail than endedBy (research package 2, section 2.5):
+   agreed | email | monologue | silence | time_up | rep_hung_up | declined | error */
+function clEndReason(s, turns) {
+  const L = T.calls[s.pid].live || {}, by = s.endedBy, cues = s.cues || {};
+  if (by === 'error') return 'error';
+  const theirs = turns.filter(t => t.speaker === 'prospect').map(t => t.text);
+  if (L.agreed && theirs.some(x => L.agreed.test(x))) return 'agreed';
+  if (L.email && theirs.some(x => L.email.test(x))) return 'email';
+  if (by === 'candidate') return s.mode === 'scripted' && s.i >= T.calls[s.pid].script.length ? 'agreed' : 'rep_hung_up';
+  if (by === 'timeout') return 'time_up';
+  if (cues.monologue) return 'monologue';
+  if (cues.silence) return 'silence';
+  if (cues.wrapAsked) return 'time_up';
+  return 'declined';
+}
+function clDetail(s, disposition, recording = null) {
+  const turns = clTurns(s);
   return {
     prospect: s.pid,
     mode: s.mode === 'live' ? 'live' : 'scripted',
     startedAt: s.startedAtIso || new Date(s.pickedAt || Date.now()).toISOString(),
     durationMs: s.mode === 'live' && s.durationMs ? s.durationMs : Math.round(s.dur * 1000),
     endedBy: ['candidate', 'prospect', 'timeout', 'error'].includes(s.endedBy) ? s.endedBy : 'candidate',
-    turns: clTurns(s),
+    turns,
     whispers: s.whisperLog.map(w => ({ text: w.text, reply: w.reply, atMs: w.atMs })),
     notes: s.notes,
     disposition,
+    // added after the first contract (17 Dec): nothing above changed
+    buyerVersion: s.mode === 'live' ? s.buyerVersion || null : clScriptVersion(s.pid),
+    endReason: clEndReason(s, turns),
+    recording,
   };
 }
 async function clReport(s, disposition) {
@@ -490,7 +599,8 @@ async function clReport(s, disposition) {
   s.reported = true;
   // the last words of a live call are still being transcribed for up to 3 s after it ends
   if (s.mode === 'live' && !s.finalTurns) await new Promise(ok => { s.turnsWait = ok; setTimeout(ok, 3500); });
-  const detail = clDetail(s, disposition);
+  const recording = s.recDone ? await Promise.race([s.recDone, new Promise(ok => setTimeout(() => ok(null), 4000))]).catch(() => null) : null;
+  const detail = clDetail(s, disposition, recording);
   T.callsEnded = Object.assign(T.callsEnded || {}, { [s.pid]: detail });
   try { sessionStorage.setItem('maybe-trial-calls-ended', JSON.stringify(T.callsEnded)); } catch { }
   track('call.ended', detail);

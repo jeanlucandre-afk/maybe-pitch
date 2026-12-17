@@ -1,7 +1,7 @@
 // Gives the browser a short-lived Realtime key for one call. The real key never leaves the server.
 // No ?prospect: Mara, the deck's live-call slide. ?prospect=jonas|aylin|tom: a buyer of the sales trial (api/_voice/buyers.js).
 // Settings checked against the OpenAI docs on 2026-11-02; why each one is set is in LIVE-CALL.md and app/trial/VOICE.md.
-const { BUYERS, buyerInstructions } = require('./_voice/buyers');
+const { BUYERS, buyerInstructions, buyerVersion } = require('./_voice/buyers');
 
 const instructions = `# Role
 You are Mara, a participant at a hackathon, working at your laptop. A stranger walks up and tries to sell you a banana. You are the customer in this scene, not a coach or an assistant, so you do not give feedback or help him sell. He speaks first; you never open the conversation.
@@ -78,9 +78,9 @@ const buyerTools = [
 
 // Who the browser talks to: Mara by default, or one of the trial's buyers.
 function personaFor(prospect) {
-  if (!prospect) return { instructions, voice: 'marin', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools };
+  if (!prospect) return { instructions, voice: 'marin', eagerness: 'medium', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools };
   const buyer = BUYERS[prospect];
-  return { instructions: buyerInstructions(prospect), voice: buyer.voice, context: buyer.context, keywords: buyer.keywords, tools: buyerTools };
+  return { instructions: buyerInstructions(prospect), voice: buyer.voice, eagerness: buyer.eagerness, context: buyer.context, keywords: buyer.keywords, tools: buyerTools };
 }
 
 function transcription(model, persona) {
@@ -102,7 +102,7 @@ function sessionFor(transcribeModel, persona = personaFor(null)) {
       input: {
         noise_reduction: { type: 'far_field' },
         transcription: transcription(transcribeModel, persona),
-        turn_detection: { type: 'semantic_vad', eagerness: 'medium', create_response: true, interrupt_response: true },
+        turn_detection: { type: 'semantic_vad', eagerness: persona.eagerness, create_response: true, interrupt_response: true },
       },
       output: { voice: persona.voice },
     },
@@ -199,7 +199,8 @@ module.exports = async (req, res) => {
     }
     const data = await response.json();
     if (typeof data.value !== 'string') throw new Error('Missing ephemeral token');
-    return sendJson(res, 200, { value: data.value });
+    // A buyer's version goes with the call, so the employer compares students who talked to the same buyer.
+    return sendJson(res, 200, prospect ? { value: data.value, buyerVersion: buyerVersion(prospect, MODEL) } : { value: data.value });
   } catch (error) {
     console.warn(`[voice] ${error.name}`);
     return sendJson(res, 502, { error: 'Could not start the voice session.', code: 'upstream' });

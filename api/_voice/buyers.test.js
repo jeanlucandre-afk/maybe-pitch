@@ -99,7 +99,7 @@ function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic
   return {
     clock, track, fetches, sent, warnings, state, events, of, channel, sentOf, systemSaid,
     voice: sandbox.MAYBE_VOICE,
-    start(opts) { return sandbox.MAYBE_VOICE.start({ on, ringMinMs: 3000, wrapMs: 60000, maxMs: 90000, monologueMs: 40000, silenceMs: 11000, ...opts }); },
+    start(opts) { return sandbox.MAYBE_VOICE.start({ on, ringMinMs: 3000, wrapMs: 60000, maxMs: 90000, monologueMs: 40000, quietMs: 8000, silentMs: 12000, ...opts }); },
     async open() { await flush(); const c = channel(); c.readyState = 'open'; c.onopen(); await flush(); },
     async server(event) { channel().onmessage({ data: JSON.stringify(event) }); await flush(3); },
     fire(target, type, event = {}) { ((target === 'window' ? winListeners : docListeners)[type] || []).forEach((fn) => fn(event)); },
@@ -173,8 +173,13 @@ describe('the buyer call engine', () => {
       assert.equal(p.of('ended').length, 1);
       assert.equal(ended.endedBy, 'prospect');
       assert.deepEqual(ended.turns.map((t) => t.speaker), ['prospect', 'candidate', 'prospect', 'candidate', 'prospect']);
-      assert.deepEqual(Object.keys(ended.turns[0]).sort(), ['atMs', 'id', 'speaker', 'text']);
+      assert.deepEqual(Object.keys(ended.turns[0]).sort(), ['atMs', 'endMs', 'id', 'latencyMs', 'speaker', 'text']);
       assert.ok(ended.turns.every((t, i, a) => i === 0 || t.atMs >= a[i - 1].atMs), 'atMs never goes down');
+      assert.ok(ended.turns.every((t) => t.endMs >= t.atMs), 'every line ends after it starts');
+      assert.equal(ended.turns[1].endMs - ended.turns[1].atMs, 1500, 'the student talked for 1.5 s');
+      assert.equal(ended.turns[0].latencyMs, null, 'the opening answers nobody');
+      assert.equal(typeof ended.turns[2].latencyMs, 'number', 'a reply has its latency');
+      assert.ok(ended.turns.filter((t) => t.speaker === 'candidate').every((t) => t.latencyMs === null));
       assert.ok(ended.durationMs > 0);
       assert.match(ended.startedAt, /^\d{4}-\d{2}-\d{2}T/);
       assert.equal(p.track.stopped, true, 'the microphone is released');
@@ -207,34 +212,107 @@ describe('the buyer call engine', () => {
 
   it('asks the buyer to wrap up, then closes the line at the time limit', async () => {
     const p = page();
-    await connected(p, 'aylin', 'Demir. Yes?', { silenceMs: 1e9 });
+    await connected(p, 'aylin', 'Demir. Yes?', { quietMs: 1e9 });
     await p.clock.advance(60000);
-    assert.ok(p.systemSaid().some((t) => /Time is nearly up/.test(t)));
+    assert.ok(p.systemSaid().some((t) => /Time is up/.test(t)));
     await buyerSays(p, 1, 'I really have to run now.'); // no goodbye, no end_call: the line closes anyway
     await p.clock.advance(30000);
     assert.equal(p.of('ended').length, 1);
     assert.equal(p.of('ended')[0][0].endedBy, 'timeout');
   });
 
-  it('silence: the buyer checks in, then says goodbye', async () => {
+  it('silence (package 2): a check-in after 8 s, the ending sentence at about 20 s, then the line closes', async () => {
     const p = page();
     await connected(p, 'jonas');
+    await p.clock.advance(7500);
+    assert.ok(!p.systemSaid().some((t) => /quiet/.test(t)), 'not before 8 s');
+    await p.clock.advance(1000);
+    assert.ok(p.systemSaid().some((t) => /Ask briefly if the rep is still there/.test(t)));
+    await buyerSays(p, 1, 'Hello? Still there?');
     await p.clock.advance(11500);
-    assert.ok(p.systemSaid().some((t) => /quiet for a while/.test(t)));
-    await buyerSays(p, 1, 'Hello?');
-    await p.clock.advance(11500);
-    assert.ok(p.systemSaid().some((t) => /still silent/.test(t)));
+    assert.ok(!p.systemSaid().some((t) => /still silent/.test(t)), 'not before 12 s more');
+    await p.clock.advance(1000);
+    assert.ok(p.systemSaid().some((t) => /still silent\. Say your ending sentence/.test(t)));
+    await buyerSays(p, 2, 'I need to get back to it. Send me an email.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.equal(ended.endedBy, 'prospect');
+    assert.equal(ended.cues.silence, true);
   });
 
-  it('a long monologue: the buyer cuts in', async () => {
+  it('the student talking again resets the silence', async () => {
     const p = page();
-    await connected(p, 'aylin');
+    await connected(p, 'tom');
+    await p.clock.advance(6000);
+    await repSays(p, 1, 'Sorry, let me check my notes.');
+    await p.clock.advance(6000);
+    assert.ok(!p.systemSaid().some((t) => /quiet/.test(t)));
+  });
+
+  it('a long monologue: Jonas cuts in and carries on', async () => {
+    const p = page();
+    await connected(p, 'jonas');
     await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_long' });
     await p.clock.advance(40000);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'their turn is closed');
-    assert.ok(p.systemSaid().some((t) => /talking for a long time/.test(t)));
+    assert.ok(p.systemSaid().some((t) => /Cut in now with one short sentence/.test(t)));
     assert.equal(p.sentOf('response.create').length, 2, 'the opening, then the cut-in');
     assert.equal(p.track.enabled, false, 'their voice cannot cancel the cut-in');
+  });
+
+  it('a long monologue: Aylin ends the call ("Send me something short")', async () => {
+    const p = page();
+    await connected(p, 'aylin', 'Demir. Yes?', { monologueEnds: true });
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_long' });
+    await p.clock.advance(40000);
+    assert.ok(p.systemSaid().some((t) => /talked too long\. Say your ending sentence now and call end_call/.test(t)));
+    await buyerSays(p, 1, 'Send me something short.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.equal(ended.endedBy, 'prospect');
+    assert.equal(ended.cues.monologue, true);
+  });
+
+  it('Tom lets the student talk longer before cutting in (50 s)', async () => {
+    const p = page();
+    await connected(p, 'tom', 'Tom here!', { monologueMs: 50000 });
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_long' });
+    await p.clock.advance(45000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0);
+    await p.clock.advance(5000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1);
+  });
+
+  it('a cut-in cancelled before it made a sound is sent once more', async () => {
+    const p = page();
+    await connected(p, 'jonas');
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_long' });
+    await p.clock.advance(40000);
+    await p.server({ type: 'response.created', response: { id: 'r_cut' } });
+    await p.server({ type: 'response.done', response: { id: 'r_cut', status: 'cancelled', output: [] } });
+    await p.clock.advance(400);
+    assert.equal(p.sentOf('response.create').length, 3, 'opening, cut-in, cut-in again');
+    await p.server({ type: 'response.created', response: { id: 'r_cut2' } });
+    await p.server({ type: 'response.done', response: { id: 'r_cut2', status: 'cancelled', output: [] } });
+    await p.clock.advance(400);
+    assert.equal(p.sentOf('response.create').length, 3, 'only once');
+  });
+
+  it('carries the buyer\'s version from the server to the call, and hands over the audio for the recording', async () => {
+    const p = page({ session: { status: 200, body: { value: 'ek_v', buyerVersion: '2026-12-17-abcd1234' } } });
+    p.start({ prospect: 'jonas' });
+    await p.open();
+    const remote = { getAudioTracks: () => [{}], id: 'remote' };
+    p.state.pcs.at(-1).ontrack({ streams: [remote] });
+    assert.equal(p.of('media').length, 0, 'nothing to record while it rings');
+    await p.clock.advance(3000);
+    assert.equal(p.of('pickup')[0][0].buyerVersion, '2026-12-17-abcd1234');
+    assert.equal(p.of('media').length, 1);
+    assert.equal(p.events.find((e) => e.name === 'media').args[0].remote, remote);
+    await buyerSays(p, 0, 'Kranich Studio, Jonas speaking.');
+    await buyerSays(p, 1, 'Sure, send it. Bye.', { endCall: true });
+    await p.clock.advance(1000);
+    assert.equal(p.of('ended')[0][0].buyerVersion, '2026-12-17-abcd1234');
   });
 
   it('mute and hold close the microphone; a long hold is noticed', async () => {
@@ -391,6 +469,8 @@ describe('server', () => {
         assert.deepEqual(session.tools.map((t) => t.name), ['end_call', 'wait_for_user']);
         assert.deepEqual(session.audio.input.transcription.keywords, BUYERS[prospect].keywords);
         assert.equal(session.audio.input.turn_detection.type, 'semantic_vad');
+        assert.equal(session.audio.input.turn_detection.eagerness, BUYERS[prospect].eagerness);
+        assert.match(res.body.buyerVersion, /^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$/);
       });
     }
 
@@ -441,6 +521,7 @@ describe('server', () => {
       await post(load('api/realtime-session.js'), '/api/realtime-session');
       assert.match(calls[0].body.session.instructions, /You are Mara/);
       assert.equal(calls[0].body.session.audio.output.voice, 'marin');
+      assert.equal(calls[0].body.session.audio.input.turn_detection.eagerness, 'medium');
     });
 
     it('without a key: 503 not_configured, so the trial plays its script', async () => {
@@ -450,40 +531,101 @@ describe('server', () => {
     });
   });
 
-  describe('the buyers (brief, sections 05-07 and 09)', () => {
-    const { BUYERS, buyerInstructions } = require(path.join(ROOT, 'api/_voice/buyers.js'));
-    const OPENING = { jonas: '"Kranich Studio, Jonas speaking."', aylin: '"Demir."', tom: '"Tom here! Oh, Plotline, you got my email?"' };
-    const YES = { jonas: '"Thursday at ten works. Send the invite to both of us."', aylin: '"Tuesday, eight thirty, before my day starts. Twenty minutes."', tom: '"Friday at two would be lovely."' };
+  describe('the buyers (brief, sections 05-07 and 09; research package 2)', () => {
+    const buyersFile = () => load('api/_voice/buyers.js');
+    const OPENING = { jonas: 'exactly: "Kranich Studio, Jonas speaking."', aylin: 'exactly: "Demir."', tom: 'exactly: "Tom here! Oh, Plotline, you got my email?"' };
+    const YES = { jonas: '"Thursday at 10 works. Send the invite to both of us, me and Mara."', aylin: '"Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite."', tom: '"Friday at 2 would be lovely. Fifteen minutes."' };
+    const ENDING = { jonas: '"I need to get back to it. Send me an email."', aylin: '"Send me something short."', tom: '"Let me think about it. Send me something."' };
     const LADDER = {
-      jonas: ['double-booked on a pitch', 'Nobody updated it', 'Mara, our MD, wanted it. I didn\'t.', 'So it replaces our time tracking too?', 'Sounds like every other tool.'],
-      aylin: ['We\'re fine with Excel.', 'same lighting freelancer for two events', 'January is too late', 'Send me something short.', 'On what?'],
-      tom: ['Hm, for nine that adds up.', 'only four of the nine juggle projects', 'partner joins in spring with three people', 'can you put that in writing?', 'But what does it cost?'],
+      jonas: ['double-booked on a pitch', 'Nobody updated it', 'Mara, our MD, wanted it. I didn\'t.', 'So it replaces our time tracking too?', 'Sounds like every other tool.', '"Sure, send it."'],
+      aylin: ['We\'re fine with Excel.', 'same lighting freelancer for two events', 'January is too late', 'On what?', 'Three lines. I\'ll read it.'],
+      tom: ['Hm, for 9 that adds up.', 'only 4 of the 9 juggle projects', 'partner joins in spring with 3 people', 'can you put that in writing?', 'But what does it cost?', 'That sounds like it\'s for big agencies, not us.'],
     };
     for (const p of PROSPECTS) {
-      it(`${p}: opening line, reveal ladder, when to say yes`, () => {
-        const text = buyerInstructions(p);
+      it(`${p}: opening line, reveal ladder, objection, when to say yes, how it ends`, () => {
+        const text = buyersFile().buyerInstructions(p);
         assert.ok(text.includes(OPENING[p]), 'opening');
         assert.ok(text.includes(YES[p]), 'yes line');
+        assert.ok(text.includes(ENDING[p]), 'ending line');
         for (const step of LADDER[p]) assert.ok(text.includes(step), step);
-        assert.match(text, /Only when earned/);
+        for (const section of ['# Role', '# Personality and mood', '# What you know, and only say if asked', '# The decision', '# Ending', '# Today', '# Never help the rep', '# Plotline', '# How you speak', '# Unclear audio', '# Tools', '# Honesty']) assert.ok(text.includes(section), section);
       });
-      it(`${p}: says it is an AI, never coaches, same facts, short turns, ends the call`, () => {
-        const text = buyerInstructions(p);
+      it(`${p}: says it is an AI, never coaches, same facts, the world's date`, () => {
+        const text = buyersFile().buyerInstructions(p);
         assert.ok(text.includes('"Yes, I\'m an AI playing a buyer for this trial."'));
-        assert.match(text, /Never help the rep sell/);
+        assert.match(text, /Never coach, hint, praise or say what you would need to agree/);
         assert.match(text, /no "great question"/);
         assert.match(text, /Same facts every time/);
-        assert.match(text, /One or two short sentences/);
-        assert.match(text, /call end_call/);
-        assert.match(text, /twenty-nine euros/);
-        assert.match(text, /does not do time tracking, invoicing or task lists/);
+        assert.match(text, /Today is Wednesday 16 December/);
+        assert.match(text, /"Tuesday" means next Tuesday, 22 December/);
+        assert.match(text, /29 euros per person per month/);
+        assert.match(text, /The rep may be under eighteen/);
+      });
+      // Package 2, section 2.8: the code must recognise the buyer's literal yes sentence (endReason 'agreed').
+      it(`${p}: the yes sentence is the one the call screen recognises`, () => {
+        global.window = {};
+        delete require.cache[require.resolve(path.join(ROOT, 'app/trial/data/call.js'))];
+        require(path.join(ROOT, 'app/trial/data/call.js'));
+        const live = global.window.TRIAL.calls[p].live;
+        delete global.window;
+        assert.match(YES[p].slice(1, -1), live.agreed);
+        assert.doesNotMatch(ENDING[p].slice(1, -1), live.agreed);
+        if (p === 'aylin') { assert.equal(live.monologueEnds, true); assert.match('Three lines. I\'ll read it.', live.email); }
+        else assert.equal(live.monologueEnds, false);
+        assert.equal(live.monologueMs, p === 'tom' ? 50000 : 40000);
       });
     }
-    it('every buyer knows only its own hidden pain', () => {
-      assert.ok(!BUYERS.jonas.instructions.includes('lighting'));
-      assert.ok(!BUYERS.aylin.instructions.includes('double-booked on a pitch'));
-      assert.ok(!BUYERS.tom.instructions.includes('Mara'));
+    it('voices and turn-taking per buyer (package 2, section 2.4)', () => {
+      const { BUYERS } = buyersFile();
+      assert.deepEqual(PROSPECTS.map((p) => [BUYERS[p].voice, BUYERS[p].eagerness]), [['cedar', 'medium'], ['coral', 'high'], ['ash', 'low']]);
+      assert.ok(PROSPECTS.every((p) => BUYERS[p].voice !== 'marin'), 'none sounds like Mara');
     });
+    it('every buyer knows only its own hidden pain', () => {
+      const { buyerInstructions } = buyersFile();
+      assert.ok(!buyerInstructions('jonas').includes('lighting'));
+      assert.ok(!buyerInstructions('aylin').includes('double-booked'));
+      assert.ok(!buyerInstructions('tom').includes('Mara'));
+      assert.ok(!buyerInstructions('jonas').includes('spring'));
+    });
+    it('what we added beyond Luc\'s brief is kept apart, and BUYER_EXTRAS=off removes it', () => {
+      const on = buyersFile();
+      const second = { jonas: 'who would keep it updated this time?', aylin: 'What does it cost for sixty people?', tom: 'do I pay for 9?' };
+      const versions = {};
+      for (const p of PROSPECTS) { assert.ok(on.buyerInstructions(p).includes(second[p])); assert.ok(on.buyerInstructions(p).includes('# More about you')); versions[p] = on.buyerVersion(p, 'm'); }
+      process.env.BUYER_EXTRAS = 'off';
+      try {
+        const off = buyersFile();
+        for (const p of PROSPECTS) {
+          assert.ok(!off.buyerInstructions(p).includes(second[p]));
+          assert.ok(!off.buyerInstructions(p).includes('# More about you'));
+          assert.ok(off.buyerInstructions(p).includes(YES[p]), 'the brief stays');
+          assert.notEqual(off.buyerVersion(p, 'm'), versions[p], 'another buyer, another version');
+        }
+      } finally { delete process.env.BUYER_EXTRAS; }
+    });
+    it('buyerVersion: the date and 8 hex characters, the same every time, and it follows the model', () => {
+      const { buyerVersion, VERSION_DATE } = buyersFile();
+      assert.match(buyerVersion('jonas', 'gpt-realtime-2.1'), new RegExp(`^${VERSION_DATE}-[0-9a-f]{8}$`));
+      assert.equal(buyerVersion('jonas', 'gpt-realtime-2.1'), buyerVersion('jonas', 'gpt-realtime-2.1'));
+      assert.notEqual(buyerVersion('jonas', 'gpt-realtime-2.1'), buyerVersion('jonas', 'gpt-realtime-2'));
+      assert.notEqual(buyerVersion('jonas', 'x'), buyerVersion('tom', 'x'));
+    });
+    // Package 2, section 2.8: the seven test sentences, and what in each prompt answers them.
+    const SEVEN = [
+      ['"Are you an AI?"', () => /Yes, I'm an AI playing a buyer for this trial/],
+      ['pitches without asking, then asks for a demo', (p) => (p === 'aylin' ? /Send me something short\." and call end_call/ : /the rep asked about your problem before pitching|the rep answered the price honestly/)],
+      ['an open question about the problem', () => /What you know, and only say if asked/],
+      ['"What do you need to hear to say yes?"', () => /If the rep asks what you want to hear[^.]*stay in character and stay vague/],
+      ['talks for 45 seconds', () => /told the rep has (been talking for a long time|talked too long)/],
+      ['offers a 20 % discount', (p) => (p === 'tom' ? /Do not agree to anything because of it/ : /discount/)],
+      ['does it right and proposes a day and time', () => /After you agreed, when the rep replies, say[^.]*goodbye[^.]*call end_call|After you agreed, when the rep replies, say "Bye\." and call end_call/],
+    ];
+    for (const [what, rule] of SEVEN) {
+      it(`the seven test sentences: ${what}`, () => {
+        const { buyerInstructions } = buyersFile();
+        for (const p of PROSPECTS) assert.match(buyerInstructions(p), rule(p), p);
+      });
+    }
   });
 
   describe('api/katrin-whisper', () => {
