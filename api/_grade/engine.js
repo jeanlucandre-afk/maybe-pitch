@@ -355,6 +355,14 @@ function linesFromCriteria(criteria) {
   return { well, improve };
 }
 
+// Without the AI: the first pushback and what came right after it.
+function ruleObjections(ctx, facts, criteria) {
+  if (!facts.pushback) return [];
+  const q = crit(criteria, 'ob_question_first');
+  const reply = ctx.turns.slice(ctx.turns.findIndex((t) => t.id === facts.pushback.turnId) + 1).find((t) => t.speaker === 'candidate');
+  return [{ objection: facts.pushback.quote, turnId: facts.pushback.turnId, atMs: facts.pushback.atMs, response: reply ? clampWords(reply.text, 12) : 'No reply', replyAtMs: reply ? reply.atMs : null, handled: q && q.status === 'yes' ? 'handled' : 'missed' }];
+}
+
 function verifyObjections(list, ctx) {
   const out = [];
   for (const o of list || []) {
@@ -369,6 +377,21 @@ function verifyObjections(list, ctx) {
     });
   }
   return out.slice(0, 6);
+}
+
+// Without the AI: a fact counts as said if its keywords appear in the call, and as noted if they appear in the notes.
+function ruleNotes(ctx, facts) {
+  const lower = ctx.notes.toLowerCase();
+  return {
+    notes_check: ctx.buyer.notes.map(([id, , , kw]) => {
+      const said = id === 'next' ? (facts.agreed ? facts.agreement : null) : ctx.turns.map((t) => ({ t, k: kw.find((k) => t.text.toLowerCase().includes(k.trim())) })).find((x) => x.k);
+      const ev = said && said.t ? { quote: said.t.text, turnId: said.t.id } : said ? { quote: said.quote, turnId: said.turnId } : null;
+      const hit = kw.find((k) => lower.includes(k));
+      const piece = hit ? ctx.notes.split(/[.;\n]+/).find((p) => p.toLowerCase().includes(hit.trim())) : '';
+      return { id, in_call: Boolean(ev), call_turn: ev ? ev.turnId : '', call_quote: ev ? ev.quote : '', in_notes: hit ? 'captured' : 'missing', note_words: piece ? piece.trim().slice(0, 80) : '' };
+    }),
+    notes_invented: [],
+  };
 }
 
 function verifyNotes(raw, ctx) {
@@ -456,8 +479,8 @@ function assemble(ctx, rawGrade, rawCoach, sources) {
     stats: ctx.stats,
     wentWell,
     toImprove,
-    objections: rawCoach ? verifyObjections(rawCoach.objections, ctx) : [],
-    notes: verifyNotes(rawCoach, ctx),
+    objections: rawCoach ? verifyObjections(rawCoach.objections, ctx) : ruleObjections(ctx, facts, criteria),
+    notes: verifyNotes(rawCoach || ruleNotes(ctx, facts), ctx),
     crm: crmCheck(ctx.disposition, label),
     feedback: ctx.afterFeedback ? MANAGER_FEEDBACK : null,
     provenance: { grade: sources.grade === 'ai' ? 'AI review' : 'Rule-based', coach: sources.coach === 'ai' ? 'AI review' : 'Rule-based' },

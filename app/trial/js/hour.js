@@ -108,21 +108,27 @@ const MAYBE_HOUR = (() => {
     };
   }
 
-  /* employer market review: synthetic AI buyers judge the hour's calls (api/market-review.js), cached per hour */
-  let marketPending = null;
+  /* employer market review: synthetic AI buyers judge the hour's calls (api/market-review.js), cached per hour.
+     marketStatus() is synchronous for rendering; market() starts the request if needed (never more than once per 30 s on failure). */
+  let marketPending = null; const marketFail = {};
+  const marketKey = () => graded().map(c => c.prospect + ':' + c.detail.startedAt + ':' + c.grade.score).join('|');
+  function marketStatus() {
+    const key = marketKey(); if (!key) return { status: 'none' };
+    if (state.market && state.market.key === key) return { status: 'ready', data: state.market.data };
+    if (marketPending && marketPending.key === key) return { status: 'pending' };
+    if (marketFail[key] && Date.now() - marketFail[key] < 30000) return { status: 'failed' };
+    return { status: 'idle' };
+  }
   function market() {
-    const g = graded();
-    if (!g.length) return Promise.resolve(null);
-    const key = g.map(c => c.prospect + ':' + c.detail.startedAt + ':' + c.grade.score).join('|');
-    if (state.market && state.market.key === key) return Promise.resolve(state.market.data);
-    if (marketPending && marketPending.key === key) return marketPending.p;
-    const p = fetch('/api/market-review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calls: g.map(c => ({ prospect: c.prospect, turns: c.detail.turns, outcome: c.grade.outcome.label, score: c.grade.score })) }) })
+    const st = marketStatus(); if (st.status !== 'idle') return;
+    const g = graded(), key = marketKey();
+    const p = fetch('/api/market-review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ calls: g.map(c => ({ prospect: c.prospect, turns: c.detail.turns })) }) })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(data => { state.market = { key, data }; save(); emit(); return data; })
-      .catch(() => null)
-      .finally(() => { marketPending = null; });
+      .then(data => { if (data && data.available) { state.market = { key, data }; save(); } else marketFail[key] = Date.now(); })
+      .catch(() => { marketFail[key] = Date.now(); })
+      .finally(() => { marketPending = null; emit(); });
     marketPending = { key, p };
-    return p;
+    emit();
   }
 
   /* For testing without the voice: plays three test calls through the same path as a real hour.
@@ -131,11 +137,12 @@ const MAYBE_HOUR = (() => {
     const run = () => {
       const C = window.TRIAL_TEST_CALLS.CALLS;
       const ids = Array.isArray(kind) ? kind : HOUR_ORDER.map(p => `${p}-${kind}`);
-      let t0 = Date.now() - ids.length * 600000;
+      const step = Math.min(600000, Math.max(20000, (Date.now() - trialStart) / (ids.length + 1)));
+      let t0 = Date.now() - ids.length * step;
       ids.forEach((id, i) => {
         const c = C[id]; if (!c) return;
         if (c.prospect !== 'jonas') { try { sessionStorage.setItem('maybe-trial-feedback', JSON.stringify({ id: 'ask-before-answering-pushback', text: HOUR_FEEDBACK })); } catch { } }
-        const detail = { prospect: c.prospect, mode: 'scripted', startedAt: t0 + i * 600000, durationMs: c.turns[c.turns.length - 1].atMs + 3000, endedBy: 'you', turns: c.turns, whispers: [], notes: c.notes, disposition: c.disposition };
+        const detail = { prospect: c.prospect, mode: 'scripted', startedAt: Math.round(t0 + i * step), durationMs: c.turns[c.turns.length - 1].atMs + 3000, endedBy: 'you', turns: c.turns, whispers: [], notes: c.notes, disposition: c.disposition };
         track('call.ended', detail);
         document.dispatchEvent(new CustomEvent('call:ended', { detail }));
       });
@@ -145,7 +152,7 @@ const MAYBE_HOUR = (() => {
   }
   function reset() { state = { calls: {}, market: null }; save(); emit(); }
 
-  return { calls, graded, summary, coach, refresh, grade, market, simulate, reset, get state() { return state; } };
+  return { calls, graded, summary, coach, refresh, grade, market, marketStatus, simulate, reset, get state() { return state; } };
 })();
 window.MAYBE_HOUR = MAYBE_HOUR;
 

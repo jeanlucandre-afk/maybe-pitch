@@ -8,10 +8,11 @@ IC.edoor = 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10';
 const emp = { sort: 'rank', dir: 1, f: new Set(), sel: new Set(), bulk: false };
 /* standing: a rule-based composite of the AI skill scores plus coachability, so the hiring team can see who did the task best.
    It ranks the students on this page; it never decides. */
-const eScore = c => Math.round(avg(c.h) * .45 + avg(c.so) * .35 + Math.max(0, c.q[2] - c.q[0]) * 4);
+/* live hour: "how they work" isn't measured, so sales craft counts in its place */
+const eScore = c => Math.round(avg(c.h) * .45 + avg(c.so || c.h) * .35 + Math.max(0, c.q[2] - c.q[0]) * 4);
 const eRanked = () => eAll().slice().sort((a, b) => eScore(b) - eScore(a));
 const eRank = c => eRanked().findIndex(x => x.id === c.id) + 1;
-const eAbove = c => c.h.filter((v, i) => v > T.cohortMedian.h[i]).length + c.so.filter((v, i) => v > T.cohortMedian.so[i]).length;
+const eAbove = c => c.h.filter((v, i) => v > T.cohortMedian.h[i]).length + (c.so || []).filter((v, i) => v > T.cohortMedian.so[i]).length;
 const ecand = { id: '', t: 0, pick: -1, playing: false, invite: false, sent: '' };
 const E_LANES = ['Prep', 'Calls', 'Katrin', 'Inbox', 'CRM', 'Flags'];
 const eSec = s => { if (typeof s === 'number') return s; const [m, x] = String(s).split(':').map(Number); return m * 60 + (x || 0); };
@@ -50,10 +51,12 @@ function eFromSample(c) {
 }
 /* live: real events from TRIAL_LOG (this browser), ignoring presenter navigation to results/employer */
 function eLiveLog() {
-  const log = (window.TRIAL_LOG ? TRIAL_LOG.read() : []).filter(e => !/^(results|employer|candidate)/.test(e.route || '') && !(e.type === 'route' && /^(results|employer|candidate)/.test(e.to || '')));
+  /* the hour's own call events count wherever the presenter was when they landed (a review can arrive on any page) */
+  const log = (window.TRIAL_LOG ? TRIAL_LOG.read() : []).filter(e => /^call\.(ended|graded)$/.test(e.type) || (!/^(results|employer|candidate)/.test(e.route || '') && !(e.type === 'route' && /^(results|employer|candidate)/.test(e.to || ''))));
   return log.filter(e => e.type !== 'route').length ? log : null;
 }
 function eFromLog(log) {
+  if (!log || !log.length) return [];
   const ev = [], t0 = log[0].at; let away = null, dialed = false;
   const q = t => t ? `"${String(t).slice(0, 90)}"` : '';
   const skip = /^(route|mic\.|doc\.step|quiz\.shown|call\.whisper_open|call\.summary|call\.connected|manager\.toast|manager\.feedback|debrief\.(mic|camera|captions|probe|end))/;
@@ -62,6 +65,9 @@ function eFromLog(log) {
     if (skip.test(ty)) continue;
     const P = (k, lane, label, detail = '', dur) => ev.push({ at: s, k, lane, label, detail, dur });
     if (ty === 'hour.start') P('end', 'Calls', 'Hour clock started', e.onboardingSecs != null ? `after ${eMm(e.onboardingSecs)} of onboarding` : '');
+    else if (ty === 'call.ended') { const d = Math.max(1, Math.round((e.durationMs || 0) / 1000)), st = e.startedAt ? Math.max(0, Math.round((e.startedAt - trialStart) / 1000) - t0) : Math.max(0, s - d); ev.push({ at: st, dur: d, k: 'call', lane: 'Calls', label: `Call with ${((T.prospects[e.prospect] || {}).name || 'a buyer').split(' ')[0]}`, detail: `${eMm(d)} long · ${e.mode === 'scripted' ? 'scripted' : 'live voice'}${e.endedBy ? ` · ended by ${e.endedBy}` : ''}` }); }
+    else if (ty === 'call.graded') { if ((e.flags || []).length) P('paste', 'Flags', `Red flag on the call with ${((T.prospects[e.prospect] || {}).name || '').split(' ')[0]}`, (e.flags || []).map(f => ({ discount: 'invented a discount', false_claim: 'claimed what Plotline doesn\'t do', wrong_price: 'wrong price', rude: 'rude or pressuring' })[f] || f).join(', ')); }
+    else if (ty === 'call.grading' || ty === 'results.download') continue;
     else if (ty.startsWith('video.')) P('video', 'Prep', `Welcome video: ${sub}`, e.watched != null ? `watched ${eMm(e.watched)}${e.of ? ' of ' + eMm(e.of) : ''}${e.pauses ? ` · ${e.pauses} pauses` : ''}` : '');
     else if (ty.startsWith('quiz.')) P('quiz', 'Prep', ty === 'quiz.skipped' ? 'Skipped the onboarding check' : 'Answered the onboarding check', e.secs != null ? `after ${e.secs} s` : '');
     else if (/^doc\.handoff/.test(ty)) P('note', 'Prep', ty.endsWith('open') ? `Opened Sam's handover: ${e.account || ''}` : 'Read Sam\'s handover notes', e.secs != null ? `${e.secs} s` : '');
@@ -84,13 +90,60 @@ function eFromLog(log) {
   }
   return ev;
 }
+/* the hour's moments in timeline seconds (the timeline starts at the first logged event) */
+function eHourAt(c, ms, t0) { return Math.max(0, Math.round((c.detail.startedAt - trialStart) / 1000 + (ms || 0) / 1000) - t0); }
+const E_FLAG = { discount: 'Invented a discount', false_claim: 'Claimed what Plotline doesn\'t do', wrong_price: 'Quoted a wrong price', rude: 'Rude or pressuring' };
 function eLive() {
-  const log = eLiveLog(); if (!log) return null;
+  const log = eLiveLog();
+  const H = window.MAYBE_HOUR ? MAYBE_HOUR.summary() : null;
+  const G = H ? H.graded : [];
+  if (!log && !G.length) return null;
   const R = T.results;
-  return { id: 'live', live: true, n: 'You · this session', s: 'Live log from this browser', h: R.hard, so: R.soft, talk: 44, wpm: 151, fill: 2.1, mono: '0:52', q: R.progress[0][1], demos: 2, o: R.outcome, v: 'Pending', tags: ['Live session'],
+  if (!G.length) return { id: 'live', live: true, n: 'You · this session', s: 'Live log from this browser', h: R.hard, so: R.soft, talk: 44, wpm: 151, fill: 2.1, mono: '0:52', q: R.progress[0][1], demos: 2, o: R.outcome, v: 'Pending', tags: ['Live session'],
     note: 'I write my note when the hour is finished. The calls and scores on this page are the demo\'s scripted sample; the timeline above is real, from this browser.',
-    ev: R.well.map(([x, call]) => [call.split(' · ')[1] || 'Call', x, '']), obj: R.objections.map(([o, r, s, call, at]) => [o, r, s, `${call.split(' · ')[0]} ${at}`]), mk: T.liveMarket, nc: null, log };
+    ev: R.well.map(([x, call]) => [call.split(' · ')[1] || 'Call', x, '']), obj: R.objections.map(([o, r, s, call, at]) => [o, r, s, `${call.split(' · ')[0]} ${at}`]), mk: T.liveMarket, mkSample: true, nc: null, log };
+  const t0 = log ? log[0].at : 0;
+  const share = id => { let m = 0, a = 0; G.forEach(c => { const x = c.grade.sections.find(y => y.id === id); if (x) { m += x.met; a += x.applicable; } }); return a ? Math.round(m / a * 100) : 0; };
+  let cap = 0, of = 0; G.forEach(c => { cap += c.grade.notes.captured; of += c.grade.notes.of; });
+  const h = [share('op'), share('dq'), share('vl'), share('ob'), share('ns'), of ? Math.round(cap / of * 100) : 0];
+  const qs = G.map(c => c.grade.stats.questionsBeforePitch);
+  const o = H.outcomes, CO = H.coach;
+  const outTxt = [o.booked && `${o.booked} booked`, o.advanced && `${o.advanced} advanced`, o.not_advanced && `${o.not_advanced} not advanced`].filter(Boolean).join(' · ');
+  const first = p => hFirst(p);
+  /* evidence: red flags first, then the best and the weakest moment of each call */
+  const ev = [];
+  H.flags.forEach(f => { const c = G.find(x => x.prospect === f.prospect); ev.push([`Red flag · ${first(f.prospect)}`, `${E_FLAG[f.kind] || f.label}: "${f.quote}"`, eMm(eHourAt(c, f.atMs, t0))]); });
+  G.forEach(c => { const w = c.grade.wentWell[0]; if (w) ev.push([`Went well · ${first(c.prospect)}`, w.text, w.turnId ? eMm(eHourAt(c, w.atMs, t0)) : '']); });
+  G.forEach(c => { const w = c.grade.toImprove.find(x => !H.flags.some(f => f.turnId === x.turnId && f.prospect === c.prospect)); if (w) ev.push([`To work on · ${first(c.prospect)}`, w.text, w.turnId ? eMm(eHourAt(c, w.atMs, t0)) : '']); });
+  const obj = G.flatMap(c => c.grade.objections.map(x => [`"${x.objection}"`, x.response, x.handled === 'handled' ? 'Handled' : x.handled === 'partly' ? 'Partly' : 'Missed', eMm(eHourAt(c, x.atMs, t0))]));
+  /* Katrin's note: written by code from the facts of the hour, in her voice. Not a verdict. */
+  const cev = CO.evidence;
+  const coachLine = CO.status === 'used' ? `After my feedback, ${first(cev.prospect)} pushed back and you asked a question first ("${cev.grade.coach.quote}").`
+    : CO.status === 'already' ? `Already asked before answering push-back on call 1, and kept doing it with ${first(cev.prospect)}.`
+    : CO.status === 'not_yet' ? `After my feedback, still answered ${first(cev.prospect)}'s push-back straight away.` : '';
+  const note = [`${G.length} call${G.length > 1 ? 's' : ''} reviewed: ${outTxt}.`, coachLine,
+    H.flags.length ? `Something to ask about in the interview: ${(E_FLAG[H.flags[0].kind] || '').toLowerCase()} on the call with ${first(H.flags[0].prospect)}.` : 'No red flags.',
+    `Logged ${H.crmLogged} of ${G.length} call${G.length > 1 ? 's' : ''} in the CRM.`].filter(Boolean).join(' ');
+  const ms = MAYBE_HOUR.marketStatus();
+  const fills = G.map(c => c.grade.stats.fillersPerMin || 0);
+  return {
+    id: 'live', live: true, hour: H, t0, n: 'You · this session', s: `Live hour · ${G.length} call${G.length > 1 ? 's' : ''} reviewed`,
+    h, so: null, talk: H.talkPct, wpm: H.wpm || 0, fill: fills.length ? Math.round(fills.reduce((a, b) => a + b, 0) / fills.length * 10) / 10 : 0,
+    mono: eMm(H.longest ? H.longest.sec : 0), q: [qs[0], qs[1] != null ? qs[1] : qs[0], qs[qs.length - 1]], qReal: qs,
+    demos: o.booked, o: outTxt, v: 'Pending', note, notePv: 'rule',
+    tags: ['Live session', CO.status === 'used' ? 'Used Katrin\'s feedback' : null, H.flags.length ? 'Needs review' : null].filter(Boolean),
+    ev: ev.slice(0, 5), obj, mk: ms.status === 'ready' ? eMarketFrom(ms.data, G) : T.liveMarket, mkSample: ms.status !== 'ready', mkStatus: ms.status, nc: null, log: log || [],
+  };
 }
+/* the market's answers → the panel's shape (counts, what worked, quotes) */
+function eMarketFrom(data, G) {
+  const B = data.buyers, cnt = v => B.filter(b => b.verdict === v).length, uniq = a => [...new Set(a.filter(Boolean))].slice(0, 3);
+  const pick = ['yes', 'maybe', 'no'].flatMap(v => B.filter(b => b.verdict === v).slice(0, 2)).slice(0, 4);
+  const quals = G.filter(c => c.grade.facts.painRevealed && c.grade.facts.pain).map(c => `${hFirst(c.prospect)}: "${dbShortQ(c.grade.facts.pain.quote)}"`);
+  const deciders = G.filter(c => c.grade.facts.attendees && c.grade.facts.attendees.length > 1).map(c => `${c.grade.facts.attendees.join(' + ')} attend`);
+  return { c: cnt('yes'), p: cnt('maybe'), n: cnt('no'), worked: uniq(B.map(b => b.worked)), didnt: uniq(B.map(b => b.didnt)), quals: [...deciders, ...quals].slice(0, 4), says: pick.map(b => [b.role, b.verdict === 'yes' ? 'c' : b.verdict === 'maybe' ? 'p' : 'n', b.say]) };
+}
+const dbShortQ = q => { const w = String(q || '').split(/\s+/); return w.length > 9 ? w.slice(0, 9).join(' ') + '…' : String(q || ''); };
 const eAll = () => { const l = eLive(); return l ? [l, ...T.cands] : T.cands; };
 const eGet = id => id === 'live' ? eLive() : T.cands.find(c => c.id === id);
 const eEvents = c => c.live ? eFromLog(c.log) : eFromSample(c);
@@ -101,6 +154,7 @@ function eMetrics(c) {
   const dial = f('dial')[0], note = f('note')[0], curve = f('curve')[0], reply = f('reply')[0], away = f('away'), paste = f('paste'), help = f('help');
   let nc = c.nc ? c.nc.filter(x => x === 2).length : null;
   if (c.live) { const d = c.log.filter(e => e.type === 'call.disposition' && e.notesCoverage).pop(); if (d) nc = `${d.notesCoverage.covered.length}/${d.notesCoverage.of}`; }
+  if (c.live && c.hour) { let cap = 0, of = 0; c.hour.graded.forEach(x => { cap += x.grade.notes.captured; of += x.grade.notes.of; }); nc = of ? `${cap}/${of}` : null; }
   return {
     dial: dial ? eMm(dial.at) : '—', note: note ? `Yes · ${note.dur ? note.dur + ' s' : 'opened'}` : 'Didn\'t open', visit: f('visit').length ? 'Yes' : 'No',
     help: help.length, reply: curve && reply ? eMm(reply.at - curve.at) : curve ? 'No reply' : '—', away: away.length ? `${away.length}× · ${away.reduce((a, e) => a + (e.dur || 0), 0)} s` : 'None',
@@ -115,11 +169,11 @@ const eSteps = n => `<ol class="e-steps">${['Compare who did the task', 'Open th
 const eAv = (c, s) => av(c.live ? 'you' : c.id, s);
 
 /* ================= COHORT ================= */
-const E_COLS = [['rank', 'Rank', c => eRank(c), 'rule'], ['craft', 'Craft', c => avg(c.h), 'ai'], ['work', 'Work', c => avg(c.so), 'ai'], ['disc', 'Discovery', c => c.h[1], 'ai'], ['obj', 'Objections', c => c.h[3], 'ai'], ['coach', 'Coach Δ', c => c.q[2] - c.q[0], 'rule'], ['talk', 'Talk %', c => c.talk, 'rule'], ['flags', 'Flags', c => eMetrics(c).flags, 'rule']];
+const E_COLS = [['rank', 'Rank', c => eRank(c), 'rule'], ['craft', 'Craft', c => avg(c.h), 'ai'], ['work', 'Work', c => c.so ? avg(c.so) : null, 'ai'], ['disc', 'Discovery', c => c.h[1], 'ai'], ['obj', 'Objections', c => c.h[3], 'ai'], ['coach', 'Coach Δ', c => c.q[2] - c.q[0], 'rule'], ['talk', 'Talk %', c => c.talk, 'rule'], ['flags', 'Flags', c => eMetrics(c).flags, 'rule']];
 function employerScreen() {
   let list = eAll().filter(c => (!emp.f.has('booked') || c.demos > 0) && (!emp.f.has('applied') || c.q[1] > c.q[0]) && (!emp.f.has('short') || ['short', 'invited'].includes(eStat()[c.id])));
   const col = E_COLS.find(c => c[0] === emp.sort);
-  const live = list.find(c => c.live); list = list.filter(c => !c.live).sort((a, b) => (col[2](a) - col[2](b)) * emp.dir); if (live) list.unshift(live);
+  const live = list.find(c => c.live); list = list.filter(c => !c.live).sort((a, b) => ((col[2](a) ?? -1) - (col[2](b) ?? -1)) * emp.dir); if (live) list.unshift(live);
   const sel = eAll().filter(c => emp.sel.has(c.id)).slice(0, 3);
   return `<div class="screen">${empHead('Candidates')}${eSteps(sel.length >= 2 ? 1 : 1)}
   <div class="split e-split" style="--cols:minmax(0,1fr) 340px">
@@ -129,7 +183,7 @@ function employerScreen() {
     <div class="stats" style="--min:150px">${[['38', 'finished the hour', 'rule'], ['114', 'calls recorded', 'rule'], ['41', 'demos booked', 'rule'], ['9:40', 'median time to first dial', 'rule'], ['63%', 'used Katrin\'s feedback in call 2', 'ai']].map(([a, b, p], i) => `<div class="panel in" style="padding:12px 14px;animation-delay:${i * 60}ms"><div class="mono" style="font-size:22px;font-weight:500;letter-spacing:-.03em">${a}</div><div class="mut" style="font-size:12.5px;margin:2px 0 7px">${b}</div>${PV[p]}</div>`).join('')}</div>
     <section class="panel" style="overflow:auto">
      <table class="tbl e-tbl"><thead><tr><th><span class="e-hide-s">Compare</span></th><th>Student</th><th class="e-hide-m">Shapes</th>${E_COLS.map(([k, l]) => `<th><button data-esort="${k}" class="${emp.sort === k ? 'on' : ''}">${l}${emp.sort === k ? (emp.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}<th>Deal outcome</th><th>Katrin ${AI}</th><th>Status</th></tr></thead>
-     <tbody>${list.map((c, i) => { const m = eMetrics(c); return `<tr class="click ${c.live ? 'e-live' : ''}" data-cand="${c.id}"><td><button class="e-check ${emp.sel.has(c.id) ? 'on' : ''}" data-esel="${c.id}" aria-label="Compare ${esc(c.n)}">${emp.sel.has(c.id) ? ic('check', 12) : ''}</button></td><td><span class="row">${eAv(c, 34)}<span><b style="font-weight:500">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<br><span class="mut" style="font-size:12px">${esc(c.s)}</span></span></span></td><td class="e-hide-m"><span class="row" style="gap:2px">${hex(c.h, T.hard, { size: 46, labels: false })}${hex(c.so, T.soft, { size: 46, labels: false })}</span></td>${E_COLS.map(([k, , f]) => { const v = f(c); return `<td class="mono" style="${emp.sort === k ? 'color:var(--accent-ink);font-weight:600' : ''}">${k === 'rank' ? `#${v}${v <= 2 ? ' <span class="e-top">Top</span>' : ''}` : k === 'coach' ? (v > 0 ? '+' : '') + v : k === 'talk' ? v + '%' : k === 'flags' ? (v ? `<span class="e-flag">${v}</span>` : '<span class="dim">0</span>') : v}</td>`; }).join('')}<td><span class="chip">${esc(c.o)}</span></td><td style="font-size:13px">${c.v}</td><td>${eStatChip(c.id)}</td></tr>`; }).join('')}</tbody></table>
+     <tbody>${list.map((c, i) => { const m = eMetrics(c); return `<tr class="click ${c.live ? 'e-live' : ''}" data-cand="${c.id}"><td><button class="e-check ${emp.sel.has(c.id) ? 'on' : ''}" data-esel="${c.id}" aria-label="Compare ${esc(c.n)}">${emp.sel.has(c.id) ? ic('check', 12) : ''}</button></td><td><span class="row">${eAv(c, 34)}<span><b style="font-weight:500">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<br><span class="mut" style="font-size:12px">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</span></span></span></td><td class="e-hide-m"><span class="row" style="gap:2px">${hex(c.h, T.hard, { size: 46, labels: false })}${c.so ? hex(c.so, T.soft, { size: 46, labels: false }) : '<span class="e-nomeasure" title="How they work isn\'t scored for a live hour">—</span>'}</span></td>${E_COLS.map(([k, , f]) => { const v = f(c); return `<td class="mono" style="${emp.sort === k ? 'color:var(--accent-ink);font-weight:600' : ''}">${v == null ? '<span class="dim" title="Not measured in this trial">—</span>' : k === 'rank' ? `#${v}${v <= 2 ? ' <span class="e-top">Top</span>' : ''}` : k === 'coach' ? (v > 0 ? '+' : '') + v : k === 'talk' ? v + '%' : k === 'flags' ? (v ? `<span class="e-flag">${v}</span>` : '<span class="dim">0</span>') : v}</td>`; }).join('')}<td><span class="chip">${esc(c.o)}</span></td><td style="font-size:13px">${c.v}</td><td>${eStatChip(c.id)}</td></tr>`; }).join('')}</tbody></table>
      <div class="row e-legend"><span class="mut">Skill scores</span>${PV.ai}<span class="mut">· Coach Δ = questions before the pitch, call 3 minus call 1 · talk %, flags</span>${PV.rule}<span class="mut">· Katrin = the AI manager's would-hire note · deal outcome kept apart from scores</span></div>
     </section>
     ${eBulk()}
@@ -158,7 +212,7 @@ function eBulk() {
 }
 function eCompare(sel) {
   const M = T.cohortMedian;
-  const rows = [['Sales craft', c => avg(c.h), 'ai'], ['How they work', c => avg(c.so), 'ai'], ['Coach Δ', c => '+' + (c.q[2] - c.q[0]), 'rule'], ['First dial', c => eMetrics(c).dial, 'rule'], ['Replied to Tom in', c => eMetrics(c).reply, 'rule'], ['Call-1 notes vs transcript', c => eMetrics(c).notes, 'rule'], ['Flags to ask about', c => eMetrics(c).flags, 'rule'], ['Market: convinced', c => `${c.mk.c}/24`, 'syn'], ['Deal outcome', c => c.o, 'rule']];
+  const rows = [['Sales craft', c => avg(c.h), 'ai'], ['How they work', c => c.so ? avg(c.so) : '—', 'ai'], ['Coach Δ', c => '+' + (c.q[2] - c.q[0]), 'rule'], ['First dial', c => eMetrics(c).dial, 'rule'], ['Replied to Tom in', c => eMetrics(c).reply, 'rule'], ['Call-1 notes vs transcript', c => eMetrics(c).notes, 'rule'], ['Flags to ask about', c => eMetrics(c).flags, 'rule'], ['Market: convinced', c => `${c.mk.c}/${c.mk.c + c.mk.p + c.mk.n}${c.mkSample && c.live ? ' (sample)' : ''}`, 'syn'], ['Deal outcome', c => c.o, 'rule']];
   return `<section class="panel e-cmp in"><div class="row" style="padding:12px 16px;border-bottom:1px solid var(--line)"><b>Side by side</b><span class="mut" style="font-size:12.5px">dashed = cohort median</span><button class="chip" style="margin-left:auto" data-eclear>Clear</button></div>
    <div class="e-cmp-grid" style="--n:${sel.length}"><div class="e-cmp-lab"><div style="height:206px"></div>${rows.map(([l, , p]) => `<div class="e-cmp-cell"><span>${l}</span>${PV[p]}</div>`).join('')}<div class="e-cmp-cell"></div></div>
    ${sel.map(c => `<div class="e-cmp-col"><div class="row" style="gap:8px;height:44px">${eAv(c, 30)}<b>${esc(c.n)}</b></div><div style="display:flex;justify-content:center">${hex(c.h, T.hard, { size: 162, labels: false, compare: M.h })}</div>${rows.map(([l, f]) => `<div class="e-cmp-cell mono"><span class="e-cmp-m">${l}</span>${esc(f(c))}</div>`).join('')}<div class="e-cmp-cell"><a class="btn ghost" href="#candidate-${c.id}" style="height:32px;font-size:13px">Open evidence ${ic('right', 13)}</a></div></div>`).join('')}</div></section>`;
@@ -171,7 +225,7 @@ function eTimeline(c) {
   const P = s => Math.min(100, s / end * 100);
   const cur = ecand.pick >= 0 ? ev[ecand.pick] : ev.filter(e => e.at <= ecand.t).pop();
   const m = eMetrics(c);
-  const facts = [['First dial', m.dial, c.live ? '' : `median ${m.medDial}`], ['Read Sam\'s note', m.note, ''], ['Saw pricing visit', m.visit, ''], ['Asked Katrin', `${m.help}×`, 'asking = ownership'], ['Curveball reply', m.reply, c.live ? '' : `median ${m.medReply}`], ['Left the tab', m.away, ''], ['Copy / paste', `${m.paste}×`, ''], ['Call-1 notes', m.notes, 'vs the transcript'], ['CRM logs', `${m.logs}`, '']];
+  const facts = [['First dial', m.dial, c.live ? '' : `median ${m.medDial}`], ['Read Sam\'s note', m.note, ''], ['Saw pricing visit', m.visit, ''], ['Asked Katrin', `${m.help}×`, 'asking = ownership'], ['Curveball reply', m.reply, c.live ? '' : `median ${m.medReply}`], ['Left the tab', m.away, ''], ['Copy / paste', `${m.paste}×`, ''], [c.live && c.hour ? 'Call notes' : 'Call-1 notes', m.notes, 'vs the transcript'], ['CRM logs', `${m.logs}`, '']];
   return `<section class="panel e-tl" id="e-tl">
    <div class="row e-tl-head"><b>Activity timeline</b><span class="e-hidden">${ic('reye', 12)} Not shown to the candidate</span><span class="mut e-hide-s" style="font-size:12.5px">${c.live ? 'Real events from this browser session' : 'Logged during the hour · sample data'}</span><span style="margin-left:auto">${PV.rule}</span></div>
    <div class="e-facts">${facts.map(([a, b, n]) => `<div><span class="mut">${a}</span><b class="mono">${esc(b)}</b>${n ? `<span class="dim">${n}</span>` : ''}</div>`).join('')}</div>
@@ -186,6 +240,7 @@ function eTimeline(c) {
   </section>`;
 }
 function eNotes(c) {
+  if (c.live && c.hour) return eNotesLive(c);
   if (!c.nc) return `<div class="panel e-pad"><div class="row"><b style="font-size:14px">Call notes vs transcript</b><span style="margin-left:auto">${PV.rule}</span></div><div class="mut" style="font-size:13px;margin-top:6px">Compared once the candidate saves notes for a call. Nothing saved in this session yet.</div></div>`;
   const st = ['Missing', 'Partly', 'Captured'];
   return `<div class="panel e-pad"><div class="row"><b style="font-size:14px">Call-1 notes vs transcript</b><span class="mono acc" style="margin-left:auto">${c.nc.filter(x => x === 2).length}/6</span>${PV.rule}</div>
@@ -193,19 +248,24 @@ function eNotes(c) {
    ${T.notes.map(([k, l, ref], i) => `<div class="e-nrow"><span class="mut">${l}</span><span>${c.nc[i] === 2 ? esc(ref) : c.nc[i] === 1 ? esc(c.nw[k] || '…') : '<span class="dim">—</span>'}${c.nc[i] < 2 ? `<span class="dim e-ref">heard: ${esc(ref)}</span>` : ''}</span><span class="e-nst s${c.nc[i]}">${st[c.nc[i]]}</span></div>`).join('')}</div>`;
 }
 function eMarket(c) {
+  if (c.live && c.hour && (c.mkStatus === 'pending' || c.mkStatus === 'idle')) return `<div class="panel e-pad e-mk" id="e-mk">
+   <div class="row" style="flex-wrap:wrap"><b style="font-size:14px">Market review</b><span class="mut" style="font-size:12.5px">simulated buyers are reading the calls</span><span style="margin-left:auto" class="row">${PV.syn}${PV.ai}</span></div>
+   <ol class="e-mk-steps e-mk-wait">${['Spawn', 'Talk', 'Think', 'Verdict'].map((s, i) => `<li><span class="mono">0${i + 1}</span>${s}</li>`).join('')}</ol>
+   <div class="mut" style="font-size:13px;padding:18px 0;text-align:center"><span class="db-dots"><i></i><i></i><i></i></span> Nine buyers from Plotline's market are reading ${c.hour.graded.length} call${c.hour.graded.length > 1 ? 's' : ''}…</div>
+   <div class="row e-mk-foot"><span>Synthetic estimate · AI review. Simulated buyers, not real customers.</span><span>Deal outcome kept separate: <b>${esc(c.o)}</b></span></div></div>`;
   const k = c.mk, N = k.c + k.p + k.n;
   const groups = [['c', 'Convinced', k.c], ['p', 'Needs more proof', k.p], ['n', 'Not convinced', k.n]];
   let dots = '', idx = 0;
   groups.forEach(([g, , n], gi) => { for (let j = 0; j < n; j++, idx++) { const a = idx * 2.4, r = 9 * Math.sqrt(idx), b = j * 2.4, rr = 8 * Math.sqrt(j); dots += `<i class="d-${g}" style="--bx:${(Math.cos(a) * r).toFixed(1)}px;--by:${(Math.sin(a) * r).toFixed(1)}px;--cl:${17 + gi * 33}%;--cx:${(Math.cos(b) * rr).toFixed(1)}px;--cy:${(Math.sin(b) * rr).toFixed(1)}px;transition-delay:${(idx * 22)}ms"></i>`; } });
-  return `<div class="panel e-pad e-mk">
-   <div class="row" style="flex-wrap:wrap"><b style="font-size:14px">Market review</b><span class="mut" style="font-size:12.5px">${N} simulated buyers judge the calls</span><span style="margin-left:auto" class="row">${PV.syn}${PV.ai}</span></div>
+  return `<div class="panel e-pad e-mk" id="e-mk">
+   <div class="row" style="flex-wrap:wrap"><b style="font-size:14px">Market review</b><span class="mut" style="font-size:12.5px">${N} simulated buyers judge the calls${c.live && c.mkSample ? ' · <span class="e-sample">sample: the AI review isn\'t available right now</span>' : ''}</span><span style="margin-left:auto" class="row">${PV.syn}${PV.ai}</span></div>
    <ol class="e-mk-steps">${['Spawn', 'Talk', 'Think', 'Verdict'].map((s, i) => `<li data-mkstep="${i}"><span class="mono">0${i + 1}</span>${s}</li>`).join('')}</ol>
    <div class="e-swarm" id="e-swarm">${dots}</div>
    <div class="e-mk-legend">${groups.map(([g, l, n]) => `<div><i class="d-${g}"></i><b class="mono">${n}</b><span class="mut">${l}</span></div>`).join('')}</div>
    <div class="e-mk-cols"><div><div class="label">What worked</div>${k.worked.map(x => `<div class="e-mk-li">${ic('check', 12)}${esc(x)}</div>`).join('')}</div><div><div class="label">What didn't</div>${k.didnt.map(x => `<div class="e-mk-li no">–&nbsp; ${esc(x)}</div>`).join('')}</div></div>
    ${k.quals.length ? `<div class="label" style="margin-top:10px">Qualifications found</div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${k.quals.map(q => `<span class="chip">${esc(q)}</span>`).join('')}</div>` : ''}
    <div class="e-says">${k.says.map(([who, g, x]) => `<div><i class="d-${g}"></i><div><div class="mut" style="font-size:11.5px">${esc(who)} ${AI}</div>"${esc(x)}"</div></div>`).join('')}</div>
-   <div class="row e-mk-foot"><span>Synthetic estimate · AI review of 3 calls. Simulated buyers, not real customers.</span><span>Deal outcome kept separate: <b>${esc(c.o)}</b></span></div>
+   <div class="row e-mk-foot"><span>Synthetic estimate · AI review of ${c.live && c.hour && !c.mkSample ? `${c.hour.graded.length} call${c.hour.graded.length > 1 ? 's' : ''}` : '3 calls'}. Simulated buyers, not real customers.</span><span>Deal outcome kept separate: <b>${esc(c.o)}</b></span></div>
   </div>`;
 }
 function eInvite(c) {
@@ -217,6 +277,66 @@ function eInvite(c) {
    <label class="row e-confirm"><input type="checkbox" name="ok" required> I listened to at least one of ${esc(eFirst(c))}'s calls myself</label>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="submit">${ic('send', 13)} Send invite</button><button class="btn ghost" type="button" data-einv="0">Cancel</button></div></div></form>`;
 }
+/* ---------- live hour panels (chat B) ---------- */
+const eJump = (c, call, ms, label) => `<button class="r-moment" data-ejump="${eMm(eHourAt(call, ms, c.t0))}" title="Show this moment on the timeline">${ic('play', 10)} ${label || hMs(ms)}</button>`;
+const eDots = m => `<span class="e-ms" title="Permission · Pain found · Objection handled · Next step">${['permission', 'pain', 'objection', 'nextStep'].map(k => `<i class="${m[k] ? 'on' : ''}"></i>`).join('')}</span>`;
+function eRoundup(c) {
+  const H = c.hour;
+  const rows = H.calls.map((call, i) => {
+    const g = call.grade, who = hFirst(call.prospect);
+    if (!g) return `<tr><td><b>${i + 1} · ${esc(who)}</b></td><td colspan="5" class="mut">${call.status === 'error' ? 'Review not available right now' : '<span class="db-dots"><i></i><i></i><i></i></span> Reviewing…'}</td></tr>`;
+    const co = g.coach, after = call.afterFeedback;
+    const coachCell = co.status === 'na' ? '<span class="dim">no pushback</span>' : `${co.status === 'yes' ? 'Asked first' : 'Answered straight away'}${co.atMs != null && co.quote ? ' ' + eJump(c, call, co.atMs) : ''}${after ? '' : ' <span class="dim">· before feedback</span>'}`;
+    return `<tr>
+      <td><span class="row" style="gap:8px">${av(call.prospect, 26)}<b style="font-weight:500">${i + 1} · ${esc(who)}</b></span></td>
+      <td>${hOutcomeChip(g)}<div class="mut" style="font-size:12px;margin-top:3px">${esc(g.outcome.text.replace(/^\w[\w ]*· ?/, ''))}</div></td>
+      <td class="mono">${g.score}<span class="dim">/100</span> ${hPv(g.provenance.grade)}</td>
+      <td>${eDots(g.milestones)}</td>
+      <td>${g.flags.length ? `<span class="e-flag">${g.flags.length}</span> <span class="e-needs">Needs review</span>` : '<span class="dim">none</span>'}</td>
+      <td style="font-size:12.5px">${coachCell}</td></tr>`;
+  }).join('');
+  const flags = H.flags.map(f => { const call = H.calls.find(x => x.prospect === f.prospect); return `<div class="e-redflag in"><span class="e-flag">!</span><div><b>${esc(E_FLAG[f.kind] || f.label)}</b> <span class="mut">· call with ${esc(hFirst(f.prospect))}</span><div class="e-q">"${esc(f.quote)}"</div>${f.reason ? `<div class="dim" style="font-size:12px">${esc(f.reason)}</div>` : ''}</div>${eJump(c, call, f.atMs)}</div>`; }).join('');
+  const o = H.outcomes;
+  return `<section class="panel e-round in">
+    <div class="row e-tl-head"><b>This hour, call by call</b><span class="e-hidden">${ic('reye', 12)} Not shown to the candidate</span><span class="mut e-hide-s" style="font-size:12.5px">Outcome, score and flags never mix</span></div>
+    <div style="overflow-x:auto"><table class="tbl e-rtbl"><thead><tr><th>Call</th><th>Outcome ${PV.rule}</th><th>Score</th><th>Milestones</th><th>Red flags</th><th>Katrin's feedback</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row e-hourline"><span>${[o.booked && `<b class="mono">${o.booked}</b> booked`, o.advanced && `<b class="mono">${o.advanced}</b> advanced`, o.not_advanced && `<b class="mono">${o.not_advanced}</b> not advanced`].filter(Boolean).join(' · ')}</span><span>Average score <b class="mono">${H.avgScore ?? '—'}</b>, each call counts the same</span><span>Coachability: <b>${esc(H.coach.label)}</b></span><span>CRM logged <b class="mono">${H.crmLogged}/${H.graded.length}</b></span></div>
+    ${flags ? `<div class="e-flags"><div class="row"><b style="font-size:13.5px">Red flags · not points</b><span class="mut" style="font-size:12.5px">questions for the interview, with the exact words</span><span style="margin-left:auto">${H.graded.every(x => x.grade.provenance.grade === 'AI review') ? PV.ai : PV.rule}</span></div>${flags}</div>` : ''}
+    <div class="dim e-tl-foot">Outcome: computed by code from what the AI extracted (agreed step, day, time, who). Score: yes/no questions per stage, each checked against the transcript. Milestones: permission · pain found · objection handled · next step.</div>
+  </section>`;
+}
+function eCoachLive(c) {
+  const H = c.hour, CO = H.coach;
+  const row = call => {
+    const g = call.grade; if (!g) return '';
+    const co = g.coach, who = hFirst(call.prospect);
+    return `<div class="e-crow"><div class="row" style="gap:6px"><b style="font-size:13px">${esc(who)}</b><span class="dim" style="font-size:12px">${call.afterFeedback ? 'after the 1:1' : 'before the 1:1'}</span><span class="e-cst ${co.status}">${co.status === 'yes' ? 'Asked first' : co.status === 'no' ? 'Answered straight away' : 'No pushback'}</span></div>
+      ${co.buyerQuote ? `<div class="e-q"><span class="mut">${esc(who)}:</span> "${esc(co.buyerQuote)}" ${co.buyerAtMs != null ? eJump(c, call, co.buyerAtMs) : ''}</div>` : ''}
+      ${co.quote ? `<div class="e-q"><span class="mut">Candidate:</span> "${esc(co.quote)}" ${co.atMs != null ? eJump(c, call, co.atMs) : ''}</div>` : ''}</div>`;
+  };
+  return `<div class="panel e-pad">
+    <div class="row"><b style="font-size:14px">Coachability: did they use Katrin's feedback?</b><span style="margin-left:auto" class="row">${PV.ai}${PV.rule}</span></div>
+    <div class="mut" style="font-size:13px;margin:4px 0 8px">Feedback after call 1: "${esc(HOUR_FEEDBACK)}"</div>
+    <div class="e-cverdict ${CO.status}">${esc(CO.label)}</div>
+    ${H.calls.map(row).join('')}
+    <div class="dim" style="font-size:12px;margin-top:8px">An AI finds the buyer's first pushback in each call and checks the candidate's next words; code compares call 1 with the calls after the 1:1. On Aylin's call her "fine with Excel" is the test.</div>
+  </div>`;
+}
+function eNotesLive(c) {
+  const H = c.hour, st = { captured: ['Captured', 2], partly: ['Partly', 1], missing: ['Missing', 0] };
+  const blocks = H.graded.map(call => {
+    const n = call.grade.notes, who = hFirst(call.prospect);
+    const items = n.items.filter(i => i.inCall);
+    return `<div class="e-nblock"><div class="row" style="margin-top:8px"><b style="font-size:13px">${esc(who)}</b><span class="mono acc" style="margin-left:auto">${n.of ? `${n.captured}/${n.of}` : '—'}</span></div>
+      ${!n.written ? '<div class="mut" style="font-size:12.5px;padding:4px 0">No notes written for this call.</div>' : ''}
+      ${items.map(i => `<div class="e-nrow"><span class="mut">${esc(i.label)}</span><span>${i.noteWords ? esc(i.noteWords) : '<span class="dim">—</span>'}${i.inNotes !== 'captured' && i.callQuote ? `<span class="dim e-ref">heard: "${esc(i.callQuote)}"</span>` : ''}</span><span class="e-nst s${st[i.inNotes][1]}">${st[i.inNotes][0]}</span></div>`).join('')}
+      ${n.invented.map(x => `<div class="e-nrow"><span class="mut">Never said</span><span>${esc(x)}</span><span class="e-nst s0">Check</span></div>`).join('')}
+      ${n.written && !items.length ? '<div class="mut" style="font-size:12.5px;padding:4px 0">No reference facts came up in this call.</div>' : ''}</div>`;
+  }).join('');
+  return `<div class="panel e-pad"><div class="row"><b style="font-size:14px">Call notes vs transcript</b><span style="margin-left:auto">${PV.ai}</span></div>
+   <div class="mut" style="font-size:12.5px;margin:4px 0 4px">What the candidate wrote, next to what was actually said in each call. Only facts that came up count.</div>${blocks || '<div class="mut" style="font-size:13px">Appears when a call is reviewed.</div>'}</div>`;
+}
+
 function candidateScreen(id) {
   const all = eAll(); let c = eGet(id) || T.cands[0];
   if (ecand.id !== c.id) { ecand.id = c.id; ecand.t = 0; ecand.pick = -1; ecand.playing = false; ecand.invite = false; ecand.sent = ''; }
@@ -226,7 +346,7 @@ function candidateScreen(id) {
   return `<div class="screen">${empHead('Candidates')}${eSteps(st === 'invited' || ecand.invite ? 3 : 2)}
    <div class="row e-chead">
     <a href="#employer" class="mut row" style="font-size:13px;text-decoration:none;gap:4px">${ic('left', 14)} Cohort</a>${eAv(c, 48)}
-    <div><h1 class="h2">${esc(c.n)} ${c.live ? '<span class="e-livechip"><i></i>Live</span>' : ''}</h1><div class="mut" style="font-size:13px">${esc(c.s)} · Plotline SDR trial · Dec 16</div><div class="e-standing">${eRank(c) <= 2 ? '<span class="e-top">Top</span>' : ''}Ranks <b class="mono">#${eRank(c)}</b> of ${eAll().length} on this page · above the cohort median on <b class="mono">${eAbove(c)}</b> of 12 skills ${PV.rule}</div></div>
+    <div><h1 class="h2">${esc(c.n)} ${c.live ? '<span class="e-livechip"><i></i>Live</span>' : ''}</h1><div class="mut" style="font-size:13px">${esc(c.s)} · Plotline SDR trial · ${c.live ? new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }) : 'Dec 16 · <span class="e-sample">sample candidate</span>'}</div><div class="e-standing">${eRank(c) <= 2 ? '<span class="e-top">Top</span>' : ''}Ranks <b class="mono">#${eRank(c)}</b> of ${eAll().length} on this page · above the cohort median on <b class="mono">${eAbove(c)}</b> of ${c.so ? 12 : '6 sales-craft'} skills ${PV.rule}</div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${c.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}${eStatChip(c.id)}</div>
     <div class="row e-cact"><a class="chip" href="#candidate-${prev.id}" aria-label="Previous candidate">${ic('left', 14)}</a><a class="chip" href="#candidate-${next.id}" aria-label="Next candidate">${ic('right', 14)}</a>
      <button class="btn ghost" data-estat="${st === 'short' ? '' : 'short'}"${st === 'invited' ? ' disabled' : ''}>${ic('estar', 14, st === 'short' || st === 'invited' ? 'fill:currentColor' : '')} ${st === 'short' || st === 'invited' ? 'Shortlisted' : 'Shortlist'}</button>
@@ -234,19 +354,20 @@ function candidateScreen(id) {
    </div>
    ${eInvite(c)}
    <div class="e-body">
+    ${c.live && c.hour ? eRoundup(c) : ''}
     ${eTimeline(c)}
     <div class="split e-cgrid" style="--cols:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr)">
     <section class="e-col">
      <div class="panel e-pad"><div class="row"><b style="font-size:14px">Skills</b><span class="dim" style="font-size:12px">dashed = cohort median</span><span style="margin-left:auto">${PV.ai}</span></div>
-      <div class="row" style="justify-content:space-around;flex-wrap:wrap">${[['Sales craft', T.hard, c.h, M.h], ['How they work', T.soft, c.so, M.so]].map(([t, a, v, m]) => `<div style="text-align:center"><div class="mut" style="font-size:13px">${t} · <span class="mono acc">${avg(v)}</span> <span class="dim mono" style="font-size:11.5px">median ${avg(m)}</span></div>${hex(v, a, { size: 210, font: 9.5, compare: m })}</div>`).join('')}</div>
-      <div class="stats" style="--min:130px;margin-top:8px">${[['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 50 && c.talk >= 35], ['Talk speed', `${c.wpm} wpm`, c.wpm <= 160], ['Filler words', `${c.fill} / min`, c.fill < 2], ['Longest monologue', c.mono, eSec(c.mono) <= 45]].map(([a, b, g]) => `<div style="padding:10px 12px"><div class="mut" style="font-size:12px">${a}</div><div class="mono" style="font-size:17px;font-weight:500;margin-top:2px">${b}</div><div class="row mut" style="font-size:11.5px;gap:6px;margin-top:2px"><span class="dot" style="background:${g ? 'var(--accent-strong)' : 'var(--bad)'}"></span>${g ? 'In range' : 'Watch'}</div></div>`).join('')}</div>
-      <div class="row dim" style="font-size:11.5px;gap:6px;margin-top:8px">Talk analytics ${PV.rule}</div></div>
+      <div class="row" style="justify-content:space-around;flex-wrap:wrap">${[['Sales craft', T.hard, c.h, M.h], ['How they work', T.soft, c.so, M.so]].map(([t, a, v, m]) => !v ? `<div class="e-nomeasure-box"><b>${t}</b><span>Not scored for a live hour. Listening, composure and ownership need a person's look: use the timeline and the calls.</span></div>` : `<div style="text-align:center"><div class="mut" style="font-size:13px">${t} · <span class="mono acc">${avg(v)}</span> <span class="dim mono" style="font-size:11.5px">median ${avg(m)}</span></div>${hex(v, a, { size: 210, font: 9.5, compare: m })}</div>`).join('')}</div>
+      <div class="stats" style="--min:130px;margin-top:8px">${(c.live && c.hour ? [['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 60 && c.talk >= 40], ['Longest monologue', c.mono, eSec(c.mono) <= 45], ['Talk speed', c.wpm ? `${c.wpm} wpm` : '—', null], ['Questions asked', `${c.hour.questions}`, null]] : [['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 50 && c.talk >= 35], ['Talk speed', `${c.wpm} wpm`, c.wpm <= 160], ['Filler words', `${c.fill} / min`, c.fill < 2], ['Longest monologue', c.mono, eSec(c.mono) <= 45]]).map(([a, b, g]) => `<div style="padding:10px 12px"><div class="mut" style="font-size:12px">${a}</div><div class="mono" style="font-size:17px;font-weight:500;margin-top:2px">${b}</div><div class="row mut" style="font-size:11.5px;gap:6px;margin-top:2px">${g == null ? '<span class="dim">value only</span>' : `<span class="dot" style="background:${g ? 'var(--accent-strong)' : 'var(--bad)'}"></span>${g ? 'In range' : 'Watch'}`}</div></div>`).join('')}</div>
+      <div class="row dim" style="font-size:11.5px;gap:6px;margin-top:8px">Talk analytics${c.live && c.hour ? ', approx., from the transcripts · good: talk 40–60%, monologue under 0:45' : ''} ${PV.rule}</div></div>
      ${eNotes(c)}
     </section>
     <section class="e-col">
-     <div class="panel e-pad">
+     ${c.live && c.hour ? eCoachLive(c) : `<div class="panel e-pad">
       <div class="row"><b style="font-size:14px">Coachability: did they use Katrin's feedback?</b><span style="margin-left:auto">${PV.rule}</span></div>
-      <div class="mut" style="font-size:13px;margin:4px 0 6px">Feedback after call 1: "Ask two questions before you show anything."</div>
+      <div class="mut" style="font-size:13px;margin:4px 0 6px">Feedback after call 1: "${esc(HOUR_FEEDBACK)}" Related habit below: questions before the first pitch.</div>
       <svg viewBox="0 0 420 156" style="width:100%;height:auto;display:block" role="img" aria-label="Questions before first pitch: ${c.q.join(', ')}">
        ${[0, 1, 2, 3, 4].map(v => `<line x1="40" x2="410" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="28" y="${y(v) + 4}" font-size="10" font-family="Geist Mono" text-anchor="end" style="fill:var(--dim)">${v}</text>`).join('')}
        <rect x="120" y="8" width="100" height="127" style="fill:var(--accent-soft)"/><text x="170" y="21" font-size="10.5" text-anchor="middle" font-family="Geist" style="fill:var(--accent-ink)">Katrin's 1:1</text>
@@ -256,11 +377,11 @@ function candidateScreen(id) {
        ${['Call 1', 'Call 2', 'Call 3'].map((l, i) => `<text x="${x(i)}" y="152" font-size="11" text-anchor="middle" font-family="Geist" style="fill:var(--mut)">${l}</text>`).join('')}
       </svg>
       <div class="dim" style="font-size:12px">Questions before the first pitch · solid: ${esc(eFirst(c))} · dashed: cohort median</div>
-     </div>
+     </div>`}
      ${eMarket(c)}
     </section>
     <aside class="e-col">
-     <div class="panel e-pad e-katrin"><div class="row">${av('katrin', 36)}<div><b style="font-size:14px">Katrin's note</b><div class="acc" style="font-size:12px">AI manager · would hire: ${c.v}</div></div><span style="margin-left:auto">${PV.ai}</span></div>
+     <div class="panel e-pad e-katrin"><div class="row">${av('katrin', 36)}<div><b style="font-size:14px">Katrin's note</b><div class="acc" style="font-size:12px">${c.live && c.hour ? 'AI manager · summary of the hour, no verdict' : `AI manager · would hire: ${c.v}`}</div></div><span style="margin-left:auto">${PV[c.notePv || 'ai']}</span></div>
       <div style="font-size:14.5px;line-height:1.55;margin-top:10px">"${esc(c.note)}"</div><div class="dim" style="font-size:11.5px;margin-top:8px">A suggestion for you, not a decision. ${esc(eFirst(c))} never sees this note.</div></div>
      <div class="panel e-pad"><b style="font-size:14px">Evidence</b>
       ${c.ev.map(([s, t, m], i) => `<div class="row in e-ev" style="animation-delay:${i * 80}ms"><span class="e-ev-ic">${ic('eclip', 12)}</span><div><b style="font-size:12.5px">${esc(s)}</b><div style="font-size:13.5px;color:var(--ink2);margin:2px 0 6px">${esc(t)}</div>${m ? `<button class="r-moment" data-ejump="${m}">${ic('play', 10)} ${m} in the hour</button>` : ''}</div></div>`).join('')}</div>
@@ -316,7 +437,7 @@ SCREENS.employer.submit = e => {
 };
 SCREENS.candidate = {
   render: arg => candidateScreen(arg),
-  enter() { eMarketRun(); },
+  enter(arg) { if (arg === 'live' && window.MAYBE_HOUR) { MAYBE_HOUR.refresh(); MAYBE_HOUR.market(); } eMarketRun(); },
   click(t, ds) {
     if (!location.hash.startsWith('#candidate')) return false;
     if ('ept' in ds) { const ev = eEvents(eGet(ecand.id)); ecand.pick = +ds.ept; ecand.t = ev[ecand.pick].at; ecand.playing = false; eTlPaint(); }
@@ -340,4 +461,16 @@ document.addEventListener('input', e => {
   const end = +e.target.max, ph = $('.e-playhead'); if (ph) ph.style.setProperty('--x', ecand.t / end * 100);
   const tm = $('.e-tl-time'); if (tm) tm.textContent = `${eMm(ecand.t)} / ${eMm(end)}`;
   clearTimeout(eTlPaint.d); eTlPaint.d = setTimeout(() => { const f = document.activeElement === e.target; eTlPaint(); if (f) { const s = $('#e-scrub'); if (s) s.focus(); } }, 120);
+});
+
+/* the live hour changed (a review or the market arrived): repaint without losing the timeline position */
+document.addEventListener('hour:update', () => {
+  const h = location.hash;
+  if (h === '#employer') { render(); return; }
+  if (h !== '#candidate-live') return;
+  const was = (MAYBE_HOUR.marketStatus() || {}).status;
+  const keep = { t: ecand.t, pick: ecand.pick };
+  render(); Object.assign(ecand, keep); eTlPaint();
+  if (was === 'ready') eMarketRun(); else { const sw = $('#e-swarm'); if (sw) eMarketRun(); }
+  MAYBE_HOUR.market();
 });
