@@ -30,7 +30,7 @@
 .onb-bigplay{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;align-items:center;gap:12px;padding:12px 20px 12px 14px;border-radius:99px;border:0;background:rgba(9,9,11,.82);color:#fff;font-size:15px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s}
 .onb-bigplay .ico{width:40px!important;height:40px!important;padding:10px;border-radius:99px;background:#fff;color:#0b0b10}
 .onb-bigplay:hover{transform:scale(1.03)}
-.onb-ended{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;font-weight:500;white-space:nowrap}
+.onb-ended{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:var(--panel);color:var(--ink);border-radius:12px;padding:14px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;font-weight:500;white-space:nowrap}
 .onb-ended .ico{color:var(--accent-strong)}
 .onb-ctrl{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:linear-gradient(transparent,rgba(0,0,0,.7));display:flex;align-items:center;gap:14px;color:#fff;font-size:13px}
 .onb-ctrl #vplay{width:36px;height:36px;border-radius:99px;background:#fff;color:#0b0b10;border:0;display:grid;place-items:center;flex:none}
@@ -136,7 +136,7 @@
   .onb-bigplay{font-size:13px;padding:8px 14px 8px 8px}
   .onb-bigplay .ico{width:32px!important;height:32px!important;padding:8px}
   .onb-mic{padding:22px 16px}
-  .onb-ended{white-space:normal;width:80%}
+  .onb-ended{white-space:normal;max-width:84%}
 }
 .onb-from{gap:12px}
 .onb .split.onb-body>aside.onb-col{min-height:0;align-self:start;position:sticky;top:60px}
@@ -159,3 +159,5 @@
 /* v3 (17-dic): Katrin's video sits on the MAYBE stage */
 .video{background:var(--stage-grad);border:0;isolation:isolate}
 .video::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:linear-gradient(140deg,#000,transparent 70%);mask-image:linear-gradient(140deg,#000,transparent 70%)}
+/* phones: room for her face above the captions, now that she talks */
+@media(max-width:560px){.onb-video{aspect-ratio:1/1.02}.onb-video .onb-cam{width:76%;left:12%}.onb-capwrap{bottom:50px}}

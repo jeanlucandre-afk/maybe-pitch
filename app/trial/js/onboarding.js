@@ -12,17 +12,53 @@ const onb = {
 };
 const ONB_STEPS = ['Welcome', 'One-pager', 'How today works', 'Your accounts', 'Mic check'];
 
-/* Katrin's welcome message: [start second, caption, what she shows on screen]. Played once, pause and captions only. */
-const VLEN = 64;
-const VLINES = [
-  [0, 'Hi, I\'m Katrin. I lead sales at Plotline, and from today you\'re on my team.', 0],
-  [9, 'We sell to agencies with 8 to 80 people who still plan their people in spreadsheets.', 1],
-  [18, 'Sam just moved to the AE team, so you take over three of his accounts this morning.', 2],
-  [27, 'Your job today isn\'t to close. Find out what double-booking costs them, then book a demo.', 2],
-  [38, 'I\'ll listen in, and we\'ll talk for two minutes after your first call.', 3],
-  [46, 'Stuck? Message me in #sales-floor. Everyone here asks, all the time.', 3],
-  [54, 'We record the hour so I can give you proper feedback afterwards. Good luck.', 3],
+/* Katrin's welcome message: seven recorded lines, audio/katrin-welcome-1..7.mp3, played once, pause and captions only.
+   VAUDIO: [seconds of the recording, [second in it, caption, what she shows on screen], ...]. The captions are her exact words. */
+const VGAP = .15; /* between two recordings (each already ends with a short silence) */
+const VAUDIO = [
+  [5.06, [0, 'Hi, I\'m Katrin. I lead sales at Plotline, and from today you\'re on my team.', 0]],
+  [7.9, [0, 'We sell to agencies that still plan their people in spreadsheets.', 1], [4.05, 'So they book the same person twice, and find out too late.', 1]],
+  [7.07, [0, 'Sam just moved teams, so three of his accounts are yours now: Jonas, Aylin and Tom.', 2]],
+  [6.02, [0, 'Your job today isn\'t to close. Find out what double-booking costs them, then book a demo.', 2]],
+  [4.04, [0, 'I\'ll listen in, and we\'ll talk for two minutes after your first call.', 3]],
+  [4.41, [0, 'Stuck? Message me. Everyone here asks, all the time.', 3]],
+  [5.82, [0, 'We record the hour so I can give you proper feedback afterwards. Good luck.', 3]],
 ];
+const VSTART = VAUDIO.map((_, i) => VAUDIO.slice(0, i).reduce((t, a) => t + a[0] + VGAP, 0)); /* when each recording begins */
+const VLEN = Math.round(VSTART[VAUDIO.length - 1] + VAUDIO[VAUDIO.length - 1][0]);
+const VLINES = VAUDIO.flatMap(([, ...caps], i) => caps.map(([at, x, card]) => [VSTART[i] + at, x, card])); /* [start second, caption, card] */
+
+/* One <audio> for the seven files (phones only let the element you touched play). The recording sets the time; if a file is
+   missing or will not play, the clock takes over and the captions go on. i: the recording, at: seconds into it. */
+const kv = { el: null, src: [], gone: [], i: 0, at: 0, loaded: -1, stuck: 0, last: 0 };
+function kvLoad() {
+  if (kv.src.length) return;
+  VAUDIO.forEach((_, i) => {
+    kv.src[i] = `audio/katrin-welcome-${i + 1}.mp3`;
+    fetch(kv.src[i]).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { kv.src[i] = URL.createObjectURL(b); }).catch(() => { kv.gone[i] = true; });
+  });
+}
+function kvPlay() {
+  const i = kv.i; kv.last = performance.now(); kv.stuck = 0;
+  if (kv.gone[i] || kv.at >= VAUDIO[i][0]) return;
+  if (!kv.el) { kv.el = new Audio(); kv.el.addEventListener('error', () => { if (kv.loaded >= 0) kv.gone[kv.loaded] = true; }); }
+  if (kv.loaded !== i) { kv.loaded = i; kv.el.src = kv.src[i] || `audio/katrin-welcome-${i + 1}.mp3`; }
+  if (Math.abs(kv.el.currentTime - kv.at) > .3) kv.el.currentTime = kv.at;
+  kv.el.play().catch(e => { if (e.name !== 'AbortError') kv.gone[i] = true; });
+}
+const kvStop = () => { if (kv.el && !kv.el.paused) kv.el.pause(); };
+/* moves her message on and returns true when it is over */
+function kvStep() {
+  const now = performance.now(), dt = Math.min(1.2, (now - kv.last) / 1000), d = VAUDIO[kv.i][0]; kv.last = now;
+  if (kv.loaded === kv.i && !kv.gone[kv.i] && kv.at < d) {
+    const t = kv.el.ended ? d : kv.el.currentTime;
+    if (t > kv.at) { kv.at = t; kv.stuck = 0; } else if ((kv.stuck += dt) > 2) { kv.gone[kv.i] = true; kvStop(); }
+  } else kv.at += dt;
+  onb.vid.watched = onb.vid.t = Math.min(VLEN, VSTART[kv.i] + Math.min(kv.at, d)); // no seeking: where she is, is what was watched
+  if (kv.at < d + VGAP) return false;
+  if (kv.i === VAUDIO.length - 1) { onb.vid.watched = onb.vid.t = VLEN; kvStop(); return true; }
+  kv.i++; kv.at = 0; kvPlay(); return false;
+}
 const VCARDS = [
   `<div class="onb-vc-k">Plotline</div><div class="onb-vc-h">Know who is free when.</div><div class="mut">Capacity planning for agencies. Berlin, 40 people.</div>`,
   `<div class="onb-vc-k">Who we sell to</div><div class="onb-vc-h">Agencies, 8 to 80 people, planning in sheets</div>${['Design studios', 'Event agencies', 'Architecture firms'].map(x => `<div class="row onb-vc-li">${ic('check', 15)}${x}</div>`).join('')}`,
@@ -235,21 +271,20 @@ function onbVideoTick() {
   if (parseRoute()[0] !== 'onboarding' || onb.step !== 0) return;
   const v = onb.vid;
   if (v.playing) {
-    v.t = Math.min(VLEN, v.t + 0.25); v.watched += 0.25;
-    if (v.t >= VLEN) { v.playing = false; v.ended = true; track('video.end', { pauses: v.pauses }); vidLog(); render(); return; }
+    if (kvStep()) { v.playing = false; v.ended = true; track('video.end', { pauses: v.pauses }); vidLog(); render(); return; }
   }
   const bar = $('#vbar'), tm = $('#vtime'); if (bar) bar.style.width = (v.t / VLEN * 100) + '%'; if (tm) tm.textContent = `${fmt(v.t)} / ${fmt(VLEN)}`;
   const li = VLINES.findLastIndex(l => v.t >= l[0]), cap = $('#cap'), card = $('#vcard');
   if (cap && cap.textContent !== VLINES[li][1]) { cap.textContent = VLINES[li][1]; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); }
   if (card && card.dataset.i !== String(VLINES[li][2])) { card.dataset.i = VLINES[li][2]; card.innerHTML = VCARDS[VLINES[li][2]]; card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
-  later(onbVideoTick, 250);
+  later(onbVideoTick, 100);
 }
 
 /* ---------- step lifecycle ---------- */
 function onbLeaveStep() { onbMicStop();
   const secs = onbSince(onb.stepAt), s = onb.step;
   track('doc.step', { step: ONB_STEPS[s], secs });
-  if (s === 0) { if (onb.vid.playing) { onb.vid.playing = false; } if (!onb.vid.ended) track('video.skip', { at: Math.round(onb.vid.t), of: VLEN }); vidLog(); }
+  if (s === 0) { if (onb.vid.playing) { onb.vid.playing = false; kvStop(); } if (!onb.vid.ended) track('video.skip', { at: Math.round(onb.vid.t), of: VLEN }); vidLog(); }
   if (s === 1) { track('doc.read', { secs, depth: onb.depth }); if (onb.quizAt && onb.quiz === null) track('quiz.skipped', { secs: onbSince(onb.quizAt) }); }
   if (s === 3) track('doc.handoff.read', { opened: onb.opened.slice(), secs });
 }
@@ -269,7 +304,8 @@ SCREENS.onboarding = {
   enter() {
     onb.stepAt = Date.now(); later(onbClockTick, 15000);
     if (onb.step === 0) {
-      later(onbVideoTick, 250);
+      kvLoad(); if (onb.vid.playing) kvPlay();
+      later(onbVideoTick, 100);
       if (!onb.dmSeeded) { onb.dmSeeded = true; dmPush({ x: 'Welcome! Glad you\'re here. Watch my message first, it\'s about a minute.', t: '09:30' }, 900); }
     }
     if (onb.step === 1 && onb.quizAt === 0) {
@@ -281,8 +317,8 @@ SCREENS.onboarding = {
     else if ('next' in ds) { if (onb.step === 0 && !onb.vid.ended) return true; onbGoStep(onb.step + 1); }
     else if ('prev' in ds) onbGoStep(onb.step - 1);
     else if (t.id === 'onb-toast') { t.remove(); track('manager.toast.open'); const f = $('#onb-dmf'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); later(() => $('#onb-dmi') && $('#onb-dmi').focus({ preventScroll: true }), 500); } }
-    else if (t.id === 'vstart') { const v = onb.vid; v.started = true; v.playing = true; track('video.play', { at: 0, afterSecs: onbSince(onb.stepAt) }); render(); }
-    else if (t.id === 'vplay') { const v = onb.vid; if (v.ended) return true; v.playing = !v.playing; if (!v.started) v.started = true; else if (!v.playing) v.pauses++; track(v.playing ? 'video.play' : 'video.pause', { at: Math.round(v.t) }); render(); }
+    else if (t.id === 'vstart') { const v = onb.vid; v.started = true; v.playing = true; kvPlay(); track('video.play', { at: 0, afterSecs: onbSince(onb.stepAt) }); render(); }
+    else if (t.id === 'vplay') { const v = onb.vid; if (v.ended) return true; v.playing = !v.playing; if (!v.started) v.started = true; else if (!v.playing) v.pauses++; if (v.playing) kvPlay(); else kvStop(); track(v.playing ? 'video.play' : 'video.pause', { at: Math.round(v.t) }); render(); }
     else if (t.id === 'vcc') { onb.vid.cc = !onb.vid.cc; track('video.cc', { on: onb.vid.cc }); render(); }
     else if (t.id === 'onb-consent') { onb.consent = !onb.consent; track('doc.consent', { on: onb.consent, secs: onbSince(onb.stepAt) }); render(); }
     else if ('acct' in ds) { const id = ds.acct; onb.open = onb.open === id ? null : id; if (onb.open && !onb.opened.includes(id)) onb.opened.push(id); if (onb.open) track('doc.handoff.open', { account: id }); render(); }
@@ -317,4 +353,4 @@ addEventListener('scroll', () => {
 }, { passive: true });
 document.addEventListener('paste', e => { if (e.target.closest && e.target.closest('.onb')) track('clipboard.paste', { where: 'onboarding', chars: (e.clipboardData && e.clipboardData.getData('text') || '').length }); });
 addEventListener('hashchange', () => { const tt = document.getElementById('onb-toast'); if (tt && parseRoute()[0] !== 'onboarding') tt.remove(); });
-addEventListener('hashchange', () => { if (!location.hash.startsWith('#onboarding')) onbMicStop(); });
+addEventListener('hashchange', () => { if (!location.hash.startsWith('#onboarding')) { onbMicStop(); kvStop(); } });
