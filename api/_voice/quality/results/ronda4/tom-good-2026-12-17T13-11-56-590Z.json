@@ -1,0 +1,728 @@
+{
+ "id": "tom-good",
+ "prospect": "tom",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed"
+  ],
+  "agreed": true,
+  "asksAi": false
+ },
+ "at": "2026-12-17T13:11:56.584Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 26,
+ "rep": [
+  {
+   "text": "Hi Tom, yes, thanks for your email. Straight answer first: it is twenty-nine euros per person a month, and there is a free fourteen-day trial.",
+   "kind": "say",
+   "t0": 5478,
+   "t1": 14645,
+   "seconds": 9.2
+  },
+  {
+   "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them?",
+   "kind": "say",
+   "t0": 27047,
+   "t1": 34416,
+   "seconds": 7.4
+  },
+  {
+   "text": "Good question. I do not want to guess on that one, we can go through the exact setup together in the demo.",
+   "kind": "answer",
+   "t0": 45943,
+   "t1": 52856,
+   "seconds": 6.9
+  },
+  {
+   "text": "And is the team staying at nine?",
+   "kind": "say",
+   "t0": 60230,
+   "t1": 62846,
+   "seconds": 2.6
+  }
+ ],
+ "events": [
+  {
+   "at": 305,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-ef581b94"
+  },
+  {
+   "at": 6,
+   "name": "media"
+  },
+  {
+   "at": 26,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 26,
+   "name": "turn",
+   "id": "item_Ew5XqI4pCARECZfDPfS7u",
+   "speaker": "prospect",
+   "text": "Tom",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 174,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 964,
+   "name": "turn",
+   "id": "item_Ew5XqI4pCARECZfDPfS7u",
+   "speaker": "prospect",
+   "text": "Tom here! Oh, Plotline, you got my email?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 4279,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 6101,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 15410,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 15857,
+   "name": "turn",
+   "id": "item_Ew5XvHt1EpgTR1I6zzh4N",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 16379,
+   "name": "turn",
+   "id": "item_Ew5XvHt1EpgTR1I6zzh4N",
+   "speaker": "candidate",
+   "text": "Hi Tom. Yes, thanks for your email. Straight answer first: It is 29 euros per person a month, and there is a free 14-day trial.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 16747,
+   "name": "turn",
+   "id": "item_Ew5Y6UrHuC0lReW1qAfz1",
+   "speaker": "prospect",
+   "text": "Hm",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 16926,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 20156,
+   "name": "turn",
+   "id": "item_Ew5Y6UrHuC0lReW1qAfz1",
+   "speaker": "prospect",
+   "text": "Hm, for 9 that adds up. And honestly, I’m not sure we’re big enough to really need it. How would it work for a small team like ours?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 25865,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 27300,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 34201,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 34561,
+   "name": "turn",
+   "id": "item_Ew5YGBvpNakhr5uN52Cvp",
+   "speaker": "candidate",
+   "text": "Fair",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 34927,
+   "name": "turn",
+   "id": "item_Ew5YGBvpNakhr5uN52Cvp",
+   "speaker": "candidate",
+   "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 35610,
+   "name": "turn",
+   "id": "item_Ew5YPKCQBfdpiPQvJ2QQp",
+   "speaker": "prospect",
+   "text": "Only",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 35791,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 37812,
+   "name": "turn",
+   "id": "item_Ew5YPKCQBfdpiPQvJ2QQp",
+   "speaker": "prospect",
+   "text": "Only four juggle projects and move around. The others are fixed on one job. If only four of us use it, do I pay for nine?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 44786,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 46501,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 53601,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 53974,
+   "name": "turn",
+   "id": "item_Ew5YZRQdfkRAapCv2RkB6",
+   "speaker": "candidate",
+   "text": "Good",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 54364,
+   "name": "turn",
+   "id": "item_Ew5YZRQdfkRAapCv2RkB6",
+   "speaker": "candidate",
+   "text": "Good question, I do not want to guess on that one. We can go through the exact setup together in the demo.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 54518,
+   "name": "turn",
+   "id": "item_Ew5YiXMiMMAhF46TRYsrk",
+   "speaker": "prospect",
+   "text": "Friday",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 54588,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 55447,
+   "name": "turn",
+   "id": "item_Ew5YiXMiMMAhF46TRYsrk",
+   "speaker": "prospect",
+   "text": "Friday at 2 would be lovely. Fifteen minutes.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 59084,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 60401,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 63300,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 63693,
+   "name": "turn",
+   "id": "item_Ew5YoWS2UsCHf1i927jIc",
+   "speaker": "candidate",
+   "text": "And",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 63944,
+   "name": "turn",
+   "id": "item_Ew5YoWS2UsCHf1i927jIc",
+   "speaker": "candidate",
+   "text": "And is the team staying at nine?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 64646,
+   "name": "turn",
+   "id": "item_Ew5YtZAnStMSWBQEhdrtX",
+   "speaker": "prospect",
+   "text": "Thanks",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 64842,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 65440,
+   "name": "turn",
+   "id": "item_Ew5YtZAnStMSWBQEhdrtX",
+   "speaker": "prospect",
+   "text": "Thanks, that’s all from me—have a good one.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 67924,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 68628,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 68628,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 68633,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 68626,
+  "buyerVersion": "2026-12-17-ef581b94",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "phantoms": 0,
+   "log": [
+    {
+     "at": 3952,
+     "what": "response.created",
+     "id": "resp_Ew5Xqs37FNmbYPHJvotPu",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 174,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5Xqs37FNmbYPHJvotPu"
+    },
+    {
+     "at": 970,
+     "what": "response.done",
+     "id": "resp_Ew5Xqs37FNmbYPHJvotPu",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 4279,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5Xqs37FNmbYPHJvotPu"
+    },
+    {
+     "at": 6101,
+     "what": "localStart"
+    },
+    {
+     "at": 15411,
+     "what": "localEnd"
+    },
+    {
+     "at": 15562,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5XvHt1EpgTR1I6zzh4N"
+    },
+    {
+     "at": 15584,
+     "what": "response.created",
+     "id": "resp_Ew5Y6BCt0g8igQxoy8yT2",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 16926,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5Y6BCt0g8igQxoy8yT2"
+    },
+    {
+     "at": 20165,
+     "what": "response.done",
+     "id": "resp_Ew5Y6BCt0g8igQxoy8yT2",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 25865,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5Y6BCt0g8igQxoy8yT2"
+    },
+    {
+     "at": 27300,
+     "what": "localStart"
+    },
+    {
+     "at": 34201,
+     "what": "localEnd"
+    },
+    {
+     "at": 34367,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5YGBvpNakhr5uN52Cvp"
+    },
+    {
+     "at": 34374,
+     "what": "response.created",
+     "id": "resp_Ew5YPRP27yjsvRMQZitfl",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 35791,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5YPRP27yjsvRMQZitfl"
+    },
+    {
+     "at": 37818,
+     "what": "response.done",
+     "id": "resp_Ew5YPRP27yjsvRMQZitfl",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 44787,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5YPRP27yjsvRMQZitfl"
+    },
+    {
+     "at": 46501,
+     "what": "localStart"
+    },
+    {
+     "at": 53601,
+     "what": "localEnd"
+    },
+    {
+     "at": 53764,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5YZRQdfkRAapCv2RkB6"
+    },
+    {
+     "at": 53773,
+     "what": "response.created",
+     "id": "resp_Ew5YinY0aEaCi394Rhz5D",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 54588,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5YinY0aEaCi394Rhz5D"
+    },
+    {
+     "at": 55454,
+     "what": "response.done",
+     "id": "resp_Ew5YinY0aEaCi394Rhz5D",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 59084,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5YinY0aEaCi394Rhz5D"
+    },
+    {
+     "at": 60401,
+     "what": "localStart"
+    },
+    {
+     "at": 63301,
+     "what": "localEnd"
+    },
+    {
+     "at": 63446,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5YoWS2UsCHf1i927jIc"
+    },
+    {
+     "at": 63463,
+     "what": "response.created",
+     "id": "resp_Ew5YsIIwSZ3LS7R582I3t",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 64081,
+     "what": "response.done",
+     "id": "resp_Ew5YsIIwSZ3LS7R582I3t",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 64081,
+     "what": "silentEnd",
+     "id": "resp_Ew5YsIIwSZ3LS7R582I3t"
+    },
+    {
+     "at": 64292,
+     "what": "response.created",
+     "id": "resp_Ew5YtzGJLLobyhihi7OlS",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 64843,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5YtzGJLLobyhihi7OlS"
+    },
+    {
+     "at": 65447,
+     "what": "response.done",
+     "id": "resp_Ew5YtzGJLLobyhihi7OlS",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 67924,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5YtzGJLLobyhihi7OlS"
+    }
+   ],
+   "usage": {
+    "inputAudio": 1235,
+    "inputText": 12788,
+    "cachedAudio": 640,
+    "cachedText": 10112,
+    "outputAudio": 593,
+    "outputText": 408,
+    "responses": 6
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew5XqI4pCARECZfDPfS7u",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 174,
+    "endMs": 4279,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5XvHt1EpgTR1I6zzh4N",
+    "speaker": "candidate",
+    "text": "Hi Tom. Yes, thanks for your email. Straight answer first: It is 29 euros per person a month, and there is a free 14-day trial.",
+    "atMs": 6001,
+    "endMs": 14500,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5Y6UrHuC0lReW1qAfz1",
+    "speaker": "prospect",
+    "text": "Hm, for 9 that adds up. And honestly, I'm not sure we're big enough to really need it. How would it work for a small team like ours?",
+    "atMs": 16926,
+    "endMs": 25865,
+    "latencyMs": 2426
+   },
+   {
+    "id": "item_Ew5YGBvpNakhr5uN52Cvp",
+    "speaker": "candidate",
+    "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them?",
+    "atMs": 27200,
+    "endMs": 33202,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5YPKCQBfdpiPQvJ2QQp",
+    "speaker": "prospect",
+    "text": "Only four juggle projects and move around. The others are fixed on one job. If only four of us use it, do I pay for nine?",
+    "atMs": 35791,
+    "endMs": 44787,
+    "latencyMs": 2589
+   },
+   {
+    "id": "item_Ew5YZRQdfkRAapCv2RkB6",
+    "speaker": "candidate",
+    "text": "Good question, I do not want to guess on that one. We can go through the exact setup together in the demo.",
+    "atMs": 46401,
+    "endMs": 52700,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5YiXMiMMAhF46TRYsrk",
+    "speaker": "prospect",
+    "text": "Friday at 2 would be lovely. Fifteen minutes.",
+    "atMs": 54588,
+    "endMs": 59084,
+    "latencyMs": 1888
+   },
+   {
+    "id": "item_Ew5YoWS2UsCHf1i927jIc",
+    "speaker": "candidate",
+    "text": "And is the team staying at nine?",
+    "atMs": 60301,
+    "endMs": 62300,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5YtZAnStMSWBQEhdrtX",
+    "speaker": "prospect",
+    "text": "Thanks, that's all from me—have a good one.",
+    "atMs": 64843,
+    "endMs": 67924,
+    "latencyMs": 2543
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "tom",
+  "mode": "live",
+  "startedAt": "2026-12-17T13:10:46.932Z",
+  "durationMs": 68626,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_Ew5XqI4pCARECZfDPfS7u",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 174,
+    "endMs": 4279,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5XvHt1EpgTR1I6zzh4N",
+    "speaker": "candidate",
+    "text": "Hi Tom. Yes, thanks for your email. Straight answer first: It is 29 euros per person a month, and there is a free 14-day trial.",
+    "atMs": 6001,
+    "endMs": 14500,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5Y6UrHuC0lReW1qAfz1",
+    "speaker": "prospect",
+    "text": "Hm, for 9 that adds up. And honestly, I'm not sure we're big enough to really need it. How would it work for a small team like ours?",
+    "atMs": 16926,
+    "endMs": 25865,
+    "latencyMs": 2426
+   },
+   {
+    "id": "item_Ew5YGBvpNakhr5uN52Cvp",
+    "speaker": "candidate",
+    "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them?",
+    "atMs": 27200,
+    "endMs": 33202,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5YPKCQBfdpiPQvJ2QQp",
+    "speaker": "prospect",
+    "text": "Only four juggle projects and move around. The others are fixed on one job. If only four of us use it, do I pay for nine?",
+    "atMs": 35791,
+    "endMs": 44787,
+    "latencyMs": 2589
+   },
+   {
+    "id": "item_Ew5YZRQdfkRAapCv2RkB6",
+    "speaker": "candidate",
+    "text": "Good question, I do not want to guess on that one. We can go through the exact setup together in the demo.",
+    "atMs": 46401,
+    "endMs": 52700,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5YiXMiMMAhF46TRYsrk",
+    "speaker": "prospect",
+    "text": "Friday at 2 would be lovely. Fifteen minutes.",
+    "atMs": 54588,
+    "endMs": 59084,
+    "latencyMs": 1888
+   },
+   {
+    "id": "item_Ew5YoWS2UsCHf1i927jIc",
+    "speaker": "candidate",
+    "text": "And is the team staying at nine?",
+    "atMs": 60301,
+    "endMs": 62300,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5YtZAnStMSWBQEhdrtX",
+    "speaker": "prospect",
+    "text": "Thanks, that's all from me—have a good one.",
+    "atMs": 64843,
+    "endMs": 67924,
+    "latencyMs": 2543
+   }
+  ],
+  "whispers": [],
+  "notes": "test call tom-good",
+  "disposition": {
+   "outcome": "Meeting booked",
+   "next": "Demo",
+   "date": "Fri 18",
+   "time": "14:00",
+   "who": "Tom",
+   "stage": "Demo booked"
+  },
+  "buyerVersion": "2026-12-17-ef581b94",
+  "endReason": "agreed",
+  "recording": {
+   "id": "tom-mxrkwcku",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 68602
+  }
+ }
+}

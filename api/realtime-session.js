@@ -196,6 +196,10 @@ module.exports = async (req, res) => {
     try { effort = new URL(req.url || '/', 'http://local').searchParams.get('effort'); } catch (error) { effort = null; }
     if (process.env.VERCEL_ENV === 'production' || !/^(minimal|low|medium)$/.test(effort || '')) effort = null;
     let persona = personaFor(prospect, effort), transcribe = persona.transcribe;
+    // ...and another realtime model (?model=gpt-realtime-2.1-mini), also outside production only.
+    let modelOverride = null;
+    try { modelOverride = new URL(req.url || '/', 'http://local').searchParams.get('model'); } catch (error) { modelOverride = null; }
+    if (prospect && process.env.VERCEL_ENV !== 'production' && /^gpt-realtime[\w.-]*$/.test(modelOverride || '')) persona = { ...persona, model: modelOverride, effort: reasons(modelOverride) ? persona.effort : null };
     let response = await mint(transcribe, persona);
     for (let attempt = 0; response.status === 400 && attempt < 3; attempt++) {
       const { code, param } = await errorOf(response);

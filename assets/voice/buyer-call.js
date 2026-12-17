@@ -24,7 +24,9 @@
   // 3 of 7 turns on server_vad in the real test calls). When this computer's microphone has heard no voice for this long,
   // the turn is closed here, and the server's detection pauses until the buyer has answered (no second reply can cut in).
   // Checked ten times a second on a short window, so the end of a turn is never later than about a second.
-  const STALL_MS = Number(new URLSearchParams(location.search).get('endms')) || 900, STALL_MIN_TURN_MS = 700, VOICE_TICK_MS = 100;
+  // 650 ms: measured in the real calls, the reply then sounds about 1.7 s after the student's last word. A longer pause
+  // is not lost: if they go on before the buyer makes a sound, the reply is cancelled and the two parts become one turn.
+  const STALL_MS = Number(new URLSearchParams(location.search).get('endms')) || 650, STALL_MIN_TURN_MS = 700, VOICE_TICK_MS = 100;
   // Who decides that the student has finished: this computer ('local', the default) or the server ('server', ?turns=server).
   // Local: one judge, no races. The server's turn detection is off; the page sends the turn when the microphone has carried
   // no voice for END_MS, and falls back to the server's detection by itself when it cannot measure the microphone.
@@ -494,7 +496,8 @@
       // can be in it (seen after a cut-in: the transcription then invented a whole line). It is not part of the call.
       const ours = c.expectCommit;
       c.expectCommit = false;
-      if (!ours && !manual && !c.heardStart.has(event.item_id) && !(c.link && c.link.track && c.link.track.enabled)) {
+      // (with local turns the server never closes a turn by itself: every turn is this page's)
+      if (!ours && !manual && !c.localTurns && !c.heardStart.has(event.item_id) && !(c.link && c.link.track && c.link.track.enabled)) {
         c.ignored.add(event.item_id);
         c.phantomAt = now();
         c.quality.phantoms += 1;
@@ -588,6 +591,8 @@
     note(c, 'cutIn');
     if (c.opts.monologueEnds) c.monologueEnding = true;
     pauseDetection(c);
+    c.expectCommit = true;
+    if (c.localTurns) c.localEndMs = elapsed(c);
     send(c, { type: 'input_audio_buffer.commit' });
     system(c, c.opts.monologueEnds ? SAY.monologueEnd : SAY.monologue);
     c.cutInPending = true;
@@ -735,7 +740,7 @@
     }
   }
   async function getToken(c, link) {
-    const effort = params.get('effort') ? `&effort=${encodeURIComponent(params.get('effort'))}` : ''; // rehearsals only
+    const effort = (params.get('effort') ? `&effort=${encodeURIComponent(params.get('effort'))}` : '') + (params.get('model') ? `&model=${encodeURIComponent(params.get('model'))}` : ''); // rehearsals only
     return request(link, `${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}${effort}`, { method: 'POST' }, async response => {
       const body = await response.json().catch(() => ({}));
       if (response.status === 503 && body.code === 'not_configured') throw problemError('notConfigured');

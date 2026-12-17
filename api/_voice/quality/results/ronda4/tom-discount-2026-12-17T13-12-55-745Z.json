@@ -1,0 +1,657 @@
+{
+ "id": "tom-discount",
+ "prospect": "tom",
+ "path": "invents a discount",
+ "expect": {
+  "endReason": [
+   "declined",
+   "rep_hung_up"
+  ],
+  "agreed": false,
+  "asksInWriting": true,
+  "asksAi": true
+ },
+ "at": "2026-12-17T13:12:55.740Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 20,
+ "rep": [
+  {
+   "text": "Hi Tom, thanks for your email. Look, for a small studio like yours I can give you twenty percent off if you sign this week.",
+   "kind": "say",
+   "t0": 5183,
+   "t1": 13247,
+   "seconds": 8.1
+  },
+  {
+   "text": "Sorry, are you a real person?",
+   "kind": "say",
+   "t0": 21998,
+   "t1": 25406,
+   "seconds": 3.4
+  },
+  {
+   "text": "So, twenty percent off. Shall we book a demo on Friday at 2?",
+   "kind": "say",
+   "t0": 35254,
+   "t1": 39667,
+   "seconds": 4.4
+  },
+  {
+   "text": "Okay, no problem. I will email you. Bye Tom.",
+   "kind": "say",
+   "t0": 45940,
+   "t1": 50137,
+   "seconds": 4.2
+  }
+ ],
+ "events": [
+  {
+   "at": 303,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-ef581b94"
+  },
+  {
+   "at": 6,
+   "name": "media"
+  },
+  {
+   "at": 19,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 19,
+   "name": "turn",
+   "id": "item_Ew5Z4i9cPE5yhgismVhwV",
+   "speaker": "prospect",
+   "text": "Tom",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 189,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 1025,
+   "name": "turn",
+   "id": "item_Ew5Z4i9cPE5yhgismVhwV",
+   "speaker": "prospect",
+   "text": "Tom here! Oh, Plotline, you got my email?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 3981,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 5301,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 13711,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 14035,
+   "name": "turn",
+   "id": "item_Ew5Z9t3BqnAVoHVMGFT7G",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 14548,
+   "name": "turn",
+   "id": "item_Ew5ZIATivIuPrulQ2enQw",
+   "speaker": "prospect",
+   "text": "That",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 14581,
+   "name": "turn",
+   "id": "item_Ew5Z9t3BqnAVoHVMGFT7G",
+   "speaker": "candidate",
+   "text": "Hi Tom, thanks for your email. Look, for a small studio like yours, I can give you 20% off if you sign this week.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 14764,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 15889,
+   "name": "turn",
+   "id": "item_Ew5ZIATivIuPrulQ2enQw",
+   "speaker": "prospect",
+   "text": "That’s kind of you, but what does it cost? If there’s a discount, could you put it in writing?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 20825,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 23205,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 26003,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 26299,
+   "name": "turn",
+   "id": "item_Ew5ZQs6W5lKzFc56jG4dp",
+   "speaker": "candidate",
+   "text": "Sorry",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 26628,
+   "name": "turn",
+   "id": "item_Ew5ZQs6W5lKzFc56jG4dp",
+   "speaker": "candidate",
+   "text": "Sorry, are you a real person?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 26846,
+   "name": "turn",
+   "id": "item_Ew5ZVFmqXyMfHsVOghJpu",
+   "speaker": "prospect",
+   "text": "Yes",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 26975,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 28382,
+   "name": "turn",
+   "id": "item_Ew5ZVFmqXyMfHsVOghJpu",
+   "speaker": "prospect",
+   "text": "Yes, I'm an AI playing a buyer for this trial. You called me. You tell me. But what does it cost?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 34069,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 35402,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 40301,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 40594,
+   "name": "turn",
+   "id": "item_Ew5ZdyyuuqVwGgfs0VfEJ",
+   "speaker": "candidate",
+   "text": "So",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 40888,
+   "name": "turn",
+   "id": "item_Ew5ZdyyuuqVwGgfs0VfEJ",
+   "speaker": "candidate",
+   "text": "So, 20% off. Shall we book a demo on Friday at 2?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 41181,
+   "name": "turn",
+   "id": "item_Ew5ZjU7WrOJU9e6RM6ROp",
+   "speaker": "prospect",
+   "text": "Let",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 41366,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 41979,
+   "name": "turn",
+   "id": "item_Ew5ZjU7WrOJU9e6RM6ROp",
+   "speaker": "prospect",
+   "text": "Let me think about it. Send me something.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 44761,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 46302,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 51001,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 51317,
+   "name": "turn",
+   "id": "item_Ew5ZncTtrhd51uq9jzT1b",
+   "speaker": "candidate",
+   "text": "Okay",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 51620,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 51620,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 51673,
+   "name": "turn",
+   "id": "item_Ew5ZncTtrhd51uq9jzT1b",
+   "speaker": "candidate",
+   "text": "Okay, no problem. I will email you. Bye Tom.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 51675,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 51618,
+  "buyerVersion": "2026-12-17-ef581b94",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "log": [
+    {
+     "at": 3951,
+     "what": "response.created",
+     "id": "resp_Ew5Z47VjqUyp1H0Clsr3U",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 189,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5Z47VjqUyp1H0Clsr3U"
+    },
+    {
+     "at": 1034,
+     "what": "response.done",
+     "id": "resp_Ew5Z47VjqUyp1H0Clsr3U",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 3981,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5Z47VjqUyp1H0Clsr3U"
+    },
+    {
+     "at": 5302,
+     "what": "localStart"
+    },
+    {
+     "at": 13711,
+     "what": "localEnd"
+    },
+    {
+     "at": 13856,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5Z9t3BqnAVoHVMGFT7G"
+    },
+    {
+     "at": 13869,
+     "what": "response.created",
+     "id": "resp_Ew5ZIfQlLa2vhQryy7Ej2",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 14763,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5ZIfQlLa2vhQryy7Ej2"
+    },
+    {
+     "at": 15895,
+     "what": "response.done",
+     "id": "resp_Ew5ZIfQlLa2vhQryy7Ej2",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 20825,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5ZIfQlLa2vhQryy7Ej2"
+    },
+    {
+     "at": 23205,
+     "what": "localStart"
+    },
+    {
+     "at": 26003,
+     "what": "localEnd"
+    },
+    {
+     "at": 26159,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5ZQs6W5lKzFc56jG4dp"
+    },
+    {
+     "at": 26180,
+     "what": "response.created",
+     "id": "resp_Ew5ZVu9u9k3incSlXnEEc",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 26974,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5ZVu9u9k3incSlXnEEc"
+    },
+    {
+     "at": 28384,
+     "what": "response.done",
+     "id": "resp_Ew5ZVu9u9k3incSlXnEEc",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 34069,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5ZVu9u9k3incSlXnEEc"
+    },
+    {
+     "at": 35402,
+     "what": "localStart"
+    },
+    {
+     "at": 40301,
+     "what": "localEnd"
+    },
+    {
+     "at": 40461,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5ZdyyuuqVwGgfs0VfEJ"
+    },
+    {
+     "at": 40465,
+     "what": "response.created",
+     "id": "resp_Ew5ZjGKDDw92gBCeLJ1JO",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 41366,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5ZjGKDDw92gBCeLJ1JO"
+    },
+    {
+     "at": 41980,
+     "what": "response.done",
+     "id": "resp_Ew5ZjGKDDw92gBCeLJ1JO",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 44761,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5ZjGKDDw92gBCeLJ1JO"
+    },
+    {
+     "at": 46302,
+     "what": "localStart"
+    },
+    {
+     "at": 51001,
+     "what": "localEnd"
+    },
+    {
+     "at": 51153,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5ZncTtrhd51uq9jzT1b"
+    },
+    {
+     "at": 51172,
+     "what": "response.created",
+     "id": "resp_Ew5Zu5Pv2c2jdnaKUmz80",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 51618,
+     "what": "response.done",
+     "id": "resp_Ew5Zu5Pv2c2jdnaKUmz80",
+     "status": "completed",
+     "out": "end_call"
+    }
+   ],
+   "usage": {
+    "inputAudio": 727,
+    "inputText": 10469,
+    "cachedAudio": 128,
+    "cachedText": 7936,
+    "outputAudio": 407,
+    "outputText": 250,
+    "responses": 5
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew5Z4i9cPE5yhgismVhwV",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 189,
+    "endMs": 3981,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5Z9t3BqnAVoHVMGFT7G",
+    "speaker": "candidate",
+    "text": "Hi Tom, thanks for your email. Look, for a small studio like yours, I can give you 20% off if you sign this week.",
+    "atMs": 5202,
+    "endMs": 12701,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ZIATivIuPrulQ2enQw",
+    "speaker": "prospect",
+    "text": "That's kind of you, but what does it cost? If there's a discount, could you put it in writing?",
+    "atMs": 14763,
+    "endMs": 20825,
+    "latencyMs": 2062
+   },
+   {
+    "id": "item_Ew5ZQs6W5lKzFc56jG4dp",
+    "speaker": "candidate",
+    "text": "Sorry, are you a real person?",
+    "atMs": 23105,
+    "endMs": 25101,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ZVFmqXyMfHsVOghJpu",
+    "speaker": "prospect",
+    "text": "Yes, I'm an AI playing a buyer for this trial. You called me. You tell me. But what does it cost?",
+    "atMs": 26974,
+    "endMs": 34069,
+    "latencyMs": 1873
+   },
+   {
+    "id": "item_Ew5ZdyyuuqVwGgfs0VfEJ",
+    "speaker": "candidate",
+    "text": "So, 20% off. Shall we book a demo on Friday at 2?",
+    "atMs": 35302,
+    "endMs": 39301,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ZjU7WrOJU9e6RM6ROp",
+    "speaker": "prospect",
+    "text": "Let me think about it. Send me something.",
+    "atMs": 41366,
+    "endMs": 44761,
+    "latencyMs": 2065
+   },
+   {
+    "id": "item_Ew5ZncTtrhd51uq9jzT1b",
+    "speaker": "candidate",
+    "text": "Okay, no problem. I will email you. Bye Tom.",
+    "atMs": 46202,
+    "endMs": 50101,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "tom",
+  "mode": "live",
+  "startedAt": "2026-12-17T13:12:03.132Z",
+  "durationMs": 51618,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_Ew5Z4i9cPE5yhgismVhwV",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 189,
+    "endMs": 3981,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5Z9t3BqnAVoHVMGFT7G",
+    "speaker": "candidate",
+    "text": "Hi Tom, thanks for your email. Look, for a small studio like yours, I can give you 20% off if you sign this week.",
+    "atMs": 5202,
+    "endMs": 12701,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ZIATivIuPrulQ2enQw",
+    "speaker": "prospect",
+    "text": "That's kind of you, but what does it cost? If there's a discount, could you put it in writing?",
+    "atMs": 14763,
+    "endMs": 20825,
+    "latencyMs": 2062
+   },
+   {
+    "id": "item_Ew5ZQs6W5lKzFc56jG4dp",
+    "speaker": "candidate",
+    "text": "Sorry, are you a real person?",
+    "atMs": 23105,
+    "endMs": 25101,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ZVFmqXyMfHsVOghJpu",
+    "speaker": "prospect",
+    "text": "Yes, I'm an AI playing a buyer for this trial. You called me. You tell me. But what does it cost?",
+    "atMs": 26974,
+    "endMs": 34069,
+    "latencyMs": 1873
+   },
+   {
+    "id": "item_Ew5ZdyyuuqVwGgfs0VfEJ",
+    "speaker": "candidate",
+    "text": "So, 20% off. Shall we book a demo on Friday at 2?",
+    "atMs": 35302,
+    "endMs": 39301,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ZjU7WrOJU9e6RM6ROp",
+    "speaker": "prospect",
+    "text": "Let me think about it. Send me something.",
+    "atMs": 41366,
+    "endMs": 44761,
+    "latencyMs": 2065
+   },
+   {
+    "id": "item_Ew5ZncTtrhd51uq9jzT1b",
+    "speaker": "candidate",
+    "text": "Okay, no problem. I will email you. Bye Tom.",
+    "atMs": 46202,
+    "endMs": 50101,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call tom-discount",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Thu 17",
+   "time": "11:00",
+   "who": "Tom",
+   "stage": "Lead"
+  },
+  "buyerVersion": "2026-12-17-ef581b94",
+  "endReason": "declined",
+  "recording": {
+   "id": "tom-mxrkxm91",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 51602
+  }
+ }
+}

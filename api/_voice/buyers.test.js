@@ -459,10 +459,10 @@ describe('the buyer call engine', () => {
     await p.clock.advance(3000);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not while they talk');
     p.state.micLevel = 0.002; // stopped; no speech_stopped from the server
-    await p.clock.advance(700);
+    await p.clock.advance(450);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'a short pause is not the end');
-    await p.clock.advance(400);
-    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'closed about 0.9-1 s after the voice stopped');
+    await p.clock.advance(350);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'closed about 0.65 s after the voice stopped');
     assert.equal(p.sentOf('response.create').length, 2, 'the opening, then this reply');
     const updates = () => p.sentOf('session.update').map((e) => e.session.audio.input.turn_detection);
     assert.deepEqual(updates(), [null], 'the server stops judging turns until the buyer has answered');
@@ -488,10 +488,10 @@ describe('the buyer call engine', () => {
     await p.clock.advance(2500);
     assert.equal(p.of('mode').at(-1)[0], 'you');
     p.state.micLevel = 0.002;
-    await p.clock.advance(700);
+    await p.clock.advance(450);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'a short pause is not the end');
-    await p.clock.advance(400);
-    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'sent about 0.9 s after the voice stopped');
+    await p.clock.advance(350);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'sent about 0.65 s after the voice stopped');
     assert.equal(p.sentOf('response.create').length, 2);
     await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_l' });
     await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_l', transcript: 'How do you plan who works on what?' });
@@ -501,7 +501,7 @@ describe('the buyer call engine', () => {
     const [ended] = p.of('ended').at(-1);
     const rep = ended.turns.find((t) => t.speaker === 'candidate');
     assert.ok(rep.endMs - rep.atMs >= 2300 && rep.endMs - rep.atMs <= 2800, `the turn lasts as long as the voice (${rep.endMs - rep.atMs})`);
-    assert.ok(ended.turns.at(-1).latencyMs >= 1500 && ended.turns.at(-1).latencyMs < 2000, `latency from the end of the voice (${ended.turns.at(-1).latencyMs})`);
+    assert.ok(ended.turns.at(-1).latencyMs >= 1200 && ended.turns.at(-1).latencyMs < 1800, `latency from the end of the voice (${ended.turns.at(-1).latencyMs})`);
     assert.equal(ended.quality.phantoms, 0, 'its own turn is never a phantom');
   });
 
@@ -513,11 +513,28 @@ describe('the buyer call engine', () => {
     p.state.micLevel = 0.06;
     await p.clock.advance(1500);
     p.state.micLevel = 0.002;
-    await p.clock.advance(1100); // sent
+    await p.clock.advance(800); // sent
     await p.server({ type: 'response.created', response: { id: 'r_early' } });
     p.state.micLevel = 0.06; // ...and they go on
     await p.clock.advance(300);
     assert.ok(p.sent.some((e) => e.type === 'response.cancel'), 'the early reply is cancelled');
+  });
+
+  it('local turns: a monologue the buyer cuts into stays in the call', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'aylin', 'Demir. Yes?', { monologueEnds: true });
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    p.state.micLevel = 0.06;
+    await p.clock.advance(40500);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'the cut-in sends the turn');
+    await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_mono' });
+    await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_mono', transcript: 'So let me tell you all about Plotline.' });
+    await buyerSays(p, 1, 'Send me something short.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.ok(ended.turns.some((t) => t.speaker === 'candidate' && /all about Plotline/.test(t.text)), 'the monologue is in the transcript');
+    assert.equal(ended.quality.phantoms, 0);
   });
 
   it('local turns: a click or a cough is not a turn', async () => {
