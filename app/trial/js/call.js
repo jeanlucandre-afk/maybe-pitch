@@ -334,6 +334,7 @@ function clStartVoice(s) {
   const mine = () => clCalls[s.pid] === s && !s.switching;
   s.session = window.MAYBE_VOICE.start({
     prospect: s.pid, wrapMs: opts.wrapMs, maxMs: opts.maxMs, monologueMs: opts.monologueMs, monologueEnds: !!opts.monologueEnds, muted: s.muted,
+    deal: [opts.agreed, opts.email].filter(Boolean), // GPT-Live: after these words, silence asks only for a goodbye
     on: {
       pickup: ({ startedAt, buyerVersion }) => { if (!mine() || s.phase !== 'ringing') return; s.mode = 'live'; s.startedAtIso = startedAt; s.buyerVersion = buyerVersion || null; s.linePhase = 'live'; track('call.voice', { to: s.pid, mode: 'live', buyerVersion: s.buyerVersion }); clConnect(s); },
       media: streams => { if (!mine() || s.phase !== 'live') return; if (!s.recorder && !s.recDone) s.recorder = clRecorder(s); if (s.recorder) s.recorder.add(streams); },

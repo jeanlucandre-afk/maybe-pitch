@@ -26,11 +26,12 @@
   // microphone carries a voice above the room's own noise. HANG_MS bridges the gaps between words.
   const REMOTE_ON = 0.025, MIC_MIN = 0.006, HANG_MS = 400, ONSET_QUIET_MS = 300;
   // A line is over when its speaker has been quiet and sent no words for this long, or when the other one starts a line.
-  const TURN_IDLE_MS = 2500;
+  const TURN_IDLE_MS = 2500, SPLIT_GAP_MS = 900;
   // Hang up: the buyer's goodbye or ending sentence has been said, no words for HANGUP_WORDS_MS and the speakers quiet for HANGUP_QUIET_MS.
   const HANGUP_WORDS_MS = 900, HANGUP_QUIET_MS = 1300, HANGUP_MAX_MS = 15000;
   const MONOLOGUE_GAP_MS = 1500; // a student "talking without a break": no pause longer than this
   const SILENT_END_MS = 10000; // after the last silence nudge, the page hangs up if the buyer did not
+  const DEAL_QUIET_MS = 4000, DEAL_END_MS = 6000; // after a deal: a goodbye asked for after 4 s of quiet, the line closed 6 s later
   const DRAIN_MS = 1800; // after hanging up, the last words still on their way
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   const DEFAULTS = { endpoint: '/api/live-session', wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -65,6 +66,8 @@
     monologueEnd: 'The rep has talked too long. Cut in now and say your ending sentence.',
     quiet: 'The line has been quiet for a while. Ask briefly, right now, if the rep is still there.',
     silent: 'The line is still silent. Say your ending sentence now.',
+    // after a deal the ending sentence would undo it (the grading reads a later "let me think about it" as no deal)
+    afterDeal: 'The rep has nothing more to say. Say a warm, short goodbye now, ending with "Bye." Do not change what you agreed.',
     held: secs => `The rep put you on hold for ${secs} seconds and is back now. React briefly, as your instructions say under Hold.`,
   };
 
@@ -128,10 +131,14 @@
     const at = callMs(c, event.start_ms);
     const theirs = c[other];
     let t = c[key];
-    const theyCameBetween = t && theirs && WORDS.test(theirs.text) && theirs.atMs > t.atMs && theirs.atMs <= at;
+    // Talking over each other, the words interleave: a line is only cut where its own speaker paused (SPLIT_GAP_MS), so a
+    // sentence said over the other one stays whole ("Send me something" / "short" / ". Bye" split one, 17 Dec).
+    // wordEnd: when its last word ended, on the words' own clock (endMs may have been set from the page's clock when it closed)
+    const gap = !t ? Infinity : typeof event.start_ms === 'number' && t.wordEnd != null ? at - t.wordEnd : now() - t.lastWordAt;
+    const theyCameBetween = t && theirs && WORDS.test(theirs.text) && theirs.atMs > t.atMs && theirs.atMs <= at && gap > SPLIT_GAP_MS;
     if (speaker === 'prospect' && c.closingTurn && WORDS.test(delta) && !c.hangingUp) { c.closingTurn = null; c.closingAt = 0; } // they went on: read it again when they stop
     if (!t || theyCameBetween || (t.final && !(theirs && theirs.atMs > at) && now() - t.lastWordAt > TURN_IDLE_MS)) {
-      if (theirs && !theirs.final && WORDS.test(delta) && (theirs.endMs == null || theirs.endMs <= at)) closeTurn(c, theirs); // the other one has finished
+      if (theirs && !theirs.final && WORDS.test(delta) && (theirs.wordEnd == null || theirs.wordEnd <= at)) closeTurn(c, theirs); // the other one has finished
       if (t && !t.final) closeTurn(c, t);
       t = c[key] = openTurn(c, speaker, at);
       if (speaker === 'prospect') { t.latencyMs = c.pendingLatency; c.pendingLatency = null; }
@@ -139,6 +146,8 @@
     t.text = (t.text + delta).slice(0, MAX_TURN_LENGTH);
     t.lastWordAt = now();
     if (typeof event.end_ms === 'number') t.endMs = Math.max(t.endMs || 0, callMs(c, event.end_ms));
+    const wordEnd = typeof event.end_ms === 'number' ? callMs(c, event.end_ms) : typeof event.start_ms === 'number' ? at : null;
+    if (wordEnd != null) t.wordEnd = Math.max(t.wordEnd || 0, wordEnd);
     c.lastActivity = now();
     show(c, t);
   }
@@ -162,6 +171,7 @@
     const text = recent.map(x => x.text).join(' ').replace(/\s+/g, ' ').trim();
     const before = c.turns.filter(x => x.speaker === 'candidate' && x.atMs <= t.atMs && WORDS.test(x.text)).pop();
     const repClosed = !!before && REP_CLOSE.test(before.text.replace(/\s+/g, ' ').trim()) && !/\?/.test(t.text) && t.text.trim().split(/\s+/).length <= SHORT_REPLY_WORDS;
+    if (!c.dealDone && (c.opts.deal || []).some(re => re && typeof re.test === 'function' && re.test(text))) { c.dealDone = true; note(c, 'deal'); }
     if (!(GOODBYE.test(text) || ENDING.test(text) || repClosed)) return;
     if (!c.closingTurn) note(c, 'closing', { text: text.slice(-80) });
     c.closingTurn = t;
@@ -251,6 +261,12 @@
       instruct(c, c.opts.monologueEnds ? SAY.monologueEnd : SAY.monologue);
     }
     // silence on the line
+    if (!c.buyerOn && !c.studentOn && c.dealDone) {
+      const quiet = t - c.lastActivity;
+      if (!c.byeAsked && quiet > DEAL_QUIET_MS) { c.byeAsked = true; c.lastActivity = t; note(c, 'afterDeal'); instruct(c, SAY.afterDeal); }
+      else if (c.byeAsked && quiet > DEAL_END_MS) endCall(c, 'prospect');
+      return;
+    }
     if (!c.buyerOn && !c.studentOn) {
       const quiet = t - c.lastActivity;
       if (!c.silenceNudged && quiet > c.opts.quietMs) { c.silenceNudged = true; c.lastActivity = t; note(c, 'quiet'); instruct(c, SAY.quiet); }

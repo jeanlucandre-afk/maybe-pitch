@@ -56,7 +56,9 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
   - Realtime v2 (reserva): eco (el micrófono se reabre con los altavoces en silencio), interrumpir al comprador, espera
     adaptable (0,8 → 1,7 s), `reasoning: minimal` por defecto (0,3 s menos), prompts más cortos y «pide que lo repita».
   - `call.js` carga los dos motores; `vercel.json` gana `api/live-session.js` con `maxDuration` 20 (una clave, carril de B).
-  - Pruebas: `live.test.js` 23, `buyers.test.js` 94, `mara.test.js` 139, `quality.test.js` 5, en verde.
+  - Revisión independiente del motor nuevo: 8 fallos, arreglados con prueba. Después: tras un acuerdo el silencio solo pide
+    la despedida (no la frase de cierre, que B leería como «sin acuerdo»); las frases dichas a la vez no se parten.
+  - Pruebas: `live.test.js` 29, `buyers.test.js` 94, `mara.test.js` 139, `quality.test.js` 5, en verde.
 
 ## Falta
 

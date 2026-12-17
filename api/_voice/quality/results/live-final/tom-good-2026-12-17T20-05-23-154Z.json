@@ -1,0 +1,1100 @@
+{
+ "id": "tom-good",
+ "prospect": "tom",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed"
+  ],
+  "agreed": true,
+  "asksAi": false
+ },
+ "at": "2026-12-17T20:05:23.142Z",
+ "problems": [],
+ "repHungUp": true,
+ "unavailable": null,
+ "ttsSeconds": 29,
+ "rep": [
+  {
+   "text": "Hi Tom, yes, thanks for your email. Straight answer first: it is twenty-nine euros per person a month, and there is a free fourteen-day trial.",
+   "kind": "say",
+   "t0": 4562,
+   "t1": 13726,
+   "seconds": 9.2,
+   "gapMs": 0
+  },
+  {
+   "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them?",
+   "kind": "say",
+   "t0": 23278,
+   "t1": 30647,
+   "seconds": 7.4,
+   "gapMs": 0
+  },
+  {
+   "text": "And is the team staying at nine?",
+   "kind": "say",
+   "t0": 36986,
+   "t1": 39597,
+   "seconds": 2.6,
+   "gapMs": 0
+  },
+  {
+   "text": "Then spring is when you would feel it. Can I show you in fifteen minutes, Friday at 2?",
+   "kind": "say",
+   "t0": 48783,
+   "t1": 54587,
+   "seconds": 5.8,
+   "gapMs": 0
+  },
+  {
+   "text": "Great, I will send the invite. Thanks, Tom.",
+   "kind": "say",
+   "t0": 58969,
+   "t1": 62928,
+   "seconds": 4,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 310,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-4f4579d8"
+  },
+  {
+   "at": 12,
+   "name": "media"
+  },
+  {
+   "at": 25,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 25,
+   "name": "turn",
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Tom",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 290,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 310,
+   "name": "remoteOff"
+  },
+  {
+   "at": 350,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 749,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1070,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1690,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1969,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2150,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2930,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3349,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 5150,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 5150,
+   "name": "turn",
+   "overRep": true,
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Tom here! Oh, Plotline, you got my email?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 7464,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Tom.",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 7890,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 7949,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 9289,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 9351,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 14050,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 15202,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Tom. Yes, thanks for your email. Straight answer first, it is twenty-nine euros per person a month, and there is a free fourteen-day trial",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 15203,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Hm",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 15529,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 15549,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 15830,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16789,
+   "name": "remoteOff"
+  },
+  {
+   "at": 17231,
+   "name": "remoteOff"
+  },
+  {
+   "at": 17649,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 18770,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 18790,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 18950,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19050,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19290,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19590,
+   "name": "remoteOff"
+  },
+  {
+   "at": 20149,
+   "name": "remoteOff"
+  },
+  {
+   "at": 20229,
+   "name": "remoteOff"
+  },
+  {
+   "at": 20629,
+   "name": "remoteOff"
+  },
+  {
+   "at": 20911,
+   "name": "remoteOff"
+  },
+  {
+   "at": 21469,
+   "name": "remoteOff"
+  },
+  {
+   "at": 21810,
+   "name": "remoteOff"
+  },
+  {
+   "at": 21931,
+   "name": "remoteOff"
+  },
+  {
+   "at": 22149,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 23450,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 23649,
+   "name": "turn",
+   "overRep": true,
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Hm, for 9 that adds up. What's that actually like for a small studio like ours?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 24290,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 24491,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 25030,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "Fair",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 25790,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 25849,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 29850,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 30547,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Only",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 30889,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 30889,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 31369,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31949,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32289,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32551,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32729,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32929,
+   "name": "remoteOff"
+  },
+  {
+   "at": 33050,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 33289,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 33329,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 33349,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 33709,
+   "name": "remoteOff"
+  },
+  {
+   "at": 33950,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34070,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34269,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34470,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34589,
+   "name": "remoteOff"
+  },
+  {
+   "at": 35149,
+   "name": "remoteOff"
+  },
+  {
+   "at": 35449,
+   "name": "remoteOff"
+  },
+  {
+   "at": 35789,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 37090,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 37291,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Only 4 really juggle projects, the rest are pretty fixed on one job.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 38252,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "And",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 39550,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 41747,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "And is the team staying at nine",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 41748,
+   "name": "turn",
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "No",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 42131,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 42150,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 43030,
+   "name": "remoteOff"
+  },
+  {
+   "at": 43390,
+   "name": "remoteOff"
+  },
+  {
+   "at": 43649,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44070,
+   "name": "remoteOff"
+  },
+  {
+   "at": 45170,
+   "name": "remoteOff"
+  },
+  {
+   "at": 45269,
+   "name": "remoteOff"
+  },
+  {
+   "at": 45370,
+   "name": "remoteOff"
+  },
+  {
+   "at": 45670,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46069,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46269,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46349,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46609,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46789,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46889,
+   "name": "remoteOff"
+  },
+  {
+   "at": 47229,
+   "name": "remoteOff"
+  },
+  {
+   "at": 47551,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 48890,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 49051,
+   "name": "turn",
+   "overRep": true,
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "No, in spring a partner joins with 3 people and that's when it gets messy.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 50203,
+   "name": "turn",
+   "id": "u8",
+   "speaker": "candidate",
+   "text": "Then",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 51489,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 51849,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 54849,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 56529,
+   "name": "turn",
+   "id": "u8",
+   "speaker": "candidate",
+   "text": "Then spring is when you would feel it. Can I show you in fifteen minutes, Friday at two",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 56529,
+   "name": "turn",
+   "id": "b9",
+   "speaker": "prospect",
+   "text": "Hmm.",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 56929,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 56949,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 57489,
+   "name": "remoteOff"
+  },
+  {
+   "at": 57849,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 59050,
+   "name": "turn",
+   "overRep": true,
+   "id": "b9",
+   "speaker": "prospect",
+   "text": "Hmm.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 59150,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 60050,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 60149,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 60600,
+   "name": "turn",
+   "id": "u10",
+   "speaker": "candidate",
+   "text": "Great",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 61749,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 62190,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 63190,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 63952,
+   "name": "turn",
+   "id": "u10",
+   "speaker": "candidate",
+   "text": "Great. I will send the invite. Thanks, Tom",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 63953,
+   "name": "turn",
+   "id": "b11",
+   "speaker": "prospect",
+   "text": "Friday",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 64350,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 64350,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 64670,
+   "name": "remoteOff"
+  },
+  {
+   "at": 64789,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65111,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65609,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65989,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 66249,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 66289,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 66350,
+   "name": "remoteOff"
+  },
+  {
+   "at": 66809,
+   "name": "remoteOff"
+  },
+  {
+   "at": 66949,
+   "name": "remoteOff"
+  },
+  {
+   "at": 67190,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 68651,
+   "name": "turn",
+   "id": "b11",
+   "speaker": "prospect",
+   "text": "Friday at 2 would be lovely. Fifteen minutes.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 75742,
+   "name": "turn",
+   "id": "b12",
+   "speaker": "prospect",
+   "text": "Hello?",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 76150,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 76171,
+   "name": "remoteOff"
+  },
+  {
+   "at": 76250,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 76510,
+   "name": "remoteOff"
+  },
+  {
+   "at": 76810,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 77369,
+   "name": "remoteOff"
+  },
+  {
+   "at": 77690,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 79450,
+   "name": "turn",
+   "id": "b12",
+   "speaker": "prospect",
+   "text": "Hello? Did I lose you?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 89058,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 89058,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 90872,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "candidate",
+  "durationMs": 89056,
+  "buyerVersion": "2026-12-17-4f4579d8",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "engine": "live",
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 1204,
+     "what": "session.started"
+    },
+    {
+     "at": 0,
+     "what": "pickup"
+    },
+    {
+     "at": 75150,
+     "what": "quiet"
+    },
+    {
+     "at": 89963,
+     "what": "session.closed",
+     "reason": "close_requested"
+    }
+   ],
+   "usage": {
+    "seconds": 89,
+    "model": "gpt-live-1.1"
+   }
+  },
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 0,
+    "endMs": 2543,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Tom. Yes, thanks for your email. Straight answer first, it is twenty-nine euros per person a month, and there is a free fourteen-day trial",
+    "atMs": 7343,
+    "endMs": 14543,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Hm, for 9 that adds up. What's that actually like for a small studio like ours?",
+    "atMs": 14943,
+    "endMs": 21143,
+    "latencyMs": 1959
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them",
+    "atMs": 24943,
+    "endMs": 30543,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Only 4 really juggle projects, the rest are pretty fixed on one job.",
+    "atMs": 30343,
+    "endMs": 34743,
+    "latencyMs": 1440
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "And is the team staying at nine",
+    "atMs": 38143,
+    "endMs": 40143,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "No, in spring a partner joins with 3 people and that's when it gets messy.",
+    "atMs": 41543,
+    "endMs": 46543,
+    "latencyMs": 3060
+   },
+   {
+    "id": "u8",
+    "speaker": "candidate",
+    "text": "Then spring is when you would feel it. Can I show you in fifteen minutes, Friday at two",
+    "atMs": 50143,
+    "endMs": 55343,
+    "latencyMs": null
+   },
+   {
+    "id": "b9",
+    "speaker": "prospect",
+    "text": "Hmm.",
+    "atMs": 56343,
+    "endMs": 56543,
+    "latencyMs": 2560
+   },
+   {
+    "id": "u10",
+    "speaker": "candidate",
+    "text": "Great. I will send the invite. Thanks, Tom",
+    "atMs": 60543,
+    "endMs": 63743,
+    "latencyMs": null
+   },
+   {
+    "id": "b11",
+    "speaker": "prospect",
+    "text": "Friday at 2 would be lovely. Fifteen minutes.",
+    "atMs": 63743,
+    "endMs": 66143,
+    "latencyMs": 1561
+   },
+   {
+    "id": "b12",
+    "speaker": "prospect",
+    "text": "Hello? Did I lose you?",
+    "atMs": 75543,
+    "endMs": 76943,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "tom",
+  "mode": "live",
+  "startedAt": "2026-12-17T20:03:52.260Z",
+  "durationMs": 89056,
+  "endedBy": "candidate",
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 0,
+    "endMs": 2543,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Tom. Yes, thanks for your email. Straight answer first, it is twenty-nine euros per person a month, and there is a free fourteen-day trial",
+    "atMs": 7343,
+    "endMs": 14543,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Hm, for 9 that adds up. What's that actually like for a small studio like ours?",
+    "atMs": 14943,
+    "endMs": 21143,
+    "latencyMs": 1959
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "Fair. Of the nine of you, how many actually plan projects or get moved between them",
+    "atMs": 24943,
+    "endMs": 30543,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Only 4 really juggle projects, the rest are pretty fixed on one job.",
+    "atMs": 30343,
+    "endMs": 34743,
+    "latencyMs": 1440
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "And is the team staying at nine",
+    "atMs": 38143,
+    "endMs": 40143,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "No, in spring a partner joins with 3 people and that's when it gets messy.",
+    "atMs": 41543,
+    "endMs": 46543,
+    "latencyMs": 3060
+   },
+   {
+    "id": "u8",
+    "speaker": "candidate",
+    "text": "Then spring is when you would feel it. Can I show you in fifteen minutes, Friday at two",
+    "atMs": 50143,
+    "endMs": 55343,
+    "latencyMs": null
+   },
+   {
+    "id": "b9",
+    "speaker": "prospect",
+    "text": "Hmm.",
+    "atMs": 56343,
+    "endMs": 56543,
+    "latencyMs": 2560
+   },
+   {
+    "id": "u10",
+    "speaker": "candidate",
+    "text": "Great. I will send the invite. Thanks, Tom",
+    "atMs": 60543,
+    "endMs": 63743,
+    "latencyMs": null
+   },
+   {
+    "id": "b11",
+    "speaker": "prospect",
+    "text": "Friday at 2 would be lovely. Fifteen minutes.",
+    "atMs": 63743,
+    "endMs": 66143,
+    "latencyMs": 1561
+   },
+   {
+    "id": "b12",
+    "speaker": "prospect",
+    "text": "Hello? Did I lose you?",
+    "atMs": 75543,
+    "endMs": 76943,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call tom-good",
+  "disposition": {
+   "outcome": "Meeting booked",
+   "next": "Demo",
+   "date": "Fri 18",
+   "time": "14:00",
+   "who": "Tom",
+   "stage": "Demo booked"
+  },
+  "buyerVersion": "2026-12-17-4f4579d8",
+  "endReason": "agreed",
+  "recording": {
+   "id": "tom-mxrzo0tx",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 89030
+  }
+ }
+}

@@ -213,6 +213,10 @@ describe('GPT-Live engine (buyer-live.js)', () => {
       p.state.micLevel = 0;
       await p.clock.advance(4500);
       assert.equal(p.of('ended').length, hangs ? 1 : 0);
+      // the buyer's sentence stays one line in the report, not three pieces
+      const said = JSON.parse(JSON.stringify((hangs ? p.of('ended')[0][0].turns : p.sandbox.MAYBE_VOICE_LIVE && p.events.filter((e) => e.name === 'turn').map((e) => e.args[0]))));
+      const buyerLines = hangs ? said.filter((t) => t.speaker === 'prospect').map((t) => t.text) : [];
+      if (hangs) assert.deepEqual(buyerLines, ['Kranich Studio, Jonas speaking.', 'Send me an email.']);
     });
   }
 
@@ -242,6 +246,24 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     const [d] = p.of('ended')[0];
     assert.equal(d.endedBy, 'prospect');
     assert.equal(d.cues.silence, true);
+  });
+
+  it('after a deal, silence asks only for a goodbye (never the ending sentence), then the line closes', async () => {
+    const p = page();
+    p.start.bind(p);
+    const call = p.sandbox.MAYBE_VOICE.start({ prospect: 'tom', on: new Proxy({}, { get: (_, name) => (...args) => p.events.push({ name, args }) }), deal: [/would be lovely/i], quietMs: 8000, silentMs: 12000 });
+    await p.open();
+    await p.buyer('Tom here!');
+    await p.student('Friday at two, fifteen minutes?', 1500);
+    await p.buyer('Friday at 2 would be lovely. Fifteen minutes.', 1500);
+    await p.clock.advance(4600);
+    assert.equal(p.told().length, 1);
+    assert.match(p.told()[0], /goodbye/);
+    await p.clock.advance(8000);
+    assert.ok(!p.told().some((x) => /ending sentence/.test(x)), 'no ending sentence after a deal');
+    assert.equal(p.of('ended').length, 1);
+    assert.equal(p.of('ended')[0][0].endedBy, 'prospect');
+    assert.ok(call);
   });
 
   it('the buyer answering the silence nudge does not start the silence over', async () => {
