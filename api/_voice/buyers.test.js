@@ -492,6 +492,32 @@ describe('the buyer call engine', () => {
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0);
   });
 
+  it('a buyer who hangs up without a word is asked to say it first, once', async () => {
+    const p = page();
+    await connected(p, 'aylin');
+    await repSays(p, 1, 'Can we take twenty minutes on Tuesday at 8:30?');
+    await p.server({ type: 'response.created', response: { id: 'r_silent' } });
+    await p.server({ type: 'response.done', response: { id: 'r_silent', status: 'completed', output: [{ type: 'function_call', name: 'end_call', call_id: 'c_silent' }] } });
+    await p.clock.advance(1000);
+    assert.equal(p.of('ended').length, 0, 'still on the line');
+    const output = p.sent.find((e) => e.type === 'conversation.item.create' && e.item.type === 'function_call_output' && e.item.call_id === 'c_silent');
+    assert.ok(output, 'the tool call gets its answer');
+    assert.equal(p.sentOf('response.create').length, 2);
+    await buyerSays(p, 2, 'Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite.', { endCall: true });
+    await p.clock.advance(1000);
+    assert.equal(p.of('ended').length, 1);
+  });
+
+  it('after an ending sentence, end_call alone hangs up', async () => {
+    const p = page();
+    await connected(p, 'aylin');
+    await buyerSays(p, 1, 'Send me something short.');
+    await p.server({ type: 'response.created', response: { id: 'r_end' } });
+    await p.server({ type: 'response.done', response: { id: 'r_end', status: 'completed', output: [{ type: 'function_call', name: 'end_call', call_id: 'c_end' }] } });
+    await p.clock.advance(1000);
+    assert.equal(p.of('ended').length, 1);
+  });
+
   it('no network at all means the script too', async () => {
     const p = page();
     p.start({ prospect: 'aylin' });
@@ -749,7 +775,7 @@ describe('server', () => {
     }
     it('voices and turn-taking per buyer (package 2, section 2.4)', () => {
       const { BUYERS } = buyersFile();
-      assert.deepEqual(PROSPECTS.map((p) => [BUYERS[p].voice, BUYERS[p].eagerness]), [['cedar', 'medium'], ['marin', 'high'], ['ash', 'low']]);
+      assert.deepEqual(PROSPECTS.map((p) => [BUYERS[p].voice, BUYERS[p].eagerness]), [['cedar', 'high'], ['marin', 'high'], ['ash', 'high']]);
     });
     it('every buyer knows only its own hidden pain', () => {
       const { buyerInstructions } = buyersFile();

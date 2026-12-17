@@ -39,8 +39,7 @@
       log: { outcome: 'Meeting booked', next: 'Demo', date: 'Tue 22', time: '08:30', who: 'Aylin' },
       answers: [...common,
         [/cost for sixty|sixty people|60 people/i, 'Twenty-nine euros per person a month, so about seventeen hundred and forty a month for sixty, and the trial is free for fourteen days.'],
-        [/you tell me/i, 'Tuesday at 8:30, twenty minutes.'],
-        [/four minutes|what is it\?/i, 'One question about your freelancers, then you decide.']],
+        [/you tell me/i, 'Tuesday at 8:30, twenty minutes.']],
       steps: [
         { say: 'Hi Aylin, Sam\'s colleague from Plotline. You said to call in December. One question, then you decide if it is worth four minutes.' },
         { say: 'Fair. When did Excel last let you down with a freelancer?' },

@@ -404,7 +404,24 @@
     }
     const closes = calls.some(item => item.name === 'end_call') || c.closingResponse === id;
     c.closingResponse = null;
+    // Hanging up without a word (seen in a real test call): the student would hear nothing. Say it first, once.
+    if (status === 'completed' && closes && !hasMessage && !saidGoodbye(c) && c.quality.silentEnds < 1) {
+      c.quality.silentEnds += 1;
+      note(c, 'silentEnd', { id });
+      calls.filter(item => item.name === 'end_call' && item.call_id).forEach(item => {
+        send(c, { type: 'conversation.item.create', item: { type: 'function_call_output', call_id: item.call_id, output: JSON.stringify({ done: false, reason: 'You hung up without saying anything. Say your sentence out loud to the rep first, then call end_call again.' }) } });
+      });
+      send(c, { type: 'response.create' });
+      watchForReply(c);
+      return;
+    }
     if (status === 'completed' && closes) hangUpAfterSpeech(c, id, hasMessage, 'prospect');
+  }
+  // The buyer's last spoken line already closed the call: a goodbye, or one of the ending sentences.
+  const CLOSING = /send me (something|an email)|let me think about it|i need to get back to it|i have to go|i'?ll let you go|i'?ll email you/i;
+  function saidGoodbye(c) {
+    const last = c.turns.filter(t => t.speaker === 'prospect' && WORDS.test(t.text)).pop();
+    return !!last && (GOODBYE.test(last.text) || CLOSING.test(last.text));
   }
   function onError(c, error) {
     const code = String((error && (error.code || error.type)) || '');
@@ -414,9 +431,18 @@
   }
 
   // ---------- Realtime events ----------
+  // What the quality report needs to explain a turn: a short line per event that matters, not the audio stream.
+  const NOTE = /^(input_audio_buffer\.(speech_started|speech_stopped|committed)|response\.(created|done)|output_audio_buffer\.(started|stopped|cleared)|error)$/;
+  function note(c, what, extra) {
+    if (c.quality.log.length < 400) c.quality.log.push(Object.assign({ at: elapsed(c), what }, extra || {}));
+  }
   function onEvent(c, event) {
     if (DEBUG) console.debug('[voice]', elapsed(c), event.type, event);
     const type = event.type;
+    if (NOTE.test(type)) {
+      const r = event.response;
+      note(c, type, r ? { id: r.id, status: r.status, out: (r.output || []).map(o => o.type === 'function_call' ? o.name : o.type).join(',') } : event.response_id ? { id: event.response_id } : event.item_id ? { item: event.item_id } : event.error ? { code: event.error.code || event.error.type } : null);
+    }
     const isTheirTranscript = /^conversation\.item\.input_audio_transcription\./.test(type);
     if (c.phase === 'ending' && type !== 'input_audio_buffer.committed' && !isTheirTranscript) return;
     if (isTheirTranscript && c.ignored.has(event.item_id)) { c.pending.delete(event.item_id); drained(c); return; }
@@ -521,6 +547,7 @@
     c.cutInTimer = setTimeout(() => { c.micHold = false; updateMic(c); }, CUT_IN_HOLD_MS);
     c.userSpeaking = false;
     c.cutIns = (c.cutIns || 0) + 1;
+    note(c, 'cutIn');
     if (c.opts.monologueEnds) c.monologueEnding = true;
     send(c, { type: 'input_audio_buffer.commit' });
     system(c, c.opts.monologueEnds ? SAY.monologueEnd : SAY.monologue);
@@ -556,6 +583,7 @@
     if (now() - c.voiceAt < STALL_MS || now() - c.speechStartedAt < STALL_MIN_TURN_MS) return;
     // The student stopped; the server has not noticed. Close the turn and ask for the reply.
     c.quality.stalls += 1;
+    note(c, 'stall', { item: c.speakingItem, quietMs: Math.round(now() - c.voiceAt) });
     c.userSpeaking = false;
     clearTimeout(c.monologueTimer);
     const t = c.byId.get(c.speakingItem);
@@ -923,7 +951,7 @@
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
       emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(),
-      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
+      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };
     call = c;
     openLink(c);

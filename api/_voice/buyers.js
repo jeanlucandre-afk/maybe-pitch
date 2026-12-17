@@ -51,7 +51,8 @@ const BUYERS = {
   jonas: {
     name: 'Jonas Weber',
     voice: 'cedar',
-    eagerness: 'medium', // calm: a normal wait before he answers
+    // Package 2 proposed medium; the real test calls (17 Dec) waited 11-18 s for the end of a turn on medium, 0.3-0.7 s on high.
+    eagerness: 'high',
     sentences: 'One or two',
     keywords: ['Plotline', 'Kranich', 'Jonas', 'Mara', 'Sheets', 'Slack', 'pitch', 'demo', 'Thursday'],
     context: 'A sales call in English. A new rep from Plotline, a capacity planning tool, calls Jonas Weber, Head of Ops at Kranich Studio, a design agency in Hamburg.',
@@ -146,7 +147,7 @@ Hold: if you were on hold for a while: "I don't have time for hold music."`,
   tom: {
     name: 'Tom Fischer',
     voice: 'ash',
-    eagerness: 'low', // chatty and friendly: lets the rep finish
+    eagerness: 'high', // package 2 proposed low (up to 8 s of waiting); high measured best in the real test calls
     sentences: 'One to three',
     keywords: ['Plotline', 'Nordlicht', 'Tom', 'Fischer', 'architects', 'trial', 'seats', 'euro', 'partner', 'Friday'],
     context: 'A sales call in English. A new rep from Plotline, a capacity planning tool, calls Tom Fischer, founder of Nordlicht Architects, a 9-person architecture studio in Berlin. They talk about the price.',
