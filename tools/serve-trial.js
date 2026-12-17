@@ -9,14 +9,17 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.argv[2] || process.env.PORT || 8792);
 
-for (const file of ['.env.local', '.env']) {
-  const full = path.join(ROOT, file);
-  if (!fs.existsSync(full)) continue;
-  for (const line of fs.readFileSync(full, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+function loadEnv() {
+  for (const file of ['.env.local', '.env']) {
+    const full = path.join(ROOT, file);
+    if (!fs.existsSync(full)) continue;
+    for (const line of fs.readFileSync(full, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && m[2].trim() && !process.env[m[1]]) process.env[m[1]] = m[2].trim().replace(/^(['"])(.*)\1$/, '$2');
+    }
   }
 }
+loadEnv();
 process.env.VERCEL_ENV = process.env.VERCEL_ENV || 'development';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.ico': 'image/x-icon' };
@@ -31,6 +34,7 @@ function vercelish(res) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   if (url.pathname.startsWith('/api/')) {
+    if (!process.env.OPENAI_API_KEY) loadEnv(); // a key added while the server runs is picked up without a restart
     const name = url.pathname.slice(5).replace(/\.js$/, '');
     if (!/^[a-z0-9-]+$/.test(name)) { res.statusCode = 404; return res.end('Not found'); }
     const file = path.join(ROOT, 'api', `${name}.js`);
