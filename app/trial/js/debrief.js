@@ -196,7 +196,8 @@ function dbStep() {
   if (s.k === 'ask') return dbSay(s.x, () => { deb.lastAsk = s.x; deb.waiting = { id: s.id, q: s.x, more: s.more, optional: s.optional, at: Date.now(), first: 0, method: 'typed', voice: false, draft: '' }; dbPaintAns(); });
   if (s.k === 'crm') {
     const go = g => { track('manager.crm_check', { logged: !!dbLogged(), live: !!g, matches: g ? !/^You logged/.test(dbCrmLine(g)) : null }); dbSay(dbCrmLine(g), next); };
-    return dbGrade() || !dbGrading() ? go(dbGrade()) : dbSay('Give me a second, I\'m pulling up your call.', () => dbThink(dbWaitGrade(), () => go(dbGrade())));
+    /* a review still running (first one, or again with the notes just logged) is worth a few seconds' wait */
+    return !dbGrading() ? go(dbGrade()) : dbSay('Give me a second, I\'m pulling up your call.', () => dbThink(dbWaitGrade(), () => go(dbGrade())));
   }
   if (s.k === 'reply') {
     const a = (deb.answers.q3 || {}).text || '';
