@@ -1,5 +1,7 @@
-// Gives the browser a short-lived Realtime key for one call with Mara. The real key never leaves the server.
-// Settings checked against the OpenAI docs on 2026-11-02; why each one is set is in LIVE-CALL.md.
+// Gives the browser a short-lived Realtime key for one call. The real key never leaves the server.
+// No ?prospect: Mara, the deck's live-call slide. ?prospect=jonas|aylin|tom: a buyer of the sales trial (api/_voice/buyers.js).
+// Settings checked against the OpenAI docs on 2026-11-02; why each one is set is in LIVE-CALL.md and app/trial/VOICE.md.
+const { BUYERS, buyerInstructions } = require('./_voice/buyers');
 
 const instructions = `# Role
 You are Mara, a participant at a hackathon, working at your laptop. A stranger walks up and tries to sell you a banana. You are the customer in this scene, not a coach or an assistant, so you do not give feedback or help him sell. He speaks first; you never open the conversation.
@@ -68,32 +70,54 @@ const tools = [
   { type: 'function', name: 'wait_for_user', description: 'Call this only when the latest audio is not him talking to you, such as silence, applause, laughter, background noise or voices not talking to you. It ends the turn without speaking.', parameters: noArguments },
 ];
 
-function transcription(model) {
-  // gpt-live-transcribe and gpt-transcribe take languages and keywords; the older models take language.
-  return /^gpt-(live-)?transcribe/.test(model)
-    ? { model, languages: ['en'], prompt: TRANSCRIBE_CONTEXT, keywords: KEYWORDS }
-    : { model, language: 'en', prompt: TRANSCRIBE_CONTEXT };
+const buyerTools = [
+  { type: 'function', name: 'end_call', description: 'Hang up. Call this only in the same reply as your goodbye.', parameters: noArguments },
+  tools[1],
+];
+
+// Who the browser talks to: Mara by default, or one of the trial's buyers.
+function personaFor(prospect) {
+  if (!prospect) return { instructions, voice: 'marin', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools };
+  const buyer = BUYERS[prospect];
+  return { instructions: buyerInstructions(prospect), voice: buyer.voice, context: buyer.context, keywords: buyer.keywords, tools: buyerTools };
 }
 
-function sessionFor(transcribeModel) {
+function transcription(model, persona) {
+  // gpt-live-transcribe and gpt-transcribe take languages and keywords; the older models take language.
+  return /^gpt-(live-)?transcribe/.test(model)
+    ? { model, languages: ['en'], prompt: persona.context, keywords: persona.keywords }
+    : { model, language: 'en', prompt: persona.context };
+}
+
+function sessionFor(transcribeModel, persona = personaFor(null)) {
   return {
     type: 'realtime',
     model: MODEL,
-    instructions,
+    instructions: persona.instructions,
     output_modalities: ['audio'],
     max_output_tokens: 1024,
     ...(/^gpt-realtime-2/.test(MODEL) ? { reasoning: { effort: 'low' } } : {}),
     audio: {
       input: {
         noise_reduction: { type: 'far_field' },
-        transcription: transcription(transcribeModel),
+        transcription: transcription(transcribeModel, persona),
         turn_detection: { type: 'semantic_vad', eagerness: 'medium', create_response: true, interrupt_response: true },
       },
-      output: { voice: 'marin' },
+      output: { voice: persona.voice },
     },
-    tools,
+    tools: persona.tools,
     tool_choice: 'auto',
   };
+}
+
+// ?prospect= in the URL. Missing means Mara; anything else must be a known buyer.
+function prospectOf(req) {
+  let value = req.query && req.query.prospect;
+  if (value === undefined) {
+    try { value = new URL(req.url || '/', 'http://local').searchParams.get('prospect'); } catch (error) { value = null; }
+  }
+  if (Array.isArray(value)) value = value[0];
+  return value ? String(value) : null;
 }
 
 // Best-effort per-instance throttle, not a distributed security boundary.
@@ -124,11 +148,11 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function mint(transcribeModel) {
+function mint(transcribeModel, persona) {
   return fetch('https://api.openai.com/v1/realtime/client_secrets', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ session: sessionFor(transcribeModel) }),
+    body: JSON.stringify({ session: sessionFor(transcribeModel, persona) }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 }
@@ -142,16 +166,19 @@ async function errorOf(response) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
+  const prospect = prospectOf(req);
+  if (prospect && !Object.prototype.hasOwnProperty.call(BUYERS, prospect)) return sendJson(res, 400, { error: 'Unknown prospect.', code: 'unknown_prospect' });
   if (!originAllowed(req.headers.origin)) return sendJson(res, 403, { error: 'Origin not allowed', code: 'origin' });
   if (tooManyRequests(req)) return sendJson(res, 429, { error: 'Too many requests. Try again shortly.', code: 'rate_limited' });
   if (!process.env.OPENAI_API_KEY) return sendJson(res, 503, { error: 'Voice service is not configured.', code: 'not_configured' });
   try {
-    let response = await mint(TRANSCRIBE_MODEL);
+    const persona = personaFor(prospect);
+    let response = await mint(TRANSCRIBE_MODEL, persona);
     if (response.status === 400 && TRANSCRIBE_MODEL !== FALLBACK_TRANSCRIBE_MODEL) {
       // No page names this transcription model with semantic_vad outright, so any 400 tries the older model.
       const { code, param } = await errorOf(response);
       console.warn(`[voice] ${TRANSCRIBE_MODEL} refused (${code} ${param}); trying ${FALLBACK_TRANSCRIBE_MODEL}`);
-      response = await mint(FALLBACK_TRANSCRIBE_MODEL);
+      response = await mint(FALLBACK_TRANSCRIBE_MODEL, persona);
     }
     if (!response.ok) {
       const { code, param } = await errorOf(response);

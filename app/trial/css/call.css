@@ -113,6 +113,15 @@
 .cl-sheet summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink2)}
 .cl-sheet[open] summary{margin-bottom:6px}
 
+/* live voice: one notice under the buyer (connecting, microphone, dropped line), and the orb follows the sound */
+.cl-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:300px;text-align:center;font-size:13px;line-height:1.4;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow-xs);animation:up .3s both}
+.cl-note.hide{display:none}
+.cl-note .btn{height:30px;font-size:12.5px;padding:0 12px}
+.cl-orbbox{--lvl:0}
+.cl-orbbox.them .cl-orb__swirl,.cl-orbbox.you .cl-orb__swirl{opacity:calc(.75 + var(--lvl) * .25)}
+.cl-dots i{display:inline-block;width:4px;height:4px;border-radius:4px;background:currentColor;margin-left:3px;animation:blink 1s infinite;vertical-align:middle}
+.cl-dots i:nth-of-type(2){animation-delay:.2s}.cl-dots i:nth-of-type(3){animation-delay:.4s}
+
 /* incoming email during the call */
 .cl-toast{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;align-items:flex-start;gap:10px;text-align:left;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);font-size:13px;color:var(--ink);transition:opacity .5s,transform .5s}
 .cl-toast .cl-tb{flex:1;min-width:0;line-height:1.4}
@@ -130,6 +139,8 @@
   .cl-orbcol{flex-direction:row;justify-content:flex-start;gap:12px}
   .cl-orbbox{width:76px}
   .cl-who{box-shadow:none}
+  .cl-orbcol{flex-wrap:wrap}
+  .cl-note{max-width:none;flex:1 1 100%;justify-content:flex-start;text-align:left}
   .cl-bubbles{max-height:min(300px,42vh)}
   .cl-sig span,.cl-listen{display:none}
   .cl-head{padding:10px 12px}
@@ -139,4 +150,4 @@
   .cl-ctl>span{width:46px;height:46px}
   .cl-toast{left:12px;right:12px;max-width:none}
 }
-@media (prefers-reduced-motion:reduce){.cl-w{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cl-w{opacity:1}.cl-note{animation:none}}

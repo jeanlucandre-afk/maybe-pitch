@@ -97,3 +97,95 @@ Object.assign(window.TRIAL = window.TRIAL || {}, {
     [/./, 'Fair question. Trust what you found in her record. I\'ll be listening if you get stuck.'],
   ],
 });
+
+/* The three calls of the hour, by prospect. Live calls use the AI buyers (api/_voice/buyers.js); these scripts are the
+   fallback when there is no voice (no key, microphone or network) and the demo when ?voice=off. Same shapes as call 1 above.
+   live: how long a live call may run (ms). The buyer is told to wrap up at wrapMs; the line closes at maxMs. */
+(T => {
+  T.calls = {
+    jonas: {
+      order: 1, deal: 'kranich', script: T.script, callEnd: T.callEnd, number: T.callNumber, dip: T.connectionDip,
+      notes: T.notes, demoNotes: T.demoNotes, whisper: T.whisper, whisperBusy: T.whisperBusy, curveball: true,
+      live: { wrapMs: 330000, maxMs: 390000 },
+    },
+    aylin: {
+      order: 2, deal: 'brightside', number: '+49 221 555 0190', dip: [40, 43], callEnd: 66,
+      script: [
+        { t: 1, w: 'p', x: 'Demir. … Yes?' },
+        { t: 3, w: 'you', x: 'Hi Aylin, it\'s Sam\'s colleague from Plotline. You said to call in December. One question, then you decide if it\'s worth four minutes.' },
+        { t: 11, w: 'p', x: 'Go.' },
+        { t: 13, w: 'you', x: 'How do you plan your freelancers across events right now?' },
+        { t: 17, w: 'p', x: 'Excel and Asana. We\'re fine with Excel.', f: 'tool' },
+        { t: 21, w: 'you', x: 'Fair. When did Excel last let you down with a freelancer?' },
+        { t: 25, w: 'p', x: 'Last month. Same lighting freelancer booked for two events. One had no lighting tech until two hours before.', f: 'pain' },
+        { t: 33, w: 'you', x: 'And with twelve events at once, how often does that risk come up?', f: 'cost' },
+        { t: 37, w: 'p', x: 'Every week in Q4. I\'m setting the 2027 budgets this month, so January is too late.', f: 'timing' },
+        { t: 45, w: 'you', x: 'Then let\'s look at it before your budget is set. Twenty minutes next week, Tuesday at 8:30?' },
+        { t: 52, w: 'p', x: 'Tuesday, 8:30, before my day starts. Twenty minutes.', f: 'next' },
+        { t: 57, w: 'you', x: 'Invite is on its way. Thanks, Aylin.' },
+        { t: 60, w: 'p', x: 'Bye.' },
+      ],
+      notes: [
+        ['tool', 'Current tool', 'Excel + Asana', ['excel', 'asana', 'sheet']],
+        ['pain', 'Pain', 'Same lighting freelancer booked for two events', ['freelanc', 'lighting', 'double', 'twice', 'two events']],
+        ['cost', 'Cost of pain', 'An event nearly had no lighting tech', ['no light', 'two hours', '2 h', 'nearly']],
+        ['timing', 'Timing', 'Setting 2027 budgets this month', ['budget', '2027', 'january']],
+        ['dm', 'Decision maker', 'Aylin (COO)', ['coo', 'aylin decides', 'she decides']],
+        ['next', 'Next step', '20 min call Tue 8:30', ['tue', '8:30', '830', '20 min']],
+      ],
+      demoNotes: [
+        { at: 18, x: 'excel + asana, "fine with excel"\n' },
+        { at: 27, x: 'same lighting freelancer on 2 events last month, 1 event no tech til 2h before\n' },
+        { at: 39, x: '12 events at once, 2027 budgets THIS month (jan too late)\n' },
+        { at: 54, x: 'call tue 8:30, 20 min\n' },
+      ],
+      whisper: [
+        { until: 12, x: 'Say why you\'re calling in one sentence.' },
+        { until: 24, x: 'She pushed back. Ask one question first.' },
+        { until: 44, x: 'Good. Ask about timing.' },
+        { until: 999, x: 'Ask for a day and a time. She likes short.' },
+      ],
+      whisperBusy: 'Keep it short. We\'ll talk after.',
+      live: { wrapMs: 270000, maxMs: 330000 },
+    },
+    tom: {
+      order: 3, deal: 'nordlicht', number: '+49 30 555 0117', dip: [33, 36], callEnd: 62,
+      script: [
+        { t: 1, w: 'p', x: 'Tom here! Oh, Plotline, you got my email?' },
+        { t: 4, w: 'you', x: 'I did, thanks Tom. Straight answer first: it\'s €29 per person a month, and you can try it free for 14 days.', f: 'price' },
+        { t: 12, w: 'p', x: 'Hm, for nine that adds up. Honestly not sure we\'re big enough to need it.' },
+        { t: 17, w: 'you', x: 'Fair. Of the nine, how many actually plan or get moved between projects?' },
+        { t: 22, w: 'p', x: 'Good point. Only four of us juggle projects. The rest are on one job each.', f: 'seats' },
+        { t: 28, w: 'you', x: 'So it\'s really four people. And is the team staying at nine?' },
+        { t: 32, w: 'p', x: 'A partner joins in spring with three people. That\'s when it gets messy.', f: 'future' },
+        { t: 38, w: 'you', x: 'Then spring is when you\'d feel it. Fifteen minutes to show you, Friday at 2?' },
+        { t: 44, w: 'p', x: 'Friday at 2 would be lovely.', f: 'next' },
+        { t: 48, w: 'you', x: 'Great, I\'ll send the invite. Thanks, Tom.' },
+        { t: 52, w: 'p', x: 'Thanks! Bye!' },
+      ],
+      notes: [
+        ['price', 'Price question', 'Asked price for 9: €29/person/month, trial free', ['29', 'price', '€', 'trial']],
+        ['tool', 'Current tool', 'Shared calendar', ['calendar']],
+        ['seats', 'Who plans', 'Only 4 of 9 juggle projects', ['4 of', 'four', '4 plan', '4 people']],
+        ['future', 'Trigger', 'Partner joins in spring with 3 people', ['spring', 'partner']],
+        ['dm', 'Decision maker', 'Tom (founder)', ['founder', 'tom decides']],
+        ['next', 'Next step', '15 min demo Fri 14:00', ['fri', '14', '2pm', '2 pm', 'demo']],
+      ],
+      demoNotes: [
+        { at: 13, x: 'price 29/person/mo told, trial 14d. "for 9 adds up"\n' },
+        { at: 24, x: 'only 4 of 9 plan projects, rest fixed\n' },
+        { at: 34, x: 'partner + 3 ppl in spring -> messy\n' },
+        { at: 46, x: 'demo fri 14:00, 15 min\n' },
+      ],
+      whisper: [
+        { until: 12, x: 'Answer the price straight. Then ask a question.' },
+        { until: 30, x: 'Ask who actually plans.' },
+        { until: 40, x: 'Ask what changes next year.' },
+        { until: 999, x: 'Suggest a time. Don\'t discount.' },
+      ],
+      whisperBusy: 'You\'ve got this. We\'ll talk after.',
+      live: { wrapMs: 330000, maxMs: 390000 },
+    },
+  };
+  T.callOrder = ['jonas', 'aylin', 'tom'];
+})(window.TRIAL);

@@ -34,12 +34,23 @@
   const wnow = () => `${two(Math.floor(wmin() / 60))}:${two(wmin() % 60)}`;
   const onCrm = () => location.hash === '#crm';
 
-  /* ---------- the call (owned by js/call.js) ---------- */
+  /* ---------- the calls (owned by js/call.js, read through window.TRIAL_CALLS) ---------- */
+  const TC = () => window.TRIAL_CALLS;
   const call1 = () => { if (T.call1) return T.call1; try { return JSON.parse(sessionStorage.getItem('maybe-trial-call1') || 'null'); } catch { return null; } };
-  const callPhase = () => call1() ? 'logged' : (typeof call !== 'undefined' && call.phase) || 'idle';
-  const callDone = () => ['wrap', 'logged'].includes(callPhase());
-  const callDur = () => { const r = call1(); const d = r ? r.dur : (typeof call !== 'undefined' ? call.dur : 0); return `${Math.floor(d / 60)}:${two(d % 60)}`; };
-  const stageOf = id => { const r = call1(); return id === 'kranich' && r && r.stage ? r.stage : W.deals[id].stage; };
+  const PID_OF = { kranich: 'jonas', brightside: 'aylin', nordlicht: 'tom' };
+  const DEAL_OF = { jonas: 'kranich', aylin: 'brightside', tom: 'nordlicht' };
+  const QUEUE = [['jonas', 'kranich', '10:30'], ['aylin', 'brightside', '10:50'], ['tom', 'nordlicht', '11:10']];
+  const recOf = pid => TC() ? TC().rec(pid) : pid === 'jonas' ? call1() : null;
+  const phaseOf = pid => TC() ? TC().phase(pid) : pid === 'jonas' && call1() ? 'logged' : 'idle';
+  const doneOf = pid => ['wrap', 'logged'].includes(phaseOf(pid));
+  const durOf = pid => { const d = (TC() ? TC().dur(pid) : (recOf(pid) || {}).dur) || 0; return `${Math.floor(d / 60)}:${two(d % 60)}`; };
+  const nextCall = () => TC() ? TC().next() : 'jonas';
+  const canDial = pid => nextCall() === pid && !(TC() && TC().busy());
+  const callPhase = () => phaseOf('jonas');
+  const callDone = () => doneOf('jonas');
+  const callDur = () => durOf('jonas');
+  const stageOf = id => { const r = PID_OF[id] && recOf(PID_OF[id]); return r && r.stage ? r.stage : W.deals[id].stage; };
+  const dialBtn = (pid, h = '') => `<a class="btn" href="#call-${pid}" data-dial="${pid}" ${h ? `style="height:${h}px"` : ''}>${ic('phone', h ? 15 : 16)} ${h ? 'Dial' : 'Call ' + pname(pid).split(' ')[0]}</a>`;
 
   /* ---------- people ---------- */
   const PEEP = { katrin: T.manager.name, you: 'You', jonas: T.prospects.jonas.name, aylin: T.prospects.aylin.name, tom: T.prospects.tom.name };
@@ -139,29 +150,31 @@
     return l;
   }
   function tasks() {
-    const done = callDone();
+    const logTask = (p, id) => doneOf(p) ? [{ id, t: 'Log call outcome and next step', c: `${W.deals[DEAL_OF[p]].name} · created by dialer`, due: 'next call', deal: DEAL_OF[p], today: 1 }] : [];
     return [
       { id: 'jonas', t: 'Call Jonas Weber', c: 'Kranich Studio', due: '10:30', deal: 'kranich', today: 1 },
-      ...(done ? [{ id: 'log', t: 'Log call outcome and next step', c: 'Kranich Studio · created by dialer', due: 'next call', deal: 'kranich', today: 1 }] : []),
+      ...logTask('jonas', 'log'),
       { id: 'aylin', t: 'Call Aylin Demir', c: 'Brightside Events', due: '10:50', deal: 'brightside', today: 1 },
+      ...logTask('aylin', 'log-aylin'),
       { id: 'tomcall', t: 'Call Tom Fischer', c: 'Nordlicht Architects', due: '11:10', deal: 'nordlicht', today: 1 },
+      ...logTask('tom', 'log-tom'),
       { id: 'vm', t: 'Record your voicemail greeting', c: 'Dialer settings', due: 'Today', today: 1 },
       ...crm.extraTasks,
       { id: 'sec', t: 'Security training', c: 'IT · Felix Wagner', due: 'Fri' },
     ];
   }
-  const autoDone = id => (id === 'log' && callPhase() === 'logged');
+  const AUTO = { log: 'jonas', 'log-aylin': 'aylin', 'log-tom': 'tom', jonas: 'jonas', aylin: 'aylin', tomcall: 'tom' };
+  const autoDone = id => !!AUTO[id] && phaseOf(AUTO[id]) === 'logged';
 
   /* ---------- views ---------- */
   const page = (inner, cls = '') => `<main class="cx-page ${cls}">${inner}</main>`;
   const head = (t, sub = '', right = '') => `<div class="row cx-head"><div><h1 class="h2">${t}</h1>${sub ? `<div class="mut" style="font-size:13px">${sub}</div>` : ''}</div>${right ? `<div class="row" style="margin-left:auto;gap:8px;flex-wrap:wrap">${right}</div>` : ''}</div>`;
 
   function homeView() {
-    const r = call1();
     const feed = [
       ...(crm.tomReplyAt ? [['tom', `Tom Fischer replied: "${esc(T.curveball ? T.curveball.subj : W.tomMail.s)}"`, crm.tomReplyAt, 'inbox', 'data-mail="tom"']] : []),
       ...(crm.tom ? [['tom', 'Tom Fischer emailed you', crm.tom.t, 'inbox', 'data-mail="tom"']] : []),
-      ...(callDone() ? [['jonas', `Call with Jonas Weber · ${callDur()}${r ? ' · ' + esc(r.outcome) : ' · not logged yet'}`, crm.doneAt || 'Today', 'deal', 'data-deal="kranich"']] : []),
+      ...['tom', 'aylin', 'jonas'].filter(doneOf).map(p => { const x = recOf(p); return [p, `Call with ${pname(p)} · ${durOf(p)}${x ? ' · ' + esc(x.outcome) : ' · not logged yet'}`, (crm.callAt || {})[p] || (p === 'jonas' && crm.doneAt) || 'Today', 'deal', `data-deal="${DEAL_OF[p]}"`]; }),
       ['jonas', 'Kranich Studio · website session, 4 page views', '08:41', 'deal', 'data-deal="kranich"'],
       ['jonas', 'Jonas Weber opened a sequence email (3×)', '07:58', 'deal', 'data-deal="kranich"'],
       ['aylin', 'Aylin Demir replied to Sam: "Call me in December"', 'Yesterday', 'deal', 'data-deal="brightside"'],
@@ -172,7 +185,7 @@
      <div class="cx-g2">
       <div class="cx-col">
        <section class="panel"><div class="cx-ph">Your call queue · today</div>
-        ${[['jonas', 'kranich', '10:30'], ['aylin', 'brightside', '10:50'], ['tom', 'nordlicht', '11:10']].map(([p, d, due], i) => `<button class="cx-li" data-view="deal" data-deal="${d}"><span class="mono dim" style="width:16px">${i + 1}</span>${av(p, 34)}<span style="flex:1;text-align:left"><b style="font-weight:500">${pname(p)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${T.prospects[p].role} · ${W.deals[d].name}</span></span><span class="mono" style="font-size:12px;color:${i === 0 && !callDone() ? 'var(--bad)' : 'var(--mut)'}">${i === 0 && callDone() ? 'called' : 'due ' + due}</span></button>`).join('')}
+        ${QUEUE.map(([p, d, due], i) => `<button class="cx-li" data-view="deal" data-deal="${d}"><span class="mono dim" style="width:16px">${i + 1}</span>${av(p, 34)}<span style="flex:1;text-align:left"><b style="font-weight:500">${pname(p)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${T.prospects[p].role} · ${W.deals[d].name}</span></span><span class="mono" style="font-size:12px;color:${nextCall() === p ? 'var(--bad)' : 'var(--mut)'}">${doneOf(p) ? 'called' : 'due ' + due}</span></button>`).join('')}
        </section>
        <section class="panel"><div class="cx-ph">Recent activity on your deals</div>
         ${feed.map(([p, a, t, v, at], i) => `<button class="cx-li in" style="animation-delay:${i * 50}ms" data-view="${v}" ${at}>${av(p, 28)}<span style="flex:1;text-align:left;font-size:13.5px">${a}</span><span class="mono dim" style="font-size:11.5px">${t}</span></button>`).join('')}
@@ -191,7 +204,7 @@
 
   function taskRow(t, compact) {
     const done = crm.tasksDone[t.id] || autoDone(t.id);
-    return `<label class="cx-task ${done ? 'done' : ''}"><input type="checkbox" data-task="${t.id}" ${done ? 'checked' : ''} aria-label="${esc(t.t)}"><span style="flex:1"><span class="cx-tt">${esc(t.t)}</span>${compact ? '' : `<br><span class="mut" style="font-size:12.5px">${esc(t.c)}</span>`}</span>${t.deal && !compact ? `<button class="chip" data-view="deal" data-deal="${t.deal}">Open</button>` : ''}<span class="mono" style="font-size:12px;color:${!done && t.due === '10:30' && !callDone() ? 'var(--bad)' : 'var(--mut)'}">${esc(t.due)}</span></label>`;
+    return `<label class="cx-task ${done ? 'done' : ''}"><input type="checkbox" data-task="${t.id}" ${done ? 'checked' : ''} aria-label="${esc(t.t)}"><span style="flex:1"><span class="cx-tt">${esc(t.t)}</span>${compact ? '' : `<br><span class="mut" style="font-size:12.5px">${esc(t.c)}</span>`}</span>${t.deal && !compact ? `<button class="chip" data-view="deal" data-deal="${t.deal}">Open</button>` : ''}<span class="mono" style="font-size:12px;color:${!done && AUTO[t.id] && !/^log/.test(t.id) && nextCall() === AUTO[t.id] ? 'var(--bad)' : 'var(--mut)'}">${esc(t.due)}</span></label>`;
   }
   function tasksView() {
     const all = tasks(), open = all.filter(t => !(crm.tasksDone[t.id] || autoDone(t.id))), done = all.filter(t => crm.tasksDone[t.id] || autoDone(t.id));
@@ -270,8 +283,16 @@
 
   /* calendar: week grid + agenda on small screens */
   function events() {
-    const l = W.cal.slice(), r = call1();
-    if (r && r.date && r.time && r.next !== 'None') { const dd = /thu|17/i.test(r.date) ? 3 : /fri|18/i.test(r.date) ? 4 : /tue|15/i.test(r.date) ? 1 : -1; const hm = (r.time.match(/(\d{1,2})[:.]?(\d{2})?/) || []); if (dd >= 0 && hm[1]) l.push({ d: dd, h: +hm[1] + (+(hm[2] || 0)) / 60, len: .5, t: `${r.next} · Kranich Studio`, who: r.who || 'Jonas Weber', mine: 1 }); }
+    const l = W.cal.slice();
+    QUEUE.forEach(([p, deal]) => {
+      const r = recOf(p);
+      if (!r || !r.date || !r.time || r.next === 'None') return;
+      const dd = /thu|17/i.test(r.date) ? 3 : /fri|18/i.test(r.date) ? 4 : /tue|15/i.test(r.date) ? 1 : /wed|16|today/i.test(r.date) ? 2 : /mon|14/i.test(r.date) ? 0 : -1;
+      const hm = (r.time.match(/(\d{1,2})[:.]?(\d{2})?/) || []);
+      let h = +hm[1] + (+(hm[2] || 0)) / 60;
+      if (h > 0 && h < 7) h += 12; // "2" or "2:00" means 14:00 in an office calendar
+      if (dd >= 0 && hm[1] && h >= 8 && h < 18) l.push({ d: dd, h, len: .5, t: `${r.next} · ${W.deals[deal].name}`, who: r.who || pname(p), mine: 1 });
+    });
     return l;
   }
   function calView() {
@@ -290,7 +311,7 @@
     const ids = Object.keys(W.deals).filter(id => crm.dall || W.deals[id].owner === 'you');
     const stages = ['Lead', 'Contacted', 'Discovery', 'Demo booked', 'Trial'];
     const total = ids.reduce((n, id) => n + dealVal(W.deals[id]), 0);
-    const card = id => { const d = W.deals[id], c = dealContact(d); return `<button class="card" data-view="deal" data-deal="${id}"><div class="row" style="gap:6px"><b style="font-size:14px;font-weight:500">${d.name}</b><span style="margin-left:auto">${pav(d.owner, 20)}</span></div><div class="mono mut" style="font-size:12px;margin:3px 0 8px">${eur(dealVal(d))} / yr</div><div class="row" style="gap:6px">${d.pid ? av(d.pid, 22) : iniAv(c[0], 22)}<span class="cx-clip" style="font-size:12px">${c[0]}</span>${id === 'kranich' && !callDone() ? '<span class="mono" style="margin-left:auto;font-size:11px;color:var(--bad)">task 10:30</span>' : ''}</div></button>`; };
+    const card = id => { const d = W.deals[id], c = dealContact(d); return `<button class="card" data-view="deal" data-deal="${id}"><div class="row" style="gap:6px"><b style="font-size:14px;font-weight:500">${d.name}</b><span style="margin-left:auto">${pav(d.owner, 20)}</span></div><div class="mono mut" style="font-size:12px;margin:3px 0 8px">${eur(dealVal(d))} / yr</div><div class="row" style="gap:6px">${d.pid ? av(d.pid, 22) : iniAv(c[0], 22)}<span class="cx-clip" style="font-size:12px">${c[0]}</span>${PID_OF[id] && nextCall() === PID_OF[id] ? `<span class="mono" style="margin-left:auto;font-size:11px;color:var(--bad)">task ${QUEUE.find(q => q[1] === id)[2]}</span>` : ''}</div></button>`; };
     return page(`${head('Deals · Agencies DACH', `${ids.length} deals · ${eur(total)} / yr`, `<div class="seg">${[['board', 'Board'], ['table', 'Table']].map(([m, l]) => `<button class="${crm.dmode === m ? 'on' : ''}" data-dmode="${m}">${l}</button>`).join('')}</div><div class="seg">${[[0, 'My deals'], [1, 'All']].map(([m, l]) => `<button class="${crm.dall === m ? 'on' : ''}" data-dall="${m}">${l}</button>`).join('')}</div>`)}
      ${crm.dmode === 'board' ? `<div class="kan">${stages.map(s => { const l = ids.filter(id => stageOf(id) === s); return `<div class="col"><div class="row" style="font-size:13px;padding:2px 4px"><b>${s}</b><span class="mono dim" style="margin-left:auto">${l.length}</span></div>${l.map(card).join('')}</div>`; }).join('')}</div>`
       : `<div class="panel" style="overflow:auto"><table class="tbl"><thead><tr><th>Deal</th><th>Contact</th><th>Stage</th><th>Value / yr</th><th>Owner</th><th>Close</th></tr></thead><tbody>${ids.map(id => { const d = W.deals[id], c = dealContact(d); return `<tr class="click" data-view="deal" data-deal="${id}"><td><b style="font-weight:500">${d.name}</b></td><td>${c[0]}</td><td><span class="chip">${stageOf(id)}</span></td><td class="mono">${eur(dealVal(d))}</td><td><span class="row" style="gap:6px">${pav(d.owner, 22)}${pname(d.owner)}</span></td><td class="mono">${d.close}</td></tr>`; }).join('')}</tbody></table></div>`}`);
@@ -300,10 +321,10 @@
   const KIND = { web: 'globe', open: 'eye', note: 'note', call: 'phone', form: 'inbox', owner: 'users', email: 'mail', reply: 'mail', task: 'task', log: 'phone' };
   function activity(id) {
     const own = (crm.act[id] || []).slice().reverse();
-    const r = call1(), out = [];
-    if (id === 'kranich' && callDone()) out.push(r
-      ? { kind: 'log', t: `Today, ${crm.doneAt || ''}`, a: `Call · ${esc(r.outcome)} · ${callDur()}`, b: `You · stage ${esc(r.stage)}${r.next && r.next !== 'None' ? ` · next: ${esc(r.next)} ${esc(r.date || '')} ${esc(r.time || '')}${r.who ? ' with ' + esc(r.who) : ''}` : ' · no next step'}`, full: r.notes ? esc(r.notes) : '', mine: 1, openAlways: 1 }
-      : { kind: 'call', t: `Today, ${crm.doneAt || ''}`, a: `Call · connected · ${callDur()}`, b: 'You · outcome not logged yet', cta: 1 });
+    const p = PID_OF[id], r = p && recOf(p), out = [], at = (crm.callAt || {})[p] || (p === 'jonas' && crm.doneAt) || '';
+    if (p && doneOf(p)) out.push(r
+      ? { kind: 'log', t: `Today, ${at}`, a: `Call · ${esc(r.outcome)} · ${durOf(p)}`, b: `You · stage ${esc(r.stage)}${r.next && r.next !== 'None' ? ` · next: ${esc(r.next)} ${esc(r.date || '')} ${esc(r.time || '')}${r.who ? ' with ' + esc(r.who) : ''}` : ' · no next step'}`, full: r.notes ? esc(r.notes) : '', mine: 1, openAlways: 1 }
+      : { kind: 'call', t: `Today, ${at}`, a: `Call · connected · ${durOf(p)}`, b: 'You · outcome not logged yet', cta: p });
     return [...own, ...out, ...(W.activity[id] || [])];
   }
   function actItem(x, k, id) {
@@ -314,7 +335,7 @@
      ${open && x.pages ? `<div class="cx-pages">${x.pages.map(([p, t]) => `<div class="row mono" style="font-size:12.5px"><span>${p}</span><span class="dim" style="margin-left:auto">${t}</span></div>`).join('')}</div>` : ''}
      ${open && x.full && x.mine ? `<div class="cx-body mine" style="margin-top:8px;font-size:13.5px">${x.full.split('\n').map(l => `<p>${l}</p>`).join('')}</div>` : ''}
      ${more && !x.openAlways ? `<button class="cx-more" data-expand="${key}" data-kind="${x.kind}">${open ? 'Show less' : x.pages ? 'Show pages' : 'Show full note'} ${ic('down', 13, open ? 'transform:rotate(180deg)' : '')}</button>` : ''}
-     ${x.cta ? `<a class="btn" href="#call" style="margin-top:8px;height:32px" data-finishlog>${ic('phone', 14)} Finish logging in the dialer</a>` : ''}
+     ${x.cta ? `<a class="btn" href="#call-${x.cta}" style="margin-top:8px;height:32px" data-finishlog>${ic('phone', 14)} Finish logging in the dialer</a>` : ''}
     </div></div>`;
   }
   function composer() {
@@ -331,7 +352,8 @@
     const all = activity(id);
     const tab = { Activity: all, Emails: all.filter(x => ['email', 'open', 'reply'].includes(x.kind)), Calls: all.filter(x => ['call', 'log'].includes(x.kind)), Notes: all.filter(x => x.kind === 'note' || x.kind === 'log'), Tasks: null }[crm.tab];
     const dtasks = tasks().filter(t => t.deal === id);
-    const callBtn = !p ? '' : id === 'kranich' ? (callDone() ? `<span class="chip">${ic('check', 14)} Called · ${callDur()}</span>` : `<a class="btn" href="#call" data-dial="jonas">${ic('phone', 16)} Call ${p.name.split(' ')[0]}</a>`) : `<button class="btn" disabled title="Queued in your dialer">${ic('phone', 16)} Queued · ${id === 'brightside' ? '10:50' : '11:10'}</button>`;
+    const pid = PID_OF[id];
+    const callBtn = !p || !pid ? '' : doneOf(pid) ? `<span class="chip">${ic('check', 14)} Called · ${durOf(pid)}</span>` : canDial(pid) ? dialBtn(pid) : `<button class="btn" disabled title="Queued in your dialer">${ic('phone', 16)} Queued · ${QUEUE.find(q => q[0] === pid)[2]}</button>`;
     const score = d.score >= 70 ? 'warm' : d.score >= 45 ? 'engaged' : 'cold';
     return `<div class="split" style="--cols:minmax(0,1fr) 320px;flex:1">
      <main class="cx-page">
@@ -371,11 +393,11 @@
   }
 
   function callsView() {
-    const r = call1(), mine = callDone() ? [['you', 'Jonas Weber', 'Kranich Studio', `Today ${crm.doneAt || ''}`, callDur(), r ? r.outcome : 'Not logged', 1]] : [];
+    const mine = ['tom', 'aylin', 'jonas'].filter(doneOf).map(p => { const x = recOf(p); return ['you', pname(p), W.deals[DEAL_OF[p]].name, `Today ${(crm.callAt || {})[p] || (p === 'jonas' && crm.doneAt) || ''}`, durOf(p), x ? x.outcome : 'Not logged', 1]; });
     const hist = [...mine, ['ole', 'Lea Hartmann', 'Pixelhof', 'Dec 15', '4:12', 'Call back in January'], ['priya', 'Sophie Wolff', 'Formfabrik', 'Dec 14', '6:30', 'Meeting booked'], ['ole', 'Finn Petersen', 'Kollektiv Nord', 'Dec 14', '2:05', 'Follow-up'], ['sam', 'Jonas Weber', 'Kranich Studio', 'Dec 9', '0:00', 'No answer']];
     return page(`${head('Calls', 'Dialer · caller ID +49 40 555 0100 (Hamburg)', `<span class="chip">${ic('headset', 14)} Laptop mic</span><span class="chip"><span class="cx-dot"></span> Connected</span>`)}
      <section class="panel"><div class="cx-ph">Queue · today</div>
-      ${[['jonas', 'kranich', '10:30'], ['aylin', 'brightside', '10:50'], ['tom', 'nordlicht', '11:10']].map(([pid, d, due], i) => `<div class="cx-li">${av(pid, 34)}<span style="flex:1"><b style="font-weight:500">${pname(pid)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${W.deals[d].name} · <span class="mono">${T.prospects[pid].phone}</span></span></span>${i === 0 ? (callDone() ? `<span class="chip">${ic('check', 14)} ${callDur()}</span>` : `<a class="btn" href="#call" data-dial="jonas" style="height:32px">${ic('phone', 15)} Dial</a>`) : `<span class="mono mut" style="font-size:12px">${due}</span><button class="btn ghost" disabled style="height:32px">Queued</button>`}</div>`).join('')}
+      ${QUEUE.map(([pid, d, due]) => `<div class="cx-li">${av(pid, 34)}<span style="flex:1"><b style="font-weight:500">${pname(pid)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${W.deals[d].name} · <span class="mono">${T.prospects[pid].phone}</span></span></span>${doneOf(pid) ? `<span class="chip">${ic('check', 14)} ${durOf(pid)}</span>` : canDial(pid) ? dialBtn(pid, 32) : `<span class="mono mut" style="font-size:12px">${due}</span><button class="btn ghost" disabled style="height:32px">Queued</button>`}</div>`).join('')}
      </section>
      <section class="panel" style="overflow:auto"><div class="cx-ph">Recent calls · team</div><table class="tbl"><thead><tr><th>Rep</th><th>Contact</th><th>When</th><th>Duration</th><th>Outcome</th><th>Recording</th></tr></thead><tbody>${hist.map(([rep, n, co, t, dur, o, me]) => `<tr ${me ? 'class="cx-mine-row"' : ''}><td><span class="row" style="gap:6px">${pav(rep, 22)}${pname(rep)}</span></td><td>${n}<br><span class="mut" style="font-size:12px">${co}</span></td><td class="mono" style="font-size:12.5px">${t}</td><td class="mono">${dur}</td><td>${esc(o)}</td><td class="mut" style="font-size:12.5px">${me ? 'Processing · yours after the hour' : dur === '0:00' ? '—' : `${ic('lock', 13)} Rep only`}</td></tr>`).join('')}</tbody></table></section>`);
   }
@@ -434,7 +456,8 @@
     document.querySelectorAll('[data-clockbar]').forEach(n => n.style.width = Math.min(100, elapsed() / 36) + '%');
     document.querySelectorAll('[data-wclock]').forEach(n => n.textContent = wnow());
     const h = location.hash;
-    if (h === '#call' && !crm.tom && typeof call !== 'undefined' && call.toast) tomArrive('call');
+    if (h.startsWith('#call') && !crm.tom && typeof call !== 'undefined' && call.pid === 'jonas' && call.toast) tomArrive('call');
+    QUEUE.forEach(([p]) => { if (doneOf(p) && !(crm.callAt || {})[p]) { crm.callAt = Object.assign(crm.callAt || {}, { [p]: wnow() }); save(); } });
     if (h !== '#crm') return;
     const e = elapsed();
     if (callDone() && !crm.doneAt) { crm.doneAt = wnow(); crm.doneSec = Math.round(e); save(); }
@@ -487,9 +510,9 @@
       const q = /\?/.test(body), price = /€|eur|29|261|price|cost/i.test(body);
       track('curveball.replied', { secsAfterArrival: crm.tom ? Math.round(elapsed()) - crm.tom.at : null, chars: body.length, askedQuestion: q, quotedPrice: price, mentionsTrial: /trial/i.test(body), offeredCall: /call|minutes|meet|demo/i.test(body), usedSnippet: !!crm.snipUsed, demoTyped: !!crm.auto['reply-tom'] && !crm.typed['reply-tom'], beforeCall: !callDone() });
       setTimeout(() => {
-        (crm.thread.tom = crm.thread.tom || []).push({ t: wnow(), x: q ? 'Good question. 3 of us plan projects, the others just need to see the plan. Does that change anything?\n\nTom' : 'Thanks. I\'ll think about it.\n\nTom' });
+        (crm.thread.tom = crm.thread.tom || []).push({ t: wnow(), x: q ? 'Good question. 4 of us plan projects, the others just need to see the plan. Does that change anything?\n\nTom' : 'Thanks. I\'ll think about it.\n\nTom' });
         crm.read.tom = false; crm.tomReplyAt = wnow(); track('curveball.prospect_replied', { engaged: q });
-        notify({ who: 'tom', title: 'Tom Fischer', body: q ? 'Good question. 3 of us plan projects…' : 'Thanks. I\'ll think about it.', go: { view: 'inbox', mail: 'tom' } });
+        notify({ who: 'tom', title: 'Tom Fischer', body: q ? 'Good question. 4 of us plan projects…' : 'Thanks. I\'ll think about it.', go: { view: 'inbox', mail: 'tom' } });
         save(); paint();
       }, 30000);
     } else track('email.sent', { to, subject: subj, chars: body.length, reply: !!id });
@@ -546,7 +569,8 @@
     click(t, ds) {
       if ('dial' in ds) {
         if (!crm.dialAt) { crm.dialAt = Math.round(elapsed()); const R = crm.research; track('crm.dial', { to: ds.dial, secsSinceStart: crm.dialAt, readSamNote: !!R.note, sawPricingVisit: !!R.pricing, readSequenceEmail: !!R.seq, readHandoverEmail: !!R.handover, openedDeal: R.views.some(v => v === 'deal:kranich'), viewsBefore: R.views.slice(0, 40), askedKatrin: (crm.msgs['dm-katrin'] || []).some(m => m[0] === 'you') }); save(); }
-        return true; /* the anchor's href="#call" does the navigation */
+        else track('crm.dial', { to: ds.dial, secsSinceStart: Math.round(elapsed()), openedDeal: crm.view === 'deal' && crm.deal === DEAL_OF[ds.dial] });
+        return true; /* the anchor's href="#call-<id>" does the navigation */
       }
       if ('finishlog' in ds) { track('crm.log', { action: 'open-dialer-wrap' }); return true; }
       if ('notif' in ds) { crm.notifOpen = !crm.notifOpen; if (crm.notifOpen) track('crm.notifications', { unread: crm.notifs.filter(n => n.unread).length }); if (onCrm()) paint(); else render(); return true; }

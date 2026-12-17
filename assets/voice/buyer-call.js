@@ -1,0 +1,834 @@
+/* Live voice for the sales trial's calls (app/trial, #call): the student talks to Jonas, Aylin or Tom over OpenAI Realtime (WebRTC).
+ * The same engine as the deck's Mara (assets/voice/mara.js), without the slide: the call screen draws everything from the callbacks below.
+ * The buyer picks up and speaks first. The page never sees the real key: /api/realtime-session?prospect=<id> gives a short-lived one.
+ * Before the buyer picks up, any problem (no key, no microphone, no network) calls on.unavailable(reason) and nothing else:
+ * the call screen then plays the scripted call. After pick-up the call reconnects once by itself, then waits for "Try again".
+ * Rehearsal switches in the URL: ?ptt=1 (hold T to talk) ?vad=server ?noise=near|far|off ?voicedebug. See app/trial/VOICE.md.
+ *
+ *   const call = MAYBE_VOICE.start({ prospect: 'jonas', on: { pickup, turn, drop, mode, level, phase, notice, unavailable, ended } });
+ *   call.hangUp(); call.setMuted(true); call.setHeld(true); call.retry(); call.unlockAudio(); call.transcript();
+ */
+(function () {
+  'use strict';
+
+  const REQUEST_MS = 10000, CONNECT_MS = 15000, LINK_GRACE_MS = 6000, RETRY_MS = 600;
+  const REPLY_NUDGE_MS = 6000, REPLY_GIVE_UP_MS = 14000, OPENING_GIVE_UP_MS = 12000;
+  const SPEECH_WATCHDOG_MS = 25000, HANGUP_WATCHDOG_MS = 15000, HANGUP_TAIL_MS = 700, MIC_TAIL_MS = 350;
+  const MIN_TALK_MS = 250, TALK_TAIL_MS = 200, DRAIN_MS = 3000, MIC_PROMPT_MS = 700, CUT_IN_HOLD_MS = 8000;
+  const HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000, TICK_MS = 500;
+  const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
+  const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, silenceMs: 11000 };
+
+  const GOODBYE = /\b(good ?bye|bye(?:-bye)?|take care|ciao|tsch(?:ü|u)ss)\b[.!]*\s*$/i;
+  const NO_CREDITS = /insufficient_quota|credit_balance_exhausted|spend_limit_exceeded|usage_limit_exceeded/;
+  const SESSION_OVER = /session_expired/;
+  const WORDS = /[\p{L}\p{N}]/u;
+  const FLUSH = 'flush';
+
+  const PROBLEM = {
+    micDenied: 'Microphone blocked. Allow it in the address bar, then try again.',
+    micMissing: 'No microphone found. Connect one, then try again.',
+    micBusy: 'The microphone is in use by another app. Close it, then try again.',
+    micLost: 'The microphone stopped working. Check it, then try again.',
+    insecure: 'The microphone only works on HTTPS or localhost.',
+    unsupported: 'This browser cannot make the call. Use Chrome.',
+    network: 'Connection lost. Check the internet, then try again.',
+    credits: 'The voice service is out of credits.',
+    busy: 'Too many attempts. Wait a moment, then try again.',
+    origin: 'This address is not allowed to start a call.',
+    noAnswer: 'The line went quiet. Try again.',
+    server: 'The call could not connect. Try again.',
+  };
+
+  // System messages to the buyer. Their persona says how to react to each (api/_voice/buyers.js).
+  const SAY = {
+    wrap: 'Time is nearly up: you have to go now. In your next reply wrap up in character. Agree to a next step only if the rep has met your conditions, otherwise decline politely. Then say goodbye and call end_call.',
+    monologue: 'The rep has been talking for a long time without letting you speak. Cut in now, as your instructions say under Long monologues.',
+    quiet: 'The line has been quiet for a while. React as your instructions say under Silence, in a few words.',
+    silent: 'The line is still silent. Say goodbye as your instructions say under Silence, and call end_call.',
+    held: secs => `The rep put you on hold for ${secs} seconds and is back now. React as your instructions say under Silence and hold, in a few words.`,
+    dropped: 'The connection dropped for a moment. Do not greet the rep again, do not repeat your opening line and do not mention it. The conversation so far:\n',
+  };
+
+  const params = new URLSearchParams(location.search);
+  const DEBUG = params.has('voicedebug');
+  const VAD_SERVER = { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 800, create_response: true, interrupt_response: true };
+  const VAD_OVERRIDE = params.get('vad') === 'server' ? VAD_SERVER : null;
+  const NOISE = { near: { type: 'near_field' }, far: { type: 'far_field' }, off: null };
+  const NOISE_OVERRIDE = NOISE[params.get('noise')];
+
+  let call = null;
+  let manual = params.get('ptt') === '1', talking = false;
+
+  const now = () => performance.now();
+  const elapsed = c => Math.max(0, Math.round(now() - c.startedAt));
+  function emit(c, name, ...args) {
+    const fn = c.on && c.on[name];
+    if (typeof fn !== 'function') return;
+    try { fn(...args); } catch (error) { console.warn('[voice] handler failed', name, error); }
+  }
+
+  // ---------- notice ----------
+  function noticeFor(c) {
+    if (!c || c.phase === 'ending') return null;
+    if (c.phase === 'failed') return { text: c.problem, action: 'Try again', kind: 'failed' };
+    if (c.phase === 'reconnecting') return { text: 'Connection lost. Reconnecting…', kind: 'reconnecting' };
+    if (c.phase === 'connecting') return c.everLive ? { text: 'Reconnecting…', kind: 'reconnecting' } : c.waitingForMic ? { text: 'Allow the microphone to start the call.', kind: 'mic' } : null;
+    if (c.audioBlocked) return { text: 'The call has no sound yet.', action: 'Turn on sound', kind: 'sound' };
+    if (manual && c.answered) return { text: talking ? 'Talking. Release T to send.' : 'Hold T to talk.', kind: 'ptt' };
+    return null;
+  }
+  function renderNotice(c) {
+    if (!c || c.ended) return;
+    const shown = noticeFor(c);
+    const key = shown ? `${shown.kind}|${shown.text}` : '';
+    if (key === c.noticeKey) return;
+    c.noticeKey = key;
+    emit(c, 'notice', shown);
+  }
+
+  // ---------- turns ----------
+  function turn(c, id, speaker) {
+    let t = c.byId.get(id);
+    if (!t) {
+      const atMs = speaker === 'candidate' && c.talkStartedAt != null ? c.talkStartedAt : elapsed(c);
+      t = { id, speaker, text: '', atMs, final: false, responseId: null };
+      c.byId.set(id, t);
+      c.turns.push(t);
+    }
+    return t;
+  }
+  function show(c, t) {
+    if (!WORDS.test(t.text)) return;
+    t.shown = true;
+    emit(c, 'turn', { id: t.id, speaker: t.speaker, text: t.text, atMs: t.atMs, final: t.final });
+  }
+  function dropTurn(c, t) {
+    c.turns.splice(c.turns.indexOf(t), 1);
+    c.byId.delete(t.id);
+    if (t.shown) emit(c, 'drop', t.id);
+  }
+  function lastSaidIsTheirs(c) {
+    const said = c.turns.filter(t => WORDS.test(t.text) || c.pending.has(t.id));
+    return said.length > 0 && said[said.length - 1].speaker === 'candidate';
+  }
+  function finalTurns(c) {
+    let last = 0;
+    return c.turns
+      .filter(t => WORDS.test(t.text))
+      .slice(-MAX_TURNS)
+      .map(t => {
+        last = Math.max(last, t.atMs);
+        return { id: t.id, speaker: t.speaker, text: t.text.replace(/’/g, "'").trim().slice(0, MAX_TURN_LENGTH), atMs: last };
+      });
+  }
+
+  // ---------- microphone, sound, level ----------
+  function updateMic(c) {
+    const track = c.link && c.link.track;
+    if (!track) return;
+    const open = manual ? talking || !!c.talkTail : !c.agentSpeaking && !c.micHold;
+    track.enabled = c.phase === 'live' && c.answered && !c.hangingUp && !c.muted && !c.held && open;
+  }
+  function refreshMode(c) {
+    if (c.ended) return;
+    const mode = c.held ? 'idle' : c.agentSpeaking ? 'agent' : c.userSpeaking || (talking && call === c) ? 'you' : 'idle';
+    if (mode !== c.mode) { c.mode = mode; emit(c, 'mode', mode); }
+  }
+  function goQuiet(c) {
+    c.agentSpeaking = c.userSpeaking = false;
+    refreshMode(c);
+    emit(c, 'level', 0);
+  }
+  function rms(analyser, data) {
+    if (!analyser) return 0;
+    analyser.getFloatTimeDomainData(data);
+    let sum = 0;
+    for (const sample of data) sum += sample * sample;
+    return Math.max(0, Math.min(1, (Math.sqrt(sum / data.length) - 0.012) * 7));
+  }
+  function levels(c, link) {
+    if (link.closed || c.link !== link) return;
+    const mic = link.track && link.track.enabled ? rms(link.micAnalyser, link.micData) : 0;
+    emit(c, 'level', Math.max(mic, c.held ? 0 : rms(link.remoteAnalyser, link.remoteData)));
+    link.raf = requestAnimationFrame(() => levels(c, link));
+  }
+  function listen(link, stream) {
+    if (!link.ctx) return {};
+    try {
+      const analyser = link.ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      link.ctx.createMediaStreamSource(stream).connect(analyser);
+      return { analyser, data: new Float32Array(analyser.fftSize) };
+    } catch (error) { return {}; } // the orb is decoration: never lose a call over it
+  }
+  function unlockAudio(c) {
+    const link = c && c.link;
+    if (!link) return;
+    if (link.ctx && link.ctx.state === 'suspended') link.ctx.resume().catch(() => {});
+    if (link.audio && link.audio.srcObject && link.audio.paused) {
+      link.audio.play().then(() => { c.audioBlocked = false; renderNotice(c); }).catch(() => {});
+    }
+  }
+
+  // ---------- sending to Realtime ----------
+  function send(c, event) {
+    const channel = c.link && c.link.channel;
+    if (!channel || channel.readyState !== 'open') return false;
+    try { channel.send(JSON.stringify(event)); return true; } catch (error) { return false; }
+  }
+  const system = (c, text) => send(c, { type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } });
+  const idle = c => !c.responseActive && !c.userSpeaking && !c.agentSpeaking && !talking;
+  function sendSession(c, input) { send(c, { type: 'session.update', session: { type: 'realtime', audio: { input } } }); }
+  function sendStartupSettings(c) {
+    const input = {};
+    if (manual) input.turn_detection = null;
+    else if (VAD_OVERRIDE) input.turn_detection = VAD_OVERRIDE;
+    if (NOISE_OVERRIDE !== undefined) input.noise_reduction = NOISE_OVERRIDE;
+    if (Object.keys(input).length) sendSession(c, input);
+  }
+  function sendHistory(c) {
+    const lines = finalTurns(c).map(t => `${t.speaker === 'candidate' ? 'The rep' : 'You'}: ${t.text}`);
+    if (lines.length) system(c, SAY.dropped + lines.join('\n'));
+  }
+  function ask(c, text) {
+    system(c, text);
+    if (idle(c)) { send(c, { type: 'response.create' }); watchForReply(c); }
+  }
+
+  // ---------- push to talk (?ptt=1, or hold T) ----------
+  function setManual(c, on) {
+    if (manual === on) return;
+    manual = on;
+    if (!on) releaseTalk(c);
+    if (c && c.phase === 'live') {
+      sendSession(c, { turn_detection: on ? null : VAD_OVERRIDE || c.autoDetection || { type: 'semantic_vad' } });
+      if (on) { c.userSpeaking = false; clearTimeout(c.monologueTimer); }
+      updateMic(c);
+      refreshMode(c);
+    }
+    renderNotice(c);
+  }
+  function pressTalk(c) {
+    if (talking || !c || c.muted || c.held || c.phase !== 'live' || c.hangingUp || !c.answered) return;
+    talking = true;
+    c.lastActivity = now();
+    if (c.talkTail) { clearTimeout(c.talkTail); c.talkTail = null; }
+    else {
+      c.talkStartedAt = elapsed(c);
+      send(c, { type: 'input_audio_buffer.clear' });
+      send(c, { type: 'response.cancel' });
+      if (c.agentSpeaking) send(c, { type: 'output_audio_buffer.clear' });
+    }
+    updateMic(c);
+    refreshMode(c);
+    renderNotice(c);
+  }
+  function askAgainAfterTap(c) {
+    if (manual && c.owesReply && !talking && !c.talkTail && lastSaidIsTheirs(c)) send(c, { type: 'response.create' });
+  }
+  function releaseTalk(c) {
+    if (!talking) return;
+    talking = false;
+    if (c) {
+      const tooShort = c.talkStartedAt == null || elapsed(c) - c.talkStartedAt < MIN_TALK_MS;
+      c.talkTail = setTimeout(() => {
+        c.talkTail = null;
+        if (c.phase === 'live') {
+          if (tooShort) { send(c, { type: 'input_audio_buffer.clear' }); c.talkStartedAt = null; askAgainAfterTap(c); }
+          else { send(c, { type: 'input_audio_buffer.commit' }); send(c, { type: 'response.create' }); }
+        }
+        c.lastActivity = now();
+        updateMic(c);
+      }, tooShort ? 0 : TALK_TAIL_MS);
+      refreshMode(c);
+    }
+    renderNotice(c);
+  }
+
+  // ---------- the buyer speaking and hanging up ----------
+  function speakingStarted(c, responseId) {
+    c.agentSpeaking = true;
+    c.lastActivity = now();
+    if (responseId) c.spoken.add(responseId);
+    clearTimeout(c.micTailTimer);
+    clearTimeout(c.cutInTimer);
+    c.micHold = false;
+    clearTimeout(c.speechWatchdog);
+    c.speechWatchdog = setTimeout(() => { if (c.agentSpeaking) speakingStopped(c, true); }, SPEECH_WATCHDOG_MS);
+    updateMic(c);
+    refreshMode(c);
+  }
+  function speakingStopped(c, immediate) {
+    if (!c.agentSpeaking) return;
+    c.agentSpeaking = false;
+    c.lastActivity = now();
+    clearTimeout(c.speechWatchdog);
+    if (!c.answered) answered(c);
+    refreshMode(c);
+    if (c.hangingUp) { hangUpSoon(c, HANGUP_TAIL_MS); return; }
+    // The server finished sending, not the speakers playing: hold the mic a moment so the room does not trigger it.
+    c.micHold = !immediate;
+    clearTimeout(c.micTailTimer);
+    if (c.micHold) c.micTailTimer = setTimeout(() => { c.micHold = false; updateMic(c); }, MIC_TAIL_MS);
+    updateMic(c);
+  }
+  // The opening line is over: from now on the student can talk.
+  function answered(c) {
+    if (c.answered) return;
+    c.answered = true;
+    clearTimeout(c.openingTimer);
+    c.lastActivity = now();
+    updateMic(c);
+    renderNotice(c);
+  }
+  function hangUpSoon(c, ms) {
+    clearTimeout(c.hangUpTimer);
+    c.hangUpTimer = setTimeout(() => endCall(c, true, c.closer || 'prospect'), ms);
+  }
+  function hangUpAfterSpeech(c, responseId, hasMessage, by) {
+    c.hangingUp = true;
+    c.closer = by;
+    updateMic(c);
+    if (c.agentSpeaking || (hasMessage && !c.spoken.has(responseId))) hangUpSoon(c, HANGUP_WATCHDOG_MS);
+    else hangUpSoon(c, hasMessage ? HANGUP_TAIL_MS : 0);
+  }
+
+  // ---------- a reply that does not come ----------
+  function watchForReply(c) {
+    clearTimeout(c.replyTimer);
+    c.replyTimer = setTimeout(() => {
+      if (c.phase !== 'live' || c.responseActive) return;
+      send(c, { type: 'response.create' });
+      c.replyTimer = setTimeout(() => {
+        if (c.phase === 'live' && !c.responseActive) fail(c, 'noAnswer');
+      }, REPLY_GIVE_UP_MS);
+    }, REPLY_NUDGE_MS);
+  }
+  function ignoreNoise(c) {
+    const t = c.byId.get(c.lastCommitted);
+    if (!t || t.speaker !== 'candidate' || c.turns[c.turns.length - 1] !== t) return;
+    c.ignored.add(t.id);
+    dropTurn(c, t);
+  }
+  function onResponseDone(c, response) {
+    c.responseActive = false;
+    c.lastActivity = now();
+    const id = response.id, status = response.status, output = Array.isArray(response.output) ? response.output : [];
+    const calls = output.filter(item => item.type === 'function_call');
+    const hasMessage = output.some(item => item.type === 'message');
+    calls.filter(item => item.name === 'wait_for_user' && item.call_id).forEach(item => {
+      send(c, { type: 'conversation.item.create', item: { type: 'function_call_output', call_id: item.call_id, output: '{}' } });
+    });
+    if (status !== 'completed' && !c.spoken.has(id)) {
+      c.closingResponse = null;
+      c.turns.filter(t => t.responseId === id).forEach(t => dropTurn(c, t)); // never said out loud
+    }
+    if (status === 'failed') {
+      const code = String((response.status_details && response.status_details.error && response.status_details.error.code) || '');
+      console.warn('[voice] response failed', code);
+      if (NO_CREDITS.test(code)) { fail(c, 'credits'); return; }
+      if (++c.failedResponses >= 2) { fail(c, 'noAnswer'); return; }
+      send(c, { type: 'response.create' });
+    }
+    if (status === 'completed') c.failedResponses = 0;
+    if (status === 'cancelled' && !c.spoken.has(id)) { c.owesReply = true; askAgainAfterTap(c); }
+    else if (c.spoken.has(id)) c.owesReply = false;
+    if (status === 'completed' && !hasMessage && calls.length && calls.every(item => item.name === 'wait_for_user')) {
+      ignoreNoise(c);
+      if (c.owesReply && !talking && !c.userSpeaking) {
+        c.owesReply = false;
+        if (lastSaidIsTheirs(c)) send(c, { type: 'response.create', response: { tool_choice: 'none' } });
+      }
+    }
+    if (status === 'completed' && !c.answered && !hasMessage) answered(c); // an opening with no words still opens the line
+    const closes = calls.some(item => item.name === 'end_call') || c.closingResponse === id;
+    c.closingResponse = null;
+    if (status === 'completed' && closes) hangUpAfterSpeech(c, id, hasMessage, 'prospect');
+  }
+  function onError(c, error) {
+    const code = String((error && (error.code || error.type)) || '');
+    console.warn('[voice]', code, error && error.message);
+    if (NO_CREDITS.test(code)) fail(c, 'credits');
+    else if (SESSION_OVER.test(code)) fail(c, 'network', true);
+  }
+
+  // ---------- Realtime events ----------
+  function onEvent(c, event) {
+    if (DEBUG) console.debug('[voice]', elapsed(c), event.type, event);
+    const type = event.type;
+    const isTheirTranscript = /^conversation\.item\.input_audio_transcription\./.test(type);
+    if (c.phase === 'ending' && type !== 'input_audio_buffer.committed' && !isTheirTranscript) return;
+    if (isTheirTranscript && c.ignored.has(event.item_id)) { c.pending.delete(event.item_id); drained(c); return; }
+    if (type === 'session.created') {
+      const detection = event.session && event.session.audio && event.session.audio.input && event.session.audio.input.turn_detection;
+      if (detection) c.autoDetection = detection;
+    } else if (type === 'input_audio_buffer.speech_started') {
+      if (manual) return;
+      c.userSpeaking = true;
+      c.lastActivity = now();
+      c.silenceNudged = c.silenceEnding = false;
+      turn(c, event.item_id, 'candidate');
+      clearTimeout(c.monologueTimer);
+      c.monologueTimer = setTimeout(() => cutIn(c), c.opts.monologueMs);
+      refreshMode(c);
+    } else if (type === 'input_audio_buffer.speech_stopped') {
+      c.userSpeaking = false;
+      c.lastActivity = now();
+      clearTimeout(c.monologueTimer);
+      refreshMode(c);
+    } else if (type === 'input_audio_buffer.committed') {
+      turn(c, event.item_id, 'candidate');
+      c.lastCommitted = event.item_id;
+      c.lastActivity = now();
+      c.silenceNudged = c.silenceEnding = false;
+      if (!talking) c.talkStartedAt = null;
+      c.pending.delete(FLUSH);
+      c.pending.add(event.item_id);
+      if (c.phase === 'live' && !c.cuttingIn) watchForReply(c);
+      c.cuttingIn = false;
+    } else if (type === 'conversation.item.input_audio_transcription.delta') {
+      const t = turn(c, event.item_id, 'candidate');
+      if (t.final || !event.delta) return;
+      t.text += event.delta;
+      show(c, t);
+    } else if (type === 'conversation.item.input_audio_transcription.completed') {
+      const t = turn(c, event.item_id, 'candidate');
+      if (event.transcript) t.text = event.transcript;
+      t.final = true;
+      c.pending.delete(event.item_id);
+      show(c, t);
+      drained(c);
+    } else if (type === 'conversation.item.input_audio_transcription.failed') {
+      console.warn('[voice] transcription failed', event.error && event.error.code);
+      c.pending.delete(event.item_id);
+      drained(c);
+    } else if (type === 'response.created') {
+      c.responseActive = true;
+      c.lastActivity = now();
+      clearTimeout(c.replyTimer);
+    } else if (type === 'response.output_item.added') {
+      if (event.item && event.item.type === 'message') turn(c, event.item.id, 'prospect').responseId = event.response_id;
+    } else if (type === 'response.output_audio_transcript.delta') {
+      const t = turn(c, event.item_id, 'prospect');
+      if (event.response_id) t.responseId = event.response_id;
+      if (t.final || !event.delta) return;
+      t.text += event.delta;
+      show(c, t);
+    } else if (type === 'response.output_audio_transcript.done') {
+      const t = turn(c, event.item_id, 'prospect');
+      if (event.transcript) t.text = event.transcript;
+      t.final = true;
+      show(c, t);
+      if (GOODBYE.test(t.text)) c.closingResponse = event.response_id;
+    } else if (type === 'output_audio_buffer.started') {
+      speakingStarted(c, event.response_id);
+    } else if (type === 'output_audio_buffer.stopped') {
+      speakingStopped(c, false);
+    } else if (type === 'output_audio_buffer.cleared') {
+      speakingStopped(c, true);
+    } else if (type === 'response.done') {
+      if (event.response) onResponseDone(c, event.response);
+    } else if (type === 'error') {
+      onError(c, event.error);
+    }
+  }
+
+  // The student has talked without a break for too long: end their turn and let the buyer cut in.
+  function cutIn(c) {
+    if (c.phase !== 'live' || !c.userSpeaking || manual || c.hangingUp) return;
+    c.cuttingIn = true;
+    c.micHold = true; // their voice would otherwise cancel the buyer's reply straight away
+    updateMic(c);
+    clearTimeout(c.cutInTimer);
+    c.cutInTimer = setTimeout(() => { c.micHold = false; updateMic(c); }, CUT_IN_HOLD_MS);
+    c.userSpeaking = false;
+    send(c, { type: 'input_audio_buffer.commit' });
+    system(c, SAY.monologue);
+    send(c, { type: 'response.create' });
+    watchForReply(c);
+    refreshMode(c);
+  }
+
+  // Once a second or so: silence on the line, and the end of the call.
+  function tick(c) {
+    if (c.phase !== 'live' || !c.answered || c.hangingUp || c.held) return;
+    if (!idle(c) || c.pending.size || c.talkTail) return;
+    const quiet = now() - c.lastActivity;
+    if (quiet < c.opts.silenceMs) return;
+    c.lastActivity = now();
+    if (!c.silenceNudged) { c.silenceNudged = true; ask(c, SAY.quiet); }
+    else if (!c.silenceEnding) { c.silenceEnding = true; ask(c, SAY.silent); }
+    else endCall(c, true, 'prospect'); // they said goodbye without hanging up
+  }
+
+  // ---------- connecting ----------
+  function classify(error) {
+    if (error && error.problem) return error.problem;
+    const name = error && error.name;
+    return name === 'AbortError' || name === 'TypeError' || name === 'TimeoutError' ? 'network' : 'server';
+  }
+  function micProblem(error) {
+    const name = error && error.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') return 'micDenied';
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'micMissing';
+    if (name === 'NotReadableError') return 'micBusy';
+    return 'micLost';
+  }
+  const problemError = problem => Object.assign(new Error(problem), { problem });
+
+  async function request(link, url, options, read) {
+    const timeout = new AbortController();
+    const abort = () => timeout.abort();
+    const timer = setTimeout(abort, REQUEST_MS);
+    link.abort.signal.addEventListener('abort', abort, { once: true });
+    try {
+      return await read(await fetch(url, { ...options, signal: timeout.signal }));
+    } finally {
+      clearTimeout(timer);
+      link.abort.signal.removeEventListener('abort', abort);
+    }
+  }
+  async function getToken(c, link) {
+    return request(link, `${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}`, { method: 'POST' }, async response => {
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 503 && body.code === 'not_configured') throw problemError('notConfigured');
+      if (response.ok && typeof body.value === 'string') return body.value;
+      if (body.code === 'no_credits') throw problemError('credits');
+      if (response.status === 429) throw problemError('busy');
+      if (response.status === 403) throw problemError('origin');
+      if (response.status === 404) throw problemError('noServer'); // a static server with no api/
+      console.warn('[voice] session answered', response.status, body.code);
+      throw problemError('server');
+    });
+  }
+  function closeTransport(link) {
+    clearTimeout(link.connectTimer);
+    clearTimeout(link.graceTimer);
+    if (link.channel) { link.channel.onopen = link.channel.onmessage = link.channel.onclose = link.channel.onerror = null; try { link.channel.close(); } catch (error) {} }
+    if (link.pc) { link.pc.ontrack = link.pc.onconnectionstatechange = null; try { link.pc.close(); } catch (error) {} }
+  }
+  function releaseMedia(link) {
+    link.closed = true;
+    link.abort.abort();
+    cancelAnimationFrame(link.raf);
+    if (link.track) link.track.onended = null;
+    if (link.stream) link.stream.getTracks().forEach(track => track.stop());
+    if (link.audio) { link.audio.pause(); link.audio.srcObject = null; }
+    if (link.ctx) link.ctx.close().catch(() => {});
+  }
+  function clearCallTimers(c) {
+    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.wrapTimer, c.endTimer, c.retryTimer, c.hangUpTimer, c.talkTail, c.openingTimer, c.pickupTimer].forEach(clearTimeout);
+    clearInterval(c.ticker);
+    c.talkTail = null;
+  }
+  function linkLost(c, link) {
+    if (c.link !== link || link.closed) return;
+    fail(c, 'network', c.phase === 'live');
+  }
+
+  async function openLink(c) {
+    const link = { abort: new AbortController(), closed: false };
+    c.link = link;
+    const alive = () => call === c && c.link === link && !link.closed;
+    renderNotice(c);
+    try {
+      if (!window.RTCPeerConnection) throw problemError('unsupported');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw problemError('insecure');
+      const token = await getToken(c, link);
+      if (!alive()) return;
+
+      const promptTimer = setTimeout(() => { if (alive()) { c.waitingForMic = true; renderNotice(c); } }, MIC_PROMPT_MS);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .catch(error => { throw problemError(micProblem(error)); })
+        .finally(() => clearTimeout(promptTimer));
+      c.waitingForMic = false;
+      if (!alive()) { stream.getTracks().forEach(track => track.stop()); return; }
+      renderNotice(c);
+      link.stream = stream;
+      link.track = stream.getAudioTracks()[0];
+      link.track.enabled = false;
+      link.track.onended = () => { if (alive() && c.phase !== 'ending') fail(c, 'micLost'); };
+
+      try {
+        link.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        link.ctx.resume().catch(() => {});
+      } catch (error) { link.ctx = null; }
+      const mic = listen(link, stream);
+      link.micAnalyser = mic.analyser;
+      link.micData = mic.data;
+
+      const pc = link.pc = new RTCPeerConnection();
+      link.audio = new Audio();
+      link.audio.autoplay = true;
+      link.audio.muted = c.held;
+      pc.ontrack = event => {
+        if (!alive() || link.audio.srcObject) return;
+        link.audio.srcObject = event.streams[0];
+        const remote = listen(link, event.streams[0]);
+        link.remoteAnalyser = remote.analyser;
+        link.remoteData = remote.data;
+        link.audio.play().catch(error => {
+          if (error.name !== 'NotAllowedError' || !alive()) return;
+          c.audioBlocked = true;
+          renderNotice(c);
+        });
+      };
+      pc.onconnectionstatechange = () => {
+        const state = pc.connectionState;
+        if (state === 'connected') { clearTimeout(link.graceTimer); link.graceTimer = null; }
+        else if (state === 'failed') linkLost(c, link);
+        else if (state === 'disconnected' && !link.graceTimer) link.graceTimer = setTimeout(() => linkLost(c, link), LINK_GRACE_MS);
+      };
+      pc.addTrack(link.track, stream);
+
+      const channel = link.channel = pc.createDataChannel('oai-events');
+      channel.onopen = () => {
+        if (!alive()) return;
+        clearTimeout(link.connectTimer);
+        goLive(c, link);
+      };
+      channel.onmessage = event => {
+        if (!alive() && !c.draining) return;
+        let parsed;
+        try { parsed = JSON.parse(event.data); } catch (error) { return; }
+        try { onEvent(c, parsed); } catch (error) { console.warn('[voice] event not handled', parsed.type, error); }
+      };
+      channel.onclose = () => {
+        if (c.draining) finish(c);
+        else linkLost(c, link);
+      };
+      channel.onerror = event => console.warn('[voice] data channel error', event && event.error);
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      if (!alive()) return;
+      const sdp = await request(link, 'https://api.openai.com/v1/realtime/calls', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/sdp' },
+        body: offer.sdp,
+      }, async response => {
+        if (response.ok) return response.text();
+        console.warn('[voice] calls answered', response.status);
+        throw problemError(response.status === 429 ? 'busy' : 'server');
+      });
+      if (!alive()) return;
+      await pc.setRemoteDescription({ type: 'answer', sdp });
+      if (!alive()) return;
+      link.connectTimer = setTimeout(() => { if (alive() && c.phase !== 'live') fail(c, 'network'); }, CONNECT_MS);
+    } catch (error) {
+      c.waitingForMic = false;
+      if (!alive()) return;
+      if (!(error && error.problem)) console.warn('[voice] could not connect', error);
+      fail(c, classify(error));
+    }
+  }
+
+  function goLive(c, link) {
+    c.phase = 'live';
+    sendStartupSettings(c);
+    if (c.everLive) {
+      sendHistory(c);
+      // The drop left the student's last line unanswered, or the buyer never got to pick up properly.
+      if (lastSaidIsTheirs(c) || !c.answered) { send(c, { type: 'response.create' }); watchForReply(c); }
+      emit(c, 'phase', 'live');
+    }
+    updateMic(c);
+    if (link.ctx && link.ctx.state === 'suspended') link.ctx.resume().catch(() => {});
+    levels(c, link);
+    renderNotice(c);
+    if (!c.everLive) {
+      // The phone rings a little longer, then they pick up and speak first.
+      const wait = Math.max(0, c.opts.ringMinMs - (now() - c.dialedAt));
+      c.pickupTimer = setTimeout(() => pickUp(c), wait);
+    } else armTimers(c);
+  }
+
+  function pickUp(c) {
+    if (call !== c || c.phase !== 'live' || c.everLive) return;
+    c.everLive = true;
+    c.startedAt = now();
+    c.startedAtIso = new Date().toISOString();
+    c.lastActivity = now();
+    send(c, { type: 'response.create' });
+    c.openingTimer = setTimeout(() => { if (!c.answered && !c.responseActive && !c.agentSpeaking) fail(c, 'noAnswer'); else answered(c); }, OPENING_GIVE_UP_MS);
+    c.ticker = setInterval(() => tick(c), TICK_MS);
+    armTimers(c);
+    emit(c, 'pickup', { startedAt: c.startedAtIso });
+    emit(c, 'phase', 'live');
+  }
+
+  // Armed on every connection, so a late retry still gets some time.
+  function armTimers(c) {
+    const left = Math.max(MIN_AFTER_RETRY_MS, c.opts.maxMs - elapsed(c));
+    clearTimeout(c.wrapTimer);
+    clearTimeout(c.endTimer);
+    c.wrapTimer = setTimeout(() => { if (c.phase === 'live' && !c.hangingUp) { c.timeUp = true; ask(c, SAY.wrap); } }, Math.max(0, left - (c.opts.maxMs - c.opts.wrapMs)));
+    c.endTimer = setTimeout(() => {
+      if (c.phase !== 'live') return;
+      c.timeUp = true;
+      if (c.agentSpeaking) hangUpAfterSpeech(c, null, true, 'timeout');
+      else endCall(c, true, 'timeout');
+    }, left);
+  }
+
+  // Before pick-up every problem is unavailable(): the screen plays the scripted call. After it, the call stays open.
+  function fail(c, problem, canAutoRetry) {
+    if (call !== c || c.phase === 'ending' || c.phase === 'failed') return;
+    if (!c.everLive) { giveUp(c, problem); return; }
+    if (c.hangingUp || c.closingResponse) { endCall(c, true, c.closer || 'prospect'); return; }
+    if (talking) { talking = false; clearTimeout(c.talkTail); c.talkTail = null; }
+    const link = c.link;
+    if (link) { releaseMedia(link); closeTransport(link); c.link = null; }
+    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.hangUpTimer].forEach(clearTimeout);
+    c.responseActive = c.hangingUp = c.micHold = c.audioBlocked = c.owesReply = c.cuttingIn = false;
+    c.failedResponses = 0;
+    c.talkStartedAt = null;
+    c.pending.clear();
+    goQuiet(c);
+    if (canAutoRetry && !c.autoRetried) {
+      c.autoRetried = true;
+      c.phase = 'reconnecting';
+      emit(c, 'phase', 'reconnecting');
+      renderNotice(c);
+      c.retryTimer = setTimeout(() => { if (call === c && c.phase === 'reconnecting') { c.phase = 'connecting'; openLink(c); } }, RETRY_MS);
+      return;
+    }
+    c.phase = 'failed';
+    c.problem = PROBLEM[problem] || PROBLEM.server;
+    c.problemKind = problem;
+    emit(c, 'phase', 'failed', { problem });
+    renderNotice(c);
+  }
+
+  function giveUp(c, problem) {
+    if (c.link) { releaseMedia(c.link); closeTransport(c.link); c.link = null; }
+    clearCallTimers(c);
+    c.phase = 'ending';
+    c.ended = true; // no call happened: no ended()
+    if (call === c) call = null;
+    emit(c, 'unavailable', problem);
+  }
+
+  function retry(c) {
+    if (call !== c || c.phase !== 'failed') return;
+    c.phase = 'connecting';
+    emit(c, 'phase', 'connecting');
+    openLink(c);
+  }
+
+  // ---------- ending ----------
+  function endCall(c, drain, by) {
+    if (c.ended || c.phase === 'ending') return;
+    if (!c.everLive) { giveUp(c, 'cancelled'); return; }
+    c.endedBy = by === 'candidate' && c.phase !== 'live' ? 'error' : by; // hanging up a broken line
+    const link = c.link;
+    const channelOpen = !!(link && link.channel && link.channel.readyState === 'open');
+    if (drain && channelOpen && (c.userSpeaking || talking || c.talkTail)) {
+      c.pending.add(FLUSH);
+      send(c, { type: 'input_audio_buffer.commit' });
+    }
+    if (c.responseActive && !c.hangingUp) {
+      if (channelOpen) send(c, { type: 'response.cancel' });
+      c.turns.filter(t => t.responseId && !c.spoken.has(t.responseId)).forEach(t => dropTurn(c, t));
+    }
+    c.durationMs = elapsed(c);
+    c.phase = 'ending';
+    talking = false;
+    clearCallTimers(c);
+    if (call === c) call = null;
+    if (link) { releaseMedia(link); link.closed = true; }
+    goQuiet(c);
+    emit(c, 'notice', null);
+    emit(c, 'phase', 'ending', { endedBy: c.endedBy });
+    if (drain && channelOpen && c.pending.size) {
+      c.draining = true;
+      c.drainTimer = setTimeout(() => finish(c), DRAIN_MS);
+    } else finish(c);
+  }
+  function drained(c) { if (c.draining && !c.pending.size) finish(c); }
+  function finish(c) {
+    if (c.ended) return;
+    c.ended = true;
+    c.draining = false;
+    clearTimeout(c.drainTimer);
+    if (c.link) { closeTransport(c.link); c.link = null; }
+    emit(c, 'ended', { turns: finalTurns(c), endedBy: c.endedBy, durationMs: c.durationMs, startedAt: c.startedAtIso });
+  }
+
+  // ---------- public ----------
+  function start(options) {
+    if (call) endCall(call, false, 'candidate');
+    talking = false;
+    const opts = Object.assign({ endpoint: '/api/realtime-session' }, DEFAULTS, options || {});
+    const c = {
+      prospect: String(opts.prospect || ''), opts, on: opts.on || {},
+      dialedAt: now(), startedAt: now(), startedAtIso: null, durationMs: 0, endedBy: null, closer: null,
+      turns: [], byId: new Map(), pending: new Set(), spoken: new Set(), ignored: new Set(),
+      phase: 'connecting', mode: 'idle', link: null, everLive: false, autoRetried: false, failedResponses: 0,
+      agentSpeaking: false, userSpeaking: false, responseActive: false, micHold: false, hangingUp: false,
+      audioBlocked: false, waitingForMic: false, talkStartedAt: null, closingResponse: null, answered: false,
+      lastCommitted: null, owesReply: false, draining: false, ended: false, muted: !!opts.muted, held: false,
+      lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
+    };
+    call = c;
+    openLink(c);
+    return {
+      hangUp: () => { if (c.phase === 'ending' || c.ended) return; c.hangingUp ? endCall(c, true, c.closer || 'prospect') : endCall(c, true, 'candidate'); },
+      cancel: () => { if (!c.everLive && !c.ended) giveUp(c, 'cancelled'); },
+      setMuted: on => { c.muted = !!on; if (c.muted && talking) releaseTalk(c); updateMic(c); },
+      setHeld: on => {
+        on = !!on;
+        if (on === c.held || c.ended) return;
+        c.held = on;
+        if (on) { c.heldAt = now(); if (talking) releaseTalk(c); }
+        if (c.link && c.link.audio) c.link.audio.muted = on;
+        updateMic(c);
+        refreshMode(c);
+        if (!on) {
+          const secs = Math.round((now() - c.heldAt) / 1000);
+          c.lastActivity = now();
+          if (secs * 1000 >= HOLD_NOTICE_MS && c.phase === 'live' && c.answered && !c.hangingUp) ask(c, SAY.held(secs));
+        }
+      },
+      retry: () => retry(c),
+      unlockAudio: () => unlockAudio(c),
+      transcript: () => finalTurns(c),
+      get phase() { return c.phase; },
+      get live() { return c.everLive && !c.ended; },
+    };
+  }
+
+  // ---------- keys: hold T to talk (any time), Shift+T back to automatic ----------
+  const isTyping = target => !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ''));
+  document.addEventListener('keydown', e => {
+    if (!call || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
+    unlockAudio(call);
+    if ((e.key || '').toLowerCase() !== 't') return;
+    e.preventDefault();
+    if (e.repeat && (talking || !manual)) return;
+    if (e.shiftKey) { setManual(call, false); return; }
+    setManual(call, true);
+    pressTalk(call);
+  });
+  document.addEventListener('keyup', e => { if ((e.key || '').toLowerCase() === 't') releaseTalk(call); });
+  window.addEventListener('blur', () => releaseTalk(call));
+  document.addEventListener('pointerdown', () => { if (call) unlockAudio(call); });
+  window.addEventListener('offline', () => {
+    const c = call, link = c && c.link;
+    if (c && c.phase === 'live' && link && !link.graceTimer) link.graceTimer = setTimeout(() => linkLost(c, link), LINK_GRACE_MS);
+  });
+  window.addEventListener('online', () => {
+    if (!call) return;
+    if (call.phase === 'failed' && call.problemKind === 'network') retry(call);
+    const link = call.link;
+    if (link && link.graceTimer && link.pc && link.pc.connectionState === 'connected') { clearTimeout(link.graceTimer); link.graceTimer = null; }
+  });
+  window.addEventListener('pagehide', () => { if (call) endCall(call, false, 'candidate'); });
+
+  window.MAYBE_VOICE = {
+    start,
+    supported: () => !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+    get active() { return !!call; },
+  };
+})();
