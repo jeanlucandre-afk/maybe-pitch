@@ -74,6 +74,7 @@ function page({ search = '?engine=live', session = { status: 200, body: { sdp: '
     navigator: { mediaDevices: { getUserMedia: async () => { if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); return { kind: 'mic', getAudioTracks: () => [track], getTracks: () => [track] }; } } },
     fetch: async (url, init) => {
       fetches.push({ url, body: init && init.body ? JSON.parse(init.body) : null });
+      if (String(url).startsWith('/api/live-session') && session === 'hang') return new Promise((_, no) => init.signal.addEventListener('abort', () => no(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
       if (String(url).startsWith('/api/live-session')) return reply(session);
       if (String(url).startsWith('/api/realtime-session')) return reply({ status: 200, body: { value: 'ek_test' } });
       throw new TypeError('network');
@@ -176,9 +177,9 @@ describe('GPT-Live engine (buyer-live.js)', () => {
   it('hangs up for the buyer once the goodbye has been said and the line is quiet', async () => {
     const { p } = await connected();
     await p.student('Great, I will send the invite.', 1500);
-    await p.buyer('Thanks. Bye.', 700);
-    assert.equal(p.of('ended').length, 0, 'not while it still sounds');
-    await p.clock.advance(2500);
+    await p.buyer('Thanks. Bye.', 2000);
+    assert.equal(p.of('ended').length, 0, 'not while it still sounds (the words came 2 s ago)');
+    await p.clock.advance(4500);
     const [d] = p.of('ended')[0];
     assert.equal(d.endedBy, 'prospect');
     assert.equal(d.turns.pop().text, 'Thanks. Bye.');
@@ -194,24 +195,41 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.equal(p.of('ended').length, 0);
     await p.student('Can I book you a demo?', 1500);
     await p.buyer('I need to get back to it. Send me an email.', 1500);
-    await p.clock.advance(2500);
+    await p.clock.advance(4500);
     assert.equal(p.of('ended')[0][0].endedBy, 'prospect');
   });
 
-  it('an ending sentence said in pieces over the student\'s words still hangs up', async () => {
+  for (const [last, hangs] of [[' email.', true], [' in writing first?', false]]) {
+    it(`a sentence said in pieces over the student's words: "Send / me an /${last}" ${hangs ? 'hangs up' : 'does not hang up'}`, async () => {
+      const { p } = await connected();
+      p.state.micLevel = 0.1;
+      await p.server({ type: 'session.input_transcript.delta', delta: ' So let me tell you all about it', start_ms: 3000 });
+      await p.clock.advance(500);
+      await p.server({ type: 'session.output_transcript.delta', delta: ' Send', start_ms: 3600 });
+      await p.server({ type: 'session.input_transcript.delta', delta: ' and the team', start_ms: 3800 });
+      await p.server({ type: 'session.output_transcript.delta', delta: ' me an', start_ms: 4000 });
+      await p.server({ type: 'session.input_transcript.delta', delta: ' behind it', start_ms: 4300 });
+      await p.server({ type: 'session.output_transcript.delta', delta: last, start_ms: 4600 });
+      p.state.micLevel = 0;
+      await p.clock.advance(4500);
+      assert.equal(p.of('ended').length, hangs ? 1 : 0);
+    });
+  }
+
+  it('a closing phrase the buyer goes on from is not the end ("Sure, send me something." … "Actually, wait. What does it cost?")', async () => {
     const { p } = await connected();
-    p.state.micLevel = 0.1;
-    await p.server({ type: 'session.input_transcript.delta', delta: ' So let me tell you all about it', start_ms: 3000 });
-    await p.clock.advance(500);
-    await p.server({ type: 'session.output_transcript.delta', delta: ' Send', start_ms: 3600 });
-    await p.server({ type: 'session.input_transcript.delta', delta: ' and the team', start_ms: 3800 });
-    await p.server({ type: 'session.output_transcript.delta', delta: ' me something', start_ms: 4000 });
-    await p.server({ type: 'session.input_transcript.delta', delta: ' behind it', start_ms: 4300 });
-    await p.server({ type: 'session.output_transcript.delta', delta: ' short.', start_ms: 4600 });
-    p.state.micLevel = 0;
-    await p.clock.advance(2500);
-    assert.equal(p.of('ended').length, 1);
-    assert.equal(p.of('ended')[0][0].endedBy, 'prospect');
+    await p.student('I can send you something.', 1500);
+    p.state.remoteLevel = 0.1;
+    await p.server({ type: 'session.output_transcript.delta', delta: ' Sure, send me something.' });
+    await p.clock.advance(800);
+    p.state.remoteLevel = 0;
+    await p.clock.advance(1000);
+    p.state.remoteLevel = 0.1;
+    await p.server({ type: 'session.output_transcript.delta', delta: ' Actually, wait. What does it cost?' });
+    await p.clock.advance(1500);
+    p.state.remoteLevel = 0;
+    await p.clock.advance(5000);
+    assert.equal(p.of('ended').length, 0);
   });
 
   it('silence: asks if the rep is still there, then the ending sentence, then the line closes', async () => {
@@ -220,7 +238,7 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.match(p.told()[0], /still there/);
     await p.clock.advance(12200);
     assert.match(p.told()[1], /ending sentence/);
-    await p.clock.advance(10500);
+    await p.clock.advance(12500);
     const [d] = p.of('ended')[0];
     assert.equal(d.endedBy, 'prospect');
     assert.equal(d.cues.silence, true);
@@ -271,6 +289,8 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     await p.student('Hi Jonas.', 1000);
     call.hangUp();
     call.hangUp();
+    assert.equal(p.of('phase').pop()[0], 'ending', 'the screen hears at once');
+    await p.clock.advance(2000);
     assert.equal(p.of('ended').length, 1);
     assert.equal(p.of('ended')[0][0].endedBy, 'candidate');
     assert.equal(p.of('ended')[0][0].turns.length, 2);
@@ -309,6 +329,39 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.equal(denied.fetches.filter((f) => /realtime-session/.test(f.url)).length, 0);
   });
 
+  it('a GPT-Live that does not answer in time: the dial goes on with Realtime, not the script', async () => {
+    const p = page({ withRealtime: true, session: 'hang' });
+    p.start();
+    await flush(20);
+    await p.clock.advance(10500);
+    await flush(60);
+    assert.deepEqual(p.fetches.map((f) => f.url), ['/api/live-session?prospect=jonas', '/api/realtime-session?prospect=jonas']);
+  });
+
+  it('the student\'s last words, arriving after the hang-up, are in the report', async () => {
+    const { p, call } = await connected();
+    p.state.micLevel = 0.1;
+    await p.clock.advance(1500);
+    p.state.micLevel = 0;
+    call.hangUp();
+    await p.clock.advance(1000);
+    await p.server({ type: 'session.input_transcript.delta', delta: ' Thanks, bye.' });
+    await p.clock.advance(1500);
+    const [d] = p.of('ended')[0];
+    assert.deepEqual(d.turns.map((t) => t.text), ['Kranich Studio, Jonas speaking.', 'Thanks, bye.']);
+    assert.equal(d.endedBy, 'candidate');
+  });
+
+  it('nobody hears the student before the pick-up', async () => {
+    const p = page();
+    p.start();
+    await p.open();
+    assert.equal(p.track.enabled, false);
+    p.state.remoteLevel = 0.1;
+    await p.clock.advance(200);
+    assert.equal(p.track.enabled, true);
+  });
+
   it('the switch: GPT-Live by default and with ?engine=live; ?engine=realtime keeps Realtime', async () => {
     for (const search of ['?engine=live', '']) {
       const live = page({ search, withRealtime: true });
@@ -323,13 +376,29 @@ describe('GPT-Live engine (buyer-live.js)', () => {
   });
 
   it('the goodbyes that close a call', async () => {
-    for (const bye of ['Cheers.', 'Thanks. Bye.', 'Talk then.', 'Perfect, thanks, talk to you Friday.', 'Have a good one!', 'Sure, send it. Bye for now.']) {
+    for (const bye of ['Cheers.', 'Thanks. Bye.', 'Talk then.', 'Perfect, thanks, talk to you Friday.', 'Have a good one!', 'Sure, send it. Bye for now.', 'Thank you. Chat soon.']) {
       const { p } = await connected();
       await p.buyer(bye, 600);
-      await p.clock.advance(2500);
+      await p.clock.advance(4500);
       assert.equal(p.of('ended').length, 1, bye);
     }
   });
+
+  it('the rep said goodbye and the buyer answered in a few words: hang up; "thanks" mid-call is not a goodbye', async () => {
+    for (const [rep, buyer] of [['Got it, thanks.', 'What else?'], ['Okay, thank you Jonas.', 'Go on.'], ['Thanks. Before I show you anything, how do you plan today?', 'Google Sheets.'], ['That sounds painful. Thanks.', 'Maybe.']]) {
+      const { p } = await connected();
+      await p.student(rep, 1500);
+      await p.buyer(buyer, 600);
+      await p.clock.advance(4500);
+      assert.equal(p.of('ended').length, 0, `${rep} / ${buyer}`);
+    }
+    const { p } = await connected();
+    await p.student('Great. I will send the invite. Bye, Tom', 1500);
+    await p.buyer('Lovely, thank you.', 600);
+    await p.clock.advance(4500);
+    assert.equal(p.of('ended').length, 1);
+  });
+
 });
 
 describe('api/live-session', () => {

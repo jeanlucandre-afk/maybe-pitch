@@ -20,7 +20,7 @@
   const ENGINE = (params.get('engine') || ENGINE_DEFAULT).toLowerCase() === 'live' ? 'live' : 'realtime';
   const DEBUG = params.has('voicedebug');
 
-  const REQUEST_MS = 20000, CONNECT_MS = 15000, LINK_GRACE_MS = 6000, RETRY_MS = 600, OPENING_GIVE_UP_MS = 12000, MIC_PROMPT_MS = 700;
+  const REQUEST_MS = 10000, CONNECT_MS = 12000, LINK_GRACE_MS = 6000, RETRY_MS = 600, OPENING_GIVE_UP_MS = 12000, MIC_PROMPT_MS = 700;
   const TICK_MS = 50, HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000;
   // Sound: the buyer is speaking while the speakers carry more than the line's hiss (about 0.01); the student while the
   // microphone carries a voice above the room's own noise. HANG_MS bridges the gaps between words.
@@ -31,11 +31,16 @@
   const HANGUP_WORDS_MS = 900, HANGUP_QUIET_MS = 1300, HANGUP_MAX_MS = 15000;
   const MONOLOGUE_GAP_MS = 1500; // a student "talking without a break": no pause longer than this
   const SILENT_END_MS = 10000; // after the last silence nudge, the page hangs up if the buyer did not
+  const DRAIN_MS = 1800; // after hanging up, the last words still on their way
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   const DEFAULTS = { endpoint: '/api/live-session', wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
 
   // A buyer's last words that close the call ("Cheers." ended a test call that then never hung up, 17 Dec).
-  const GOODBYE = /\b(good ?bye|bye(?:-bye| now| for now)?|cheers|take care|ciao|tsch(?:ü|u)ss|talk (?:to you )?(?:then|soon|later|on \w+|friday|tuesday|thursday|next week)|speak soon|see you(?: \w+)?|have a (?:good|great|nice) (?:one|day|evening|weekend))\b[.!]*\s*$/i;
+  const GOODBYE = /\b(good ?bye|bye(?:-bye| now| for now)?|cheers|take care|ciao|tsch(?:ü|u)ss|(?:talk|speak|chat) (?:to you )?(?:then|soon|later|on \w+|friday|tuesday|thursday|next week)|see you(?: \w+)?|have a (?:good|great|nice) (?:one|day|evening|weekend))\b[.!]*\s*$/i;
+  // The rep said goodbye ("Great, I will send the invite. Bye, Tom") and the buyer answered in a few words, not a question:
+  // the call is over. A bare "thanks" is not a goodbye ("Got it, thanks." / "What else?" went on, review 17 Dec).
+  const REP_CLOSE = /\b(bye|good ?bye|talk soon|speak soon|see you(?: \w+)?|take care|have a (?:good|great|nice) \w+)\b[\s,]*(?:\w+)?[.!]*\s*$/i;
+  const SHORT_REPLY_WORDS = 6;
   const ENDING = /\b(send me an email|send me something(?: short)?|i need to get back to it)\b[.!]*\s*$/i;
   const WORDS = /[\p{L}\p{N}]/u;
 
@@ -124,8 +129,10 @@
     const theirs = c[other];
     let t = c[key];
     const theyCameBetween = t && theirs && WORDS.test(theirs.text) && theirs.atMs > t.atMs && theirs.atMs <= at;
+    if (speaker === 'prospect' && c.closingTurn && WORDS.test(delta) && !c.hangingUp) { c.closingTurn = null; c.closingAt = 0; } // they went on: read it again when they stop
     if (!t || theyCameBetween || (t.final && !(theirs && theirs.atMs > at) && now() - t.lastWordAt > TURN_IDLE_MS)) {
       if (theirs && !theirs.final && WORDS.test(delta) && (theirs.endMs == null || theirs.endMs <= at)) closeTurn(c, theirs); // the other one has finished
+      if (t && !t.final) closeTurn(c, t);
       t = c[key] = openTurn(c, speaker, at);
       if (speaker === 'prospect') { t.latencyMs = c.pendingLatency; c.pendingLatency = null; }
     }
@@ -153,7 +160,9 @@
   function checkClosing(c, t) {
     const recent = c.turns.filter(x => x.speaker === 'prospect' && (x === t || now() - x.lastWordAt < CLOSING_WINDOW_MS));
     const text = recent.map(x => x.text).join(' ').replace(/\s+/g, ' ').trim();
-    if (!(GOODBYE.test(text) || ENDING.test(text))) return;
+    const before = c.turns.filter(x => x.speaker === 'candidate' && x.atMs <= t.atMs && WORDS.test(x.text)).pop();
+    const repClosed = !!before && REP_CLOSE.test(before.text.replace(/\s+/g, ' ').trim()) && !/\?/.test(t.text) && t.text.trim().split(/\s+/).length <= SHORT_REPLY_WORDS;
+    if (!(GOODBYE.test(text) || ENDING.test(text) || repClosed)) return;
     if (!c.closingTurn) note(c, 'closing', { text: text.slice(-80) });
     c.closingTurn = t;
     c.closingAt = c.closingAt || now();
@@ -181,7 +190,7 @@
   function updateMic(c) {
     const track = c.link && c.link.track;
     if (!track) return;
-    track.enabled = (c.phase === 'live') && !c.muted && !c.held && !c.hangingUp && (!c.manual || c.talking);
+    track.enabled = c.phase === 'live' && c.everLive && !c.muted && !c.held && !c.hangingUp && (!c.manual || c.talking); // as on Realtime: nobody hears you before the pick-up
   }
   function refreshMode(c) {
     if (c.ended) return;
@@ -282,7 +291,7 @@
       case 'session.closed':
         if (event.usage && typeof event.usage.seconds === 'number') c.usageSeconds[c.links] = event.usage.seconds;
         note(c, 'session.closed', { reason: event.reason });
-        if (c.phase === 'live' && !c.hangingUp) fail(c, event.reason === 'content' ? 'server' : 'network', true);
+        if (c.phase === 'live' && !c.hangingUp && !c.ended) fail(c, event.reason === 'content' ? 'server' : 'network', true);
         break;
       case 'error': {
         const e = event.error || {};
@@ -408,9 +417,11 @@
       const channel = link.channel = pc.createDataChannel('oai-events');
       channel.onopen = () => { if (alive()) { clearTimeout(link.connectTimer); goLive(c, link); } };
       channel.onmessage = event => {
-        if (!alive()) return;
+        const draining = c.drainLink === link && !c.ended;
+        if (!alive() && !draining) return;
         let parsed;
         try { parsed = JSON.parse(event.data); } catch (error) { return; }
+        if (draining && !/^session\.(input|output)_transcript\.delta$|^session\.(closed|usage\.updated)$/.test(parsed.type)) return;
         try { onEvent(c, parsed); } catch (error) { console.warn('[voice-live] event not handled', parsed.type, error); }
       };
       channel.onclose = () => { if (c.phase !== 'ending') linkLost(c, link); };
@@ -460,6 +471,7 @@
     c.lastActivity = now();
     c.turns.forEach(t => { t.atMs = Math.max(0, t.atMs - base); if (t.endMs != null) t.endMs = Math.max(0, t.endMs - base); });
     note(c, 'pickup');
+    updateMic(c);
     armTimers(c);
     emit(c, 'pickup', { startedAt: c.startedAtIso, buyerVersion: c.buyerVersion });
     if (c.link && c.link.remoteStream) emit(c, 'media', { mic: c.link.stream, remote: c.link.remoteStream });
@@ -477,12 +489,22 @@
       note(c, 'wrap');
       instruct(c, SAY.wrap);
     }, Math.max(0, left - (c.opts.maxMs - c.opts.wrapMs)));
-    c.endTimer = setTimeout(() => { if (c.phase === 'live') { c.timeUp = true; endCall(c, 'timeout'); } }, left);
+    let waited = 0;
+    const timeUp = () => {
+      if (c.phase !== 'live') return;
+      c.timeUp = true;
+      if (c.buyerOn && waited++ < 10) { c.endTimer = setTimeout(timeUp, 1000); return; } // not mid-word: up to 10 s more
+      endCall(c, 'timeout');
+    };
+    c.endTimer = setTimeout(timeUp, left);
   }
 
   // Before pick-up every problem is unavailable(): the screen plays the scripted call. After it, the call reconnects once.
   function fail(c, problem, canAutoRetry) {
     if (current !== c || c.phase === 'ending' || c.phase === 'failed') return;
+    // Before the pick-up, a GPT-Live that answers too slowly or never connects, on a computer that is online, is GPT-Live's
+    // problem, not the network's: 'slow', so the dial goes on with Realtime (review 17 Dec).
+    if (!c.everLive && problem === 'network' && !(navigator && navigator.onLine === false)) problem = 'slow';
     if (!c.everLive) { giveUp(c, problem); return; }
     if (c.closingTurn) { endCall(c, 'prospect'); return; }
     const link = c.link;
@@ -537,7 +559,9 @@
     if (link) {
       send(c, { type: 'session.close' });
       releaseMedia(link);
-      setTimeout(() => closeTransport(link), 1500); // the close reaches OpenAI before the line goes
+      // The student's last words arrive about 1.3 s late: they still count for DRAIN_MS (call.js waits 3.5 s for the turns).
+      c.drainLink = link;
+      c.drainTimer = setTimeout(() => { c.drainLink = null; closeTransport(link); finish(c); }, DRAIN_MS);
     }
     c.link = null;
     if (current === c) current = null;
@@ -546,11 +570,14 @@
     emit(c, 'level', 0);
     emit(c, 'notice', null);
     emit(c, 'phase', 'ending', { endedBy: c.endedBy });
-    finish(c);
+    if (!link) finish(c);
   }
   function finish(c) {
     if (c.ended) return;
     c.ended = true;
+    clearTimeout(c.drainTimer);
+    if (c.outTurn) closeTurn(c, c.outTurn);
+    if (c.inTurn) closeTurn(c, c.inTurn);
     const seconds = Object.values(c.usageSeconds).reduce((a, b) => a + b, 0);
     c.quality.usage = { seconds, model: 'gpt-live-1.1' };
     const all = c.latencies.slice().sort((a, b) => a - b);
@@ -629,7 +656,7 @@
 
   // GPT-Live could not start (its service, not the student's microphone or network): the same dial goes on with Realtime,
   // and only if that fails too does the screen play the script. One handle for the call screen, whichever engine answered.
-  const TRY_REALTIME = new Set(['server', 'noServer', 'noAnswer', 'busy']);
+  const TRY_REALTIME = new Set(['server', 'noServer', 'noAnswer', 'busy', 'slow']);
   function startWithFallback(options, realtime) {
     let active = null, switched = false;
     const given = (options && options.on) || {};

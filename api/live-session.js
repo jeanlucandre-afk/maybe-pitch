@@ -22,7 +22,7 @@ const LIVE_NOTES = `
 You hear the rep while you speak. Do not backchannel ("mm-hm", "right") while the rep talks. If the rep talks over you, stop at once and listen.
 When the call starts, you answer the phone first, with your opening line.
 There is no backend: never delegate, never say you are checking something.
-You cannot hang up yourself: when you would call end_call, say your goodbye or your ending sentence, then stop talking. The line closes by itself.
+You cannot hang up yourself: when you would call end_call, say your goodbye or your ending sentence, end it with the word "Bye.", then stop talking. The line closes by itself.
 Messages from the system arrive as instructions: follow them at once.`;
 
 const GREET = 'The phone rings and you pick up. Say your opening line now, then pause and listen.';
@@ -46,7 +46,7 @@ function history(list) {
   if (!Array.isArray(list)) return '';
   return list.slice(-60)
     .map((t) => `${t && t.speaker === 'candidate' ? 'The rep' : 'You'}: ${String((t && t.text) || '').replace(/\s+/g, ' ').slice(0, 600)}`)
-    .join('\n').slice(0, 12000);
+    .join('\n').slice(-12000); // the latest lines matter most after a drop
 }
 
 function sessionFor(prospect, said) {

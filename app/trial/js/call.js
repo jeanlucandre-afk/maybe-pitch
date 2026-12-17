@@ -20,8 +20,8 @@ const clVoiceReady = new Promise(ok => {
     s.onload = s.onerror = () => next();
     document.head.appendChild(s);
   };
-  setTimeout(ok, 5000);
-  load('/assets/voice/buyer-call.js?v=1217c', () => load('/assets/voice/buyer-live.js?v=1217c', ok));
+  setTimeout(ok, 6000); // two small files, one after the other
+  load('/assets/voice/buyer-call.js?v=1217d', () => load('/assets/voice/buyer-live.js?v=1217d', ok));
 });
 
 const CALL_TICK = 250;
@@ -306,7 +306,7 @@ function clDial() {
     else if (!V.supported()) clFallback(s, 'unsupported');
     else clStartVoice(s);
   };
-  if (window.MAYBE_VOICE || !clVoiceWanted()) go(); else clVoiceReady.then(go);
+  if ((window.MAYBE_VOICE && window.MAYBE_VOICE.liveWrapped) || !clVoiceWanted()) go(); else clVoiceReady.then(go); // both engines loaded
   clRender(); later(clRing, 900);
 }
 function clRing() {
