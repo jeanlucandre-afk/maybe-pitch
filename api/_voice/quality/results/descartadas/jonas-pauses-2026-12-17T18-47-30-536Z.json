@@ -1,0 +1,444 @@
+{
+ "id": "jonas-pauses",
+ "prospect": "jonas",
+ "path": "long pauses mid-sentence",
+ "expect": {
+  "endReason": [
+   "agreed",
+   "declined",
+   "rep_hung_up"
+  ]
+ },
+ "at": "2026-12-17T18:47:30.525Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 9,
+ "rep": [
+  {
+   "text": "Hi Jonas, this is Alex from Plotline, … Sam's colleague. Do you have two minutes?",
+   "kind": "say",
+   "t0": 3577,
+   "t1": 11139,
+   "seconds": 6.4,
+   "gapMs": 1200
+  },
+  {
+   "text": "Yes, sorry, I am here.",
+   "kind": "answer",
+   "t0": 14628,
+   "t1": 17619,
+   "seconds": 3,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 305,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-391f6dd5"
+  },
+  {
+   "at": 6,
+   "name": "media"
+  },
+  {
+   "at": 22,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 22,
+   "name": "turn",
+   "id": "item_EwAnCMBx5WTZsdazklqxm",
+   "speaker": "prospect",
+   "text": "K",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 166,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 314,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 507,
+   "name": "turn",
+   "id": "item_EwAnCMBx5WTZsdazklqxm",
+   "speaker": "prospect",
+   "text": "Kranich Studio, Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 654,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1034,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1394,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 1694,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1834,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2034,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2355,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 11046,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_EwAnNbGiHB2gVlPTR35VS",
+   "speaker": "prospect",
+   "text": "Hello",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 11278,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 11473,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 11558,
+   "name": "turn",
+   "id": "item_EwAnNbGiHB2gVlPTR35VS",
+   "speaker": "prospect",
+   "text": "Hello? Still there?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 11714,
+   "name": "remoteOff"
+  },
+  {
+   "at": 12555,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 12634,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13014,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13436,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 26415,
+   "name": "turn",
+   "id": "item_EwAnd7Co983PRYQsHk9NV",
+   "speaker": "prospect",
+   "text": "I",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 26631,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 26754,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 27285,
+   "name": "turn",
+   "id": "item_EwAnd7Co983PRYQsHk9NV",
+   "speaker": "prospect",
+   "text": "I need to get back to it. Send me an email.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 27294,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27554,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27794,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27914,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28094,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28194,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28675,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 29494,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29812,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 30516,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 30516,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 30521,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 30514,
+  "buyerVersion": "2026-12-17-391f6dd5",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": true,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 4000,
+     "what": "response.created",
+     "id": "resp_EwAnCopi3CsLGv1U55Tnu",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 166,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAnCopi3CsLGv1U55Tnu"
+    },
+    {
+     "at": 509,
+     "what": "response.done",
+     "id": "resp_EwAnCopi3CsLGv1U55Tnu",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 2355,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAnCopi3CsLGv1U55Tnu"
+    },
+    {
+     "at": 10683,
+     "what": "response.created",
+     "id": "resp_EwAnNC5n2MCx4LR12IADD",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 11278,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAnNC5n2MCx4LR12IADD"
+    },
+    {
+     "at": 11559,
+     "what": "response.done",
+     "id": "resp_EwAnNC5n2MCx4LR12IADD",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 13436,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAnNC5n2MCx4LR12IADD"
+    },
+    {
+     "at": 25672,
+     "what": "response.created",
+     "id": "resp_EwAnc2UB4IfO3kiJElOKO",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 25995,
+     "what": "response.done",
+     "id": "resp_EwAnc2UB4IfO3kiJElOKO",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 25995,
+     "what": "silentEnd",
+     "id": "resp_EwAnc2UB4IfO3kiJElOKO"
+    },
+    {
+     "at": 26173,
+     "what": "response.created",
+     "id": "resp_EwAndvsVN1T3KWsqY9w78",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 26631,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAndvsVN1T3KWsqY9w78"
+    },
+    {
+     "at": 27294,
+     "what": "response.done",
+     "id": "resp_EwAndvsVN1T3KWsqY9w78",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 29812,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAndvsVN1T3KWsqY9w78"
+    }
+   ],
+   "usage": {
+    "inputAudio": 0,
+    "inputText": 9163,
+    "cachedAudio": 0,
+    "cachedText": 6208,
+    "outputAudio": 151,
+    "outputText": 101,
+    "responses": 4
+   }
+  },
+  "turns": [
+   {
+    "id": "item_EwAnCMBx5WTZsdazklqxm",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 166,
+    "endMs": 2355,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAnNbGiHB2gVlPTR35VS",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 11278,
+    "endMs": 13436,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAnd7Co983PRYQsHk9NV",
+    "speaker": "prospect",
+    "text": "I need to get back to it. Send me an email.",
+    "atMs": 26631,
+    "endMs": 29812,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T18:46:59.005Z",
+  "durationMs": 30514,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_EwAnCMBx5WTZsdazklqxm",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 166,
+    "endMs": 2355,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAnNbGiHB2gVlPTR35VS",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 11278,
+    "endMs": 13436,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAnd7Co983PRYQsHk9NV",
+    "speaker": "prospect",
+    "text": "I need to get back to it. Send me an email.",
+    "atMs": 26631,
+    "endMs": 29812,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-pauses",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Call back",
+   "date": "Thu 17",
+   "time": "10:00",
+   "who": "Jonas",
+   "stage": "Discovery"
+  },
+  "buyerVersion": "2026-12-17-391f6dd5",
+  "endReason": "silence",
+  "recording": {
+   "id": "jonas-mxrwvw1j",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 30495
+  }
+ }
+}

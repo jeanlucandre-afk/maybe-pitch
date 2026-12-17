@@ -56,6 +56,6 @@ describe('quality analysis', () => {
       assert.ok(['jonas', 'aylin', 'tom'].includes(sc.prospect), id);
       assert.ok(sc.steps.length >= 2 && sc.expect && sc.log && sc.log.outcome, id);
     }
-    assert.deepEqual(Object.keys(SCENARIOS).sort(), ['aylin-good', 'aylin-monologue', 'jonas-good', 'jonas-pitch', 'tom-discount', 'tom-good']);
+    assert.deepEqual(Object.keys(SCENARIOS).sort(), ['aylin-good', 'aylin-monologue', 'jonas-good', 'jonas-pauses', 'jonas-pitch', 'tom-discount', 'tom-good', 'tom-interrupt']);
   });
 });

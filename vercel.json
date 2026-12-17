@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "functions": { "api/grade-call.js": { "maxDuration": 30 }, "api/katrin.js": { "maxDuration": 15 }, "api/market-review.js": { "maxDuration": 30 } },
+  "functions": { "api/grade-call.js": { "maxDuration": 30 }, "api/katrin.js": { "maxDuration": 15 }, "api/market-review.js": { "maxDuration": 30 }, "api/live-session.js": { "maxDuration": 20 } },
   "headers": [
     { "source": "/assets/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }] },
     { "source": "/assets/(.*)\\.(css|js)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }] },

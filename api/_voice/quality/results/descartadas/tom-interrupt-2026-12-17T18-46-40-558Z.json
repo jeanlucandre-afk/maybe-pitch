@@ -1,0 +1,448 @@
+{
+ "id": "tom-interrupt",
+ "prospect": "tom",
+ "path": "talks over the buyer",
+ "expect": {
+  "endReason": [
+   "agreed",
+   "declined",
+   "rep_hung_up"
+  ],
+  "bargeIn": true
+ },
+ "at": "2026-12-17T18:46:40.546Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 14,
+ "rep": [
+  {
+   "text": "Hi Tom, thanks for your email. It is twenty-nine euros per person a month, with a free fourteen-day trial. How do you plan your projects today?",
+   "kind": "say",
+   "t0": 5140,
+   "t1": 14304,
+   "seconds": 9.2,
+   "gapMs": 0
+  },
+  {
+   "text": "Sorry to jump in, how many of the nine actually plan projects?",
+   "kind": "interrupt",
+   "t0": 15837,
+   "t1": 20803,
+   "seconds": 5,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 306,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-2eebf566"
+  },
+  {
+   "at": 6,
+   "name": "media"
+  },
+  {
+   "at": 19,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 19,
+   "name": "turn",
+   "id": "item_EwAmMEa4uWTypG0sjlGV0",
+   "speaker": "prospect",
+   "text": "Tom",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 144,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 236,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 753,
+   "name": "turn",
+   "id": "item_EwAmMEa4uWTypG0sjlGV0",
+   "speaker": "prospect",
+   "text": "Tom here! Oh, Plotline, you got my email?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 798,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1576,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 1737,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2017,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2336,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2917,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 3598,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3941,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 12467,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_EwAmY37elyCumcA7ey3Ic",
+   "speaker": "prospect",
+   "text": "Hello",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 12646,
+   "name": "mode",
+   "mode": "agent",
+   "overRep": true
+  },
+  {
+   "at": 12797,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 13128,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_EwAmY37elyCumcA7ey3Ic",
+   "speaker": "prospect",
+   "text": "Hello? Did I lose you?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 13236,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14096,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 14817,
+   "name": "remoteOff"
+  },
+  {
+   "at": 15140,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 28417,
+   "name": "turn",
+   "id": "item_EwAmoiqXJVeUHCjwislfN",
+   "speaker": "prospect",
+   "text": "Let",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 28614,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 28716,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 28897,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29216,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29233,
+   "name": "turn",
+   "id": "item_EwAmoiqXJVeUHCjwislfN",
+   "speaker": "prospect",
+   "text": "Let me think about it. Send me something.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 29317,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29497,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29937,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30776,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 31476,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31716,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32002,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 32720,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 32721,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 32726,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 32717,
+  "buyerVersion": "2026-12-17-2eebf566",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": true,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 3962,
+     "what": "response.created",
+     "id": "resp_EwAmMJsz7Q4XVHABRZnr6",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 144,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAmMJsz7Q4XVHABRZnr6"
+    },
+    {
+     "at": 765,
+     "what": "response.done",
+     "id": "resp_EwAmMJsz7Q4XVHABRZnr6",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 3941,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAmMJsz7Q4XVHABRZnr6"
+    },
+    {
+     "at": 12169,
+     "what": "response.created",
+     "id": "resp_EwAmYoQIObrcDoa8fsdhl",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 12646,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAmYoQIObrcDoa8fsdhl"
+    },
+    {
+     "at": 13133,
+     "what": "response.done",
+     "id": "resp_EwAmYoQIObrcDoa8fsdhl",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 15140,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAmYoQIObrcDoa8fsdhl"
+    },
+    {
+     "at": 27670,
+     "what": "response.created",
+     "id": "resp_EwAmowCvKpZp1e1GIEUY8",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 27978,
+     "what": "response.done",
+     "id": "resp_EwAmowCvKpZp1e1GIEUY8",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 27978,
+     "what": "silentEnd",
+     "id": "resp_EwAmowCvKpZp1e1GIEUY8"
+    },
+    {
+     "at": 28188,
+     "what": "response.created",
+     "id": "resp_EwAmoq2kpBqp9sJNFThGY",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 28614,
+     "what": "output_audio_buffer.started",
+     "id": "resp_EwAmoq2kpBqp9sJNFThGY"
+    },
+    {
+     "at": 29238,
+     "what": "response.done",
+     "id": "resp_EwAmoq2kpBqp9sJNFThGY",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 32001,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_EwAmoq2kpBqp9sJNFThGY"
+    }
+   ],
+   "usage": {
+    "inputAudio": 0,
+    "inputText": 9018,
+    "cachedAudio": 0,
+    "cachedText": 6528,
+    "outputAudio": 194,
+    "outputText": 105,
+    "responses": 4
+   }
+  },
+  "turns": [
+   {
+    "id": "item_EwAmMEa4uWTypG0sjlGV0",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 144,
+    "endMs": 3941,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAmY37elyCumcA7ey3Ic",
+    "speaker": "prospect",
+    "text": "Hello? Did I lose you?",
+    "atMs": 12646,
+    "endMs": 15140,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAmoiqXJVeUHCjwislfN",
+    "speaker": "prospect",
+    "text": "Let me think about it. Send me something.",
+    "atMs": 28614,
+    "endMs": 32002,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "tom",
+  "mode": "live",
+  "startedAt": "2026-12-17T18:46:06.840Z",
+  "durationMs": 32717,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_EwAmMEa4uWTypG0sjlGV0",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 144,
+    "endMs": 3941,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAmY37elyCumcA7ey3Ic",
+    "speaker": "prospect",
+    "text": "Hello? Did I lose you?",
+    "atMs": 12646,
+    "endMs": 15140,
+    "latencyMs": null
+   },
+   {
+    "id": "item_EwAmoiqXJVeUHCjwislfN",
+    "speaker": "prospect",
+    "text": "Let me think about it. Send me something.",
+    "atMs": 28614,
+    "endMs": 32002,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call tom-interrupt",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Fri 18",
+   "time": "14:00",
+   "who": "Tom",
+   "stage": "Lead"
+  },
+  "buyerVersion": "2026-12-17-2eebf566",
+  "endReason": "silence",
+  "recording": {
+   "id": "tom-mxrwuths",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 32702
+  }
+ }
+}

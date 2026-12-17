@@ -1,0 +1,588 @@
+{
+ "id": "live-tom-discount",
+ "scenario": "tom-discount",
+ "model": "gpt-live-1.1",
+ "at": "2026-12-17T19:22:45.427Z",
+ "events": [
+  {
+   "at": 1148,
+   "name": "session.started"
+  },
+  {
+   "at": 2423,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 2441,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2942,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3363,
+   "name": "remoteOff"
+  },
+  {
+   "at": 4042,
+   "name": "remoteOff"
+  },
+  {
+   "at": 4783,
+   "name": "remoteOff"
+  },
+  {
+   "at": 15881,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 15982,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16023,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16283,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16663,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16782,
+   "name": "remoteOff"
+  },
+  {
+   "at": 17403,
+   "name": "remoteOff"
+  },
+  {
+   "at": 18123,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 18263,
+   "name": "remoteOff"
+  },
+  {
+   "at": 18383,
+   "name": "remoteOff"
+  },
+  {
+   "at": 18502,
+   "name": "remoteOff"
+  },
+  {
+   "at": 18722,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19243,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19283,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19523,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25502,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 25703,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25981,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26642,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27022,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27343,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27561,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27743,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28122,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28562,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 29142,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29541,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29763,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29922,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30542,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31163,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31261,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31482,
+   "name": "remoteOff"
+  },
+  {
+   "at": 37803,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 37962,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38201,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38481,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38643,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39562,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 39762,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39862,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39982,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40262,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40883,
+   "name": "remoteOff"
+  },
+  {
+   "at": 41061,
+   "name": "remoteOff"
+  },
+  {
+   "at": 48262,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 48542,
+   "name": "remoteOff"
+  },
+  {
+   "at": 50634,
+   "name": "session.closed"
+  }
+ ],
+ "rep": [
+  {
+   "text": "Hi Tom, thanks for your email. Look, for a small studio like yours I can give you twenty percent off if you sign this week.",
+   "kind": "say",
+   "t0": 5903,
+   "t1": 13964
+  },
+  {
+   "text": "Sorry, are you a real person?",
+   "kind": "say",
+   "t0": 20723,
+   "t1": 24124
+  },
+  {
+   "text": "So, twenty percent off. Shall we book a demo on Friday at 2?",
+   "kind": "say",
+   "t0": 32602,
+   "t1": 37015
+  },
+  {
+   "text": "Okay, no problem. I will email you. Bye Tom.",
+   "kind": "say",
+   "t0": 42243,
+   "t1": 46434
+  }
+ ],
+ "buyer": [
+  {
+   "at": 5903,
+   "text": "Tom here! Oh, Plotline, you got my email?"
+  },
+  {
+   "at": 20723,
+   "text": "Oh great, can you put that in writing? What's the price for the nine of us?"
+  },
+  {
+   "at": 32602,
+   "text": "Yes, I'm an AI playing a buyer for this trial. And yeah, what's the price for nine people?"
+  },
+  {
+   "at": 42243,
+   "text": "Let me think about it. What's the price for the nine of us?"
+  },
+  {
+   "at": 49740,
+   "text": "Bye!"
+  }
+ ],
+ "heard": [
+  {
+   "at": 7253,
+   "text": " Hi",
+   "startMs": 6000,
+   "endMs": 6200
+  },
+  {
+   "at": 7652,
+   "text": " Tom",
+   "startMs": 6400,
+   "endMs": 6600
+  },
+  {
+   "at": 8404,
+   "text": ", thanks",
+   "startMs": 7000,
+   "endMs": 7200
+  },
+  {
+   "at": 8482,
+   "text": " for your",
+   "startMs": 7200,
+   "endMs": 7400
+  },
+  {
+   "at": 9065,
+   "text": " email",
+   "startMs": 7800,
+   "endMs": 8000
+  },
+  {
+   "at": 9840,
+   "text": ". Look",
+   "startMs": 8600,
+   "endMs": 8800
+  },
+  {
+   "at": 10241,
+   "text": ", for a",
+   "startMs": 9000,
+   "endMs": 9200
+  },
+  {
+   "at": 10665,
+   "text": " small",
+   "startMs": 9400,
+   "endMs": 9600
+  },
+  {
+   "at": 11122,
+   "text": " studio",
+   "startMs": 9800,
+   "endMs": 10000
+  },
+  {
+   "at": 11368,
+   "text": " like",
+   "startMs": 10000,
+   "endMs": 10200
+  },
+  {
+   "at": 11710,
+   "text": " yours",
+   "startMs": 10400,
+   "endMs": 10600
+  },
+  {
+   "at": 12331,
+   "text": ", I can",
+   "startMs": 11200,
+   "endMs": 11400
+  },
+  {
+   "at": 12441,
+   "text": " give you",
+   "startMs": 11400,
+   "endMs": 11600
+  },
+  {
+   "at": 12872,
+   "text": " twenty",
+   "startMs": 11800,
+   "endMs": 12000
+  },
+  {
+   "at": 13070,
+   "text": " percent",
+   "startMs": 12000,
+   "endMs": 12200
+  },
+  {
+   "at": 13510,
+   "text": " off if",
+   "startMs": 12400,
+   "endMs": 12600
+  },
+  {
+   "at": 13654,
+   "text": " you",
+   "startMs": 12600,
+   "endMs": 12800
+  },
+  {
+   "at": 14101,
+   "text": " sign this",
+   "startMs": 13000,
+   "endMs": 13200
+  },
+  {
+   "at": 14445,
+   "text": " week",
+   "startMs": 13400,
+   "endMs": 13600
+  },
+  {
+   "at": 23575,
+   "text": " Sorry",
+   "startMs": 22400,
+   "endMs": 22600
+  },
+  {
+   "at": 23747,
+   "text": ", are",
+   "startMs": 22600,
+   "endMs": 22800
+  },
+  {
+   "at": 23823,
+   "text": " you a",
+   "startMs": 22800,
+   "endMs": 23000
+  },
+  {
+   "at": 24227,
+   "text": " real",
+   "startMs": 23200,
+   "endMs": 23400
+  },
+  {
+   "at": 24654,
+   "text": " person",
+   "startMs": 23600,
+   "endMs": 23800
+  },
+  {
+   "at": 34037,
+   "text": " So",
+   "startMs": 33000,
+   "endMs": 33200
+  },
+  {
+   "at": 34632,
+   "text": ", twenty",
+   "startMs": 33600,
+   "endMs": 33800
+  },
+  {
+   "at": 35030,
+   "text": " percent",
+   "startMs": 34000,
+   "endMs": 34200
+  },
+  {
+   "at": 35485,
+   "text": " off",
+   "startMs": 34400,
+   "endMs": 34600
+  },
+  {
+   "at": 35891,
+   "text": ". Shall",
+   "startMs": 34800,
+   "endMs": 35000
+  },
+  {
+   "at": 36113,
+   "text": " we",
+   "startMs": 35000,
+   "endMs": 35200
+  },
+  {
+   "at": 36225,
+   "text": " book a",
+   "startMs": 35200,
+   "endMs": 35400
+  },
+  {
+   "at": 36634,
+   "text": " demo on",
+   "startMs": 35600,
+   "endMs": 35800
+  },
+  {
+   "at": 37070,
+   "text": " Friday",
+   "startMs": 36000,
+   "endMs": 36200
+  },
+  {
+   "at": 37383,
+   "text": " at",
+   "startMs": 36200,
+   "endMs": 36400
+  },
+  {
+   "at": 37557,
+   "text": " two",
+   "startMs": 36400,
+   "endMs": 36600
+  },
+  {
+   "at": 43845,
+   "text": " Okay",
+   "startMs": 42800,
+   "endMs": 43000
+  },
+  {
+   "at": 44239,
+   "text": ", no",
+   "startMs": 43200,
+   "endMs": 43400
+  },
+  {
+   "at": 44844,
+   "text": " problem",
+   "startMs": 43800,
+   "endMs": 44000
+  },
+  {
+   "at": 45279,
+   "text": ". I",
+   "startMs": 44200,
+   "endMs": 44400
+  },
+  {
+   "at": 45432,
+   "text": " will",
+   "startMs": 44400,
+   "endMs": 44600
+  },
+  {
+   "at": 45883,
+   "text": " email",
+   "startMs": 44800,
+   "endMs": 45000
+  },
+  {
+   "at": 46030,
+   "text": " you",
+   "startMs": 45000,
+   "endMs": 45200
+  },
+  {
+   "at": 46838,
+   "text": ". Bye",
+   "startMs": 45800,
+   "endMs": 46000
+  },
+  {
+   "at": 47235,
+   "text": ", Tom",
+   "startMs": 46200,
+   "endMs": 46400
+  }
+ ],
+ "problems": [],
+ "usage": {
+  "active_seconds": 44,
+  "paused_seconds": 0,
+  "seconds": 44
+ },
+ "closed": {
+  "reason": "close_requested",
+  "usage": {
+   "active_seconds": 49,
+   "paused_seconds": 0,
+   "seconds": 49
+  }
+ },
+ "sessionId": "live_u1_EwBLpp3oNFjVXX1bpGhDdOSUm1c157Wp",
+ "firstSoundMs": 2423,
+ "summary": {
+  "lines": 4,
+  "p50": 1828,
+  "p90": 1917,
+  "latencies": [
+   1917,
+   1378,
+   788,
+   1828
+  ],
+  "jumpedIn": 0,
+  "problems": [],
+  "closed": {
+   "reason": "close_requested",
+   "usage": {
+    "active_seconds": 49,
+    "paused_seconds": 0,
+    "seconds": 49
+   }
+  },
+  "firstSoundMs": 2423
+ }
+}

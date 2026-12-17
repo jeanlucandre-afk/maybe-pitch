@@ -109,15 +109,37 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
 - Error de método encontrado y corregido: el servidor local guardaba el código de `api/` en caché; ahora lo recarga en cada
   petición. Las comparaciones `minimal`/`mini`/`1.5` de esa tarde no valen.
 
+- **Voz v2 (encargo urgente de la planificación, 17-dic noche, tras la prueba de Luc)**: informe y tablas en `CALIDAD-VOZ-v2.md`.
+  - **GPT-Live** (`gpt-live-1.1`) existe y se midió contra Realtime en los mismos casos: gana (respuesta percibida p50 1,78 s
+    frente a 2,39 s; 0 intromisiones en las pausas largas de Luc; interrupción en 0,72 s). **Es el motor por defecto**:
+    `assets/voice/buyer-live.js` (misma interfaz que `buyer-call.js`) + `api/live-session.js` (la sesión la crea el servidor).
+    `?engine=realtime` vuelve a Realtime; si GPT-Live no arranca, la llamada sigue sola con Realtime.
+  - Realtime v2 (reserva): eco (el micrófono se reabre con los altavoces en silencio), interrumpir al comprador, espera
+    adaptable (0,8 → 1,7 s), `reasoning: minimal` por defecto (0,3 s menos), prompts más cortos y «pide que lo repita».
+  - `call.js` carga los dos motores; `vercel.json` gana `api/live-session.js` con `maxDuration` 20 (una clave, carril de B).
+  - Revisión independiente del motor nuevo: 8 fallos, arreglados con prueba. Después: tras un acuerdo el silencio solo pide
+    la despedida (no la frase de cierre, que B leería como «sin acuerdo»); las frases dichas a la vez no se parten.
+  - Altavoces (Luc probó sin cascos): los dos motores miden el eco en cada llamada; lo que suena mientras habla el comprador no
+    se le manda salvo una interrupción clara por encima del eco. GPT-Live solo lo activa si hay eco (con cascos, dúplex completo;
+    `?duplex=1` lo quita). Medido con 40 % de eco: de frases cortadas y preguntas sin contestar a llamadas correctas.
+  - Pruebas: `live.test.js` 31, `buyers.test.js` 95, `mara.test.js` 139, `quality.test.js` 5, en verde.
+
+- **Voz de Katrin en la bienvenida** (encargo de la planificación, 17-dic noche): 7 mp3 en `C:\dev\maybe-rediseno\app\trial\audio\`
+  (`katrin-welcome-1..7.mp3`, carpeta del chat E; los commitea él). `gpt-4o-mini-tts`, voz **`coral`**, con instrucciones de tono.
+  Guion: `node api/_voice/quality/katrin-welcome.js` (recorta, normaliza a −16 LUFS, mp3 mono 128 kbps; `--check` solo mide).
+
 ## Falta
 
-- La prueba hablando de verdad (Boris, 18-dic 9:00–11:00, guion corto en `CALIDAD-VOZ.md` §8): naturalidad de las voces y
-  detector local de turnos con voz humana y micrófono real (las pruebas usaron voz sintética).
-- Variables en Vercel: solo `OPENAI_API_KEY`.
+- La prueba hablando de verdad (Boris, 18-dic 9:00, guion en `CALIDAD-VOZ-v2.md` §8): voces de GPT-Live de oído (`cinder`,
+  `marin`, `meridian`; se prueban otras con `?livevoice=`), y comparar con `?engine=realtime`.
+- Variables en Vercel: solo `OPENAI_API_KEY` (opcionales `OPENAI_LIVE_VOICE_JONAS|AYLIN|TOM`, `OPENAI_LIVE_MODEL`).
+- Desplegar `api/live-session.js` (función nueva) junto con el resto.
 
 ## Sin comprobar
 
-- Con voz humana real: nada (todo con estudiante sintético). Medido `reasoning: minimal`: no.
+- Con voz humana real: nada (todo con estudiante sintético).
+- GPT-Live se equivocó 1 vez en una decisión (Tom dijo «Let me think about it.» con sus dos condiciones cumplidas; 1 de 19);
+  reforzada la instrucción y medido de nuevo (ver `CALIDAD-VOZ-v2.md` §5).
 
 ## Commits
 

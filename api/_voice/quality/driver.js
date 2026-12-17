@@ -43,6 +43,45 @@
     return buf;
   }
 
+  // ---------- the buyer as the student hears it: onsets for the latency, and an optional echo (?echo=0.15) ----------
+  // The echo stands for laptop speakers with no echo cancellation at all: the buyer's voice goes back into the microphone.
+  const ECHO = Number(new URLSearchParams(location.search).get('echo') || 0);
+  let remoteSrc = null, remoteAn = null, remoteBuf = null, echoGain = null;
+  function hearBuyer(stream) {
+    try {
+      if (remoteSrc) { remoteSrc.disconnect(); if (echoGain) echoGain.disconnect(); }
+      remoteSrc = ctx.createMediaStreamSource(stream);
+      remoteAn = ctx.createAnalyser();
+      remoteAn.fftSize = 1024;
+      remoteBuf = new Float32Array(remoteAn.fftSize);
+      remoteSrc.connect(remoteAn);
+      if (ECHO > 0) {
+        // laptop speakers: the buyer comes back into the microphone, quieter and a little late (?echodelay=, ms; 60 by default)
+        echoGain = ctx.createGain();
+        echoGain.gain.value = ECHO;
+        const delay = ctx.createDelay(1);
+        delay.delayTime.value = Number(new URLSearchParams(location.search).get('echodelay') || 60) / 1000;
+        remoteSrc.connect(delay); delay.connect(echoGain); echoGain.connect(dest);
+      }
+    } catch (e) { console.warn('[quality] cannot hear the buyer', e && e.name); }
+  }
+  let onAir = false, quietSince = 0, lastTick = 0;
+  setInterval(() => {
+    // A late tick means the page was frozen or throttled (hidden pane): the engine's own ticks were late too, and the call is suspect.
+    const gap = now() - lastTick;
+    lastTick = now();
+    if (run && gap > 400) run.events.push({ at: run.rel(), name: 'timerGap', ms: Math.round(gap) });
+    if (!run || !remoteAn) return;
+    remoteAn.getFloatTimeDomainData(remoteBuf);
+    let sum = 0;
+    for (const x of remoteBuf) sum += x * x;
+    const level = Math.sqrt(sum / remoteBuf.length);
+    if (level > 0.01) {
+      if (!onAir && now() - quietSince > 300) run.events.push({ at: run.rel(), name: 'remoteOn', overRep: run.speaking });
+      onAir = true;
+    } else if (onAir) { onAir = false; quietSince = now(); run.events.push({ at: run.rel(), name: 'remoteOff' }); }
+  }, 20);
+
   // ---------- watching the engine through the real call screen ----------
   let run = null;
   const V = window.MAYBE_VOICE;
@@ -53,6 +92,7 @@
     for (const [name, fn] of Object.entries(opts.on || {})) {
       on[name] = (...args) => {
         if (run && name !== 'level') run.event(name, args);
+        if (name === 'media' && args[0] && args[0].remote) hearBuyer(args[0].remote);
         return fn(...args);
       };
     }
@@ -98,19 +138,38 @@
     return 'timeout';
   }
 
-  async function say(r, text, kind = 'say') {
+  async function play(r, text) {
     const buf = await tts(text, 'echo');
     r.ttsSeconds += buf.duration;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.connect(dest);
+    src.start();
+    await new Promise((ok) => { src.onended = ok; });
+    return buf.duration;
+  }
+  // text: a line, or several parts said with a thinking pause of gapMs between them.
+  async function say(r, text, kind = 'say', gapMs = 0) {
+    const parts = Array.isArray(text) ? text : [text];
+    await Promise.all(parts.map((t) => tts(t, 'echo'))); // ready before the first word, so the pause is only the pause
     const t0 = r.rel();
     r.speaking = true;
     r.buyerSpoke = false;
-    src.start();
-    await new Promise((ok) => { src.onended = ok; });
+    let seconds = 0;
+    for (let k = 0; k < parts.length; k++) {
+      if (k) { r.speaking = false; await wait(gapMs); r.speaking = true; }
+      seconds += await play(r, parts[k]);
+    }
     r.speaking = false;
-    r.rep.push({ text, kind, t0, t1: r.rel(), seconds: Math.round(buf.duration * 10) / 10 });
+    r.rep.push({ text: parts.join(' … '), kind, t0, t1: r.rel(), seconds: Math.round(seconds * 10) / 10, gapMs: parts.length > 1 ? gapMs : 0 });
+  }
+  // Talk over the buyer: once they have been speaking for afterMs.
+  async function interrupt(r, text, afterMs) {
+    await tts(text, 'echo');
+    for (let i = 0; i < 150 && r.mode !== 'agent'; i++) await wait(100);
+    await wait(afterMs);
+    r.interruptAt = r.rel();
+    await say(r, text, 'interrupt');
   }
 
   function reset(pid) {
@@ -159,7 +218,13 @@
       if (!step) break;
       if (step.silence) { await wait(step.silence); continue; }
       if (step.hangup) { document.querySelector('[data-call="end"]').click(); break; }
-      await say(r, step.say || step.monologue, step.kind || (step.monologue ? 'monologue' : 'say'));
+      if (step.interrupt) {
+        // say a line that makes the buyer talk, then talk over the answer
+        await say(r, step.say, 'say');
+        await interrupt(r, step.interrupt, step.afterMs || 1200);
+        continue;
+      }
+      await say(r, step.say || step.monologue, step.kind || (step.monologue ? 'monologue' : 'say'), step.gapMs || 0);
     }
     // A good call ends with the buyer hanging up; give them the time to.
     for (let i = 0; i < 200 && !r.ended; i++) await wait(100);
@@ -177,5 +242,5 @@
     return { id: r.id, endedBy: detail && detail.endedBy, endReason: detail && detail.endReason, turns: detail && detail.turns.length, problems: r.problems };
   }
 
-  window.QUALITY = { run: runScenario, ctx, tts };
+  window.QUALITY = { run: runScenario, ctx, tts, dest }; // dest: the synthetic microphone, for live-probe.js
 })();
