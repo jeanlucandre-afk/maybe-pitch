@@ -42,7 +42,7 @@
 .onb-rec i{width:14px;height:14px;border-radius:50%;background:var(--red);flex:none}
 
 /* subtitles: each word lights up as she says it */
-#cap i{font-style:normal;opacity:.42;transition:opacity .14s linear}#cap i.on{opacity:1}
+#cap i{font-style:normal;opacity:.52;transition:opacity .14s linear}#cap i.on{opacity:1}
 #onb-time{min-width:104px;justify-content:center}
 #vcc .isl-tip{display:none} /* it would open over the subtitle, right where the pointer is after Play */
 
@@ -75,6 +75,7 @@
 .onb.sheet .rm-top{right:auto;width:40vw;flex-direction:column;align-items:flex-start;gap:10px}
 .onb-x{position:absolute;z-index:2;right:16px;top:16px;width:46px;height:46px;border-radius:50%;border:0;background:var(--lav2);color:var(--ink);display:grid;place-items:center}.onb-x:hover{background:var(--lav)}
 .room .onb-sheet{border-radius:32px}.onb-sheet:has(.s2,.s4){height:fit-content}
+.onb-in:focus-visible{outline-offset:-6px;border-radius:30px}
 .onb-in{flex:1;min-height:0;overflow-y:auto;padding:40px clamp(24px,3.2vw,48px) 44px;scrollbar-width:thin;scrollbar-color:#d4d4d8 transparent;font-size:17px;line-height:1.5}
 .room .onb-in h1{font-size:clamp(32px,3.5vw,52px);font-weight:770;letter-spacing:-.052em;line-height:.98;margin-right:52px}
 .room .onb-in h2{font-size:27px;font-weight:720;letter-spacing:-.04em;line-height:1.1;margin:40px 0 14px}

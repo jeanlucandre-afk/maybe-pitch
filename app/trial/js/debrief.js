@@ -1,12 +1,13 @@
-/* MAYBE trial · manager 1:1 after call 1. Shares globals from js/core.js.
-   A real video call: Katrin talks, asks open questions, you answer in your own words (typed or spoken).
+/* MAYBE trial · two minutes with Katrin after call 1, as a room: the lime one. Shares globals from js/core.js and js/rooms.js.
+   She stands in front of you and talks; when she gives her one piece of advice she steps aside and it stays, as large as it is
+   important, with the moment of the call it comes from. Katrin talks, asks open questions, you answer in your own words (typed or spoken).
    No options to pick, no replay, no skipping her. She gives ONE piece of feedback; it is logged so the
    employer can check whether call 2 used it (coachability). */
 IC.cam = 'M3 7h12v10H3zM15 10l6-3v10l-6-3';
 IC.camoff = 'M3 3l18 18M15 10l6-3v10l-6-3M13 17H3V7h2';
 IC.cc = 'M3 5h18v14H3zM10 10a2 2 0 1 0 0 4M17 10a2 2 0 1 0 0 4';
 
-const deb = { phase: 'idle', step: 0, start: 0, mic: true, cam: true, cc: true, talking: false, thinking: false, line: '', who: 'k', waiting: null, followed: {}, answers: {}, noteTyped: '', fbGiven: false, ai: {}, lastAsk: '' };
+const deb = { phase: 'idle', step: 0, start: 0, mic: true, cam: true, cc: true, talking: false, thinking: false, line: '', who: 'k', waiting: null, followed: {}, answers: {}, noteTyped: '', fbGiven: false, ai: {}, lastAsk: '', lineAt: 0, moment: null };
 
 /* ---------- live 1:1 (chat B): Katrin reads the real grade of call 1 and answers with AI ----------
    Her one piece of feedback and the CRM check come from the grade (code); the AI only writes her replies
@@ -84,91 +85,93 @@ const dmm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,
 const DB_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let dbRec = null;
 
-function dbCapHTML() {
-  if (!deb.cc || !deb.line) return '';
-  const words = deb.line.split(' ');
-  const body = deb.who === 'k' ? words.map((w, k) => `<span class="db-w" style="animation-delay:${k * 260}ms">${esc(w)}</span>`).join(' ') : esc(deb.line);
-  return `<span class="cap"><b>${deb.who === 'k' ? 'Katrin' : 'You'}:</b> ${body}</span>`;
+/* ---------- what is on screen ---------- */
+const DB_WORD = 260; /* ms per word: the pace dbSay() waits for */
+/* A long line is shown a sentence or two at a time, as she gets to it: [[first word, text], ...] */
+function dbParts(line) {
+  const out = []; let n = 0;
+  for (const s of String(line).match(/[^.?!]+[.?!]+["”]?(?=\s|$)|\S[^.?!]*$/g) || [line]) {
+    const x = s.trim(), w = x.split(/\s+/).length, last = out[out.length - 1];
+    if (last && last[1].split(/\s+/).length + w <= 15) last[1] += ' ' + x; else out.push([n, x]);
+    n += w;
+  }
+  return out;
 }
+const dbSaid = () => performance.now() - deb.lineAt; /* ms since she started this line */
+function dbCapHTML() {
+  if (deb.phase === 'joining') return '<p class="db-joining">Katrin is joining</p>';
+  if (deb.phase !== 'live' || deb.waiting) return '';
+  const dots = deb.thinking ? '<p class="rm-sub"><span><span class="db-dots" role="status" aria-label="Katrin is thinking"><i></i><i></i><i></i></span></span></p>' : '';
+  if (!deb.cc || !deb.line) return dots;
+  if (deb.who !== 'k') return `<p class="rm-sub you ${dots ? 'prev' : ''}"><span>${esc(dbShort(deb.line, 26))}</span></p>${dots}`;
+  if (dots) return dots;
+  const ms = dbSaid(), part = dbParts(deb.line).filter(([n]) => n * DB_WORD <= ms + 20).pop() || [0, deb.line];
+  return `<p class="rm-sub"><span>${part[1].split(/\s+/).map((w, k) => `<i class="db-w" style="animation-delay:${Math.round((part[0] + k) * DB_WORD - ms)}ms">${esc(w)}</i>`).join(' ')}</span></p>`;
+}
+/* your answer: her question, and a place to type or speak */
 function dbComposer() {
-  const w = deb.waiting;
-  if (deb.phase === 'ended') return `<div class="db-done in">${ic('check', 16, 'color:var(--ok)')}<span>Meeting ended. Katrin's note is in your 1:1 notes. <b>Aylin Demir</b> is next on your call list.</span><a class="btn" href="#crm">Back to the CRM</a></div>`;
-  if (deb.phase !== 'live') return `<div class="db-wait">${ic('video', 16)} Joining…</div>`;
-  if (!w) return `<div class="db-wait">${deb.talking ? `${wave(5, 14, 2)} Katrin is talking` : deb.thinking ? '<span class="db-dots"><i></i><i></i><i></i></span> Katrin is thinking' : 'Listening…'}</div>`;
-  return `<form id="dbf" class="db-form in" autocomplete="off">
-    <div class="db-q">${ic('chat', 14)} Answer in your own words. Type, or speak if your browser allows it.</div>
-    <textarea id="dbt" rows="3" placeholder="${w.optional ? 'Ask her anything, or say you are good to go' : 'Your answer…'}" ${deb.mic ? '' : 'disabled'}>${esc(w.draft || '')}</textarea>
-    <div class="row" style="gap:8px;flex-wrap:wrap">
-      ${DB_SR ? `<button type="button" class="btn ghost" data-deb="speak" ${deb.mic ? '' : 'disabled'}>${ic(w.listening ? 'micoff' : 'mic', 15)} ${w.listening ? 'Stop' : 'Speak'}</button>` : ''}
-      <span class="dim" style="font-size:12px">${deb.mic ? 'Enter to send · Shift+Enter for a new line' : 'You are muted. Unmute to answer.'}</span>
-      <button class="btn" style="margin-left:auto" ${deb.mic ? '' : 'disabled'}>${ic('send', 14)} Send</button>
-    </div></form>`;
+  const w = deb.waiting; if (deb.phase !== 'live' || !w) return '';
+  const first = !w.shown; w.shown = true;
+  return `<form id="dbf" class="db-form rm-sheet ${first ? 'rm-arrive' : ''} ${w.listening ? 'on' : ''}" autocomplete="off">
+    <label for="dbt">${esc(w.q)}</label>
+    <textarea id="dbt" rows="2" placeholder="${deb.mic ? w.optional ? 'Ask her anything, or say you are good to go' : 'In your own words' : 'You are muted. Unmute to answer'}" ${deb.mic ? '' : 'disabled'}>${esc(w.draft || '')}</textarea>
+    <div class="db-send">${DB_SR ? `<button type="button" class="db-speak ${w.listening ? 'on' : ''}" data-deb="speak" aria-pressed="${!!w.listening}" ${deb.mic ? '' : 'disabled'}>${ic(w.listening ? 'micoff' : 'mic', 20)}<span>${w.listening ? 'Stop' : 'Say it out loud'}</span></button>` : ''}<span class="db-hint">Enter sends it</span><button class="db-go" ${deb.mic ? '' : 'disabled'}><span>Send</span>${ic('send', 18)}</button></div></form>`;
+}
+/* the moment of call 1 the advice comes from: what Jonas said, what you did, when */
+function dbMoment(g) {
+  if (!g) return { said: 'Mara wanted it. I didn\'t.', you: 'You went straight to the demo.', at: '0:43' }; // the scripted call, as in T.managerFeedback.evidence
+  const c = g.coach || {};
+  if (!c.buyerQuote) return { you: 'Jonas didn\'t push back much. Aylin will.' };
+  return { said: dbShort(c.buyerQuote, 18), you: c.status === 'met' ? `You asked first: “${dbShort(c.quote, 14)}”. Keep that.` : c.quote ? `You answered straight away: “${dbShort(c.quote, 14)}”` : 'You went straight to your answer.', at: hMs(c.buyerAtMs != null ? c.buyerAtMs : c.atMs) };
 }
 function dbNotesDoc() {
-  const fb = T.managerFeedback;
-  return `<section class="db-doc">
-    <div class="row" style="gap:8px">${ic('note', 16)}<b style="font-size:14px">1:1 notes</b><span class="dim" style="margin-left:auto;font-size:12px">Katrin + you</span></div>
-    <ol class="db-agenda">
-      <li class="${deb.step >= 2 ? 'done' : ''}">How call 1 went</li>
-      <li class="${deb.fbGiven ? 'done' : ''}">One thing for call 2
-        ${deb.noteTyped ? `<div class="db-fb"><span class="db-by">${av('katrin', 18)} Katrin</span><span id="dbfb">${esc(deb.noteTyped)}</span></div>` : ''}</li>
-      <li class="${deb.phase === 'ended' ? 'done' : ''}">Your questions</li>
-    </ol>
-    ${deb.phase === 'ended' ? `<div class="db-keep in">For ${esc(fb.checkIn)}: <b>${esc(fb.text)}</b></div>` : ''}
-  </section>`;
+  if (!deb.fbGiven) return deb.phase === 'ended' ? '<section class="db-one" id="dbdoc" data-quiet><h1 class="rm-big">You left before her advice. Aylin is&nbsp;next</h1></section>' : '<section class="db-one" id="dbdoc" hidden></section>';
+  const text = (T.feedbackGiven || T.managerFeedback).text, n = deb.noteTyped ? deb.noteTyped.split(' ').length : 0, all = text.split(' '), m = deb.moment;
+  return `<section class="db-one" id="dbdoc" data-quiet><p>One thing for your next call</p>
+    <h1 class="rm-big" id="dbfb">${all.map((w, k) => `<i class="${k < n ? 'on' : ''}">${esc(w)}</i>`).join(' ')}</h1>
+    ${m ? `<div class="db-ev ${n >= all.length ? 'in' : ''}"><span class="db-face"><img src="img/peeps/jonas.svg" alt=""></span><div>${m.said ? `<b>“${esc(m.said)}”</b>` : ''}<p>${esc(m.you)}</p>${m.at ? `<small>${esc(m.at)} in your call with Jonas</small>` : ''}</div></div>` : ''}</section>`;
 }
+const dbSelf = () => `<div class="db-self ${deb.cam ? '' : 'off'} ${deb.waiting && deb.waiting.listening ? 'on' : ''}" id="dbme">${deb.cam ? '<i data-peep="you" data-key="debrief" data-role="you" data-cls="db-you"></i>' : '<span>Camera off</span>'}${deb.mic ? '' : `<b aria-label="You are muted">${ic('micoff', 16)}</b>`}</div>`;
 function debriefScreen() {
-  const el = deb.start ? (Date.now() - deb.start) / 1000 : 0;
-  return `<div class="screen db"><div class="db-wrap">
-   <main class="db-main">
-    <div class="db-head">${logo()}<b>MAYBE</b><span class="dim">/</span><span style="font-size:15px">${plot()}</span><span class="db-title">1:1 · Katrin / You</span><span class="mut hide-xs" style="font-size:13px">10:05–10:10</span>
-     <span class="db-hgap"></span><span class="cl-rec db-rec" title="Transcribed for your review after the hour">${ic('rec', 12)} Transcribed</span><span class="mono db-time" id="dbtime">${dmm(el)}</span></div>
-    <div class="db-stage ${deb.phase}">
-     <div class="db-tile db-k ${deb.talking ? 'talk' : ''}" id="dbk">
-      <div class="db-peep">${av('katrin', 0, 'width:100%;height:100%;border-radius:0')}</div>
-      <span class="db-name">Katrin Vogel · Sales lead ${AI}</span>
-      <span class="db-spk" id="dbspk">${wave(5, 16, 3, deb.talking ? '' : 'still')}</span>
-      ${deb.phase === 'joining' ? `<div class="db-join">${ic('video', 18)} Joining the meeting…</div>` : ''}
-      ${deb.phase === 'ended' ? `<div class="db-join">Katrin left the meeting</div>` : ''}
-     </div>
-     <div class="db-tile db-me ${deb.cam ? '' : 'off'}">
-      ${deb.cam ? av('you', 0, 'width:100%;height:100%;border-radius:0') : `<div class="db-off">${av('you', 44)}<span>Camera off</span></div>`}
-      <span class="db-name">You ${deb.mic ? '' : ic('micoff', 12)}</span>
-     </div>
-     <div class="db-caps" id="dbcap" aria-live="polite">${dbCapHTML()}</div>
-    </div>
-    <div id="dbans">${dbComposer()}</div>
-    <div class="db-ctrls">
-     <button class="db-ctl ${deb.mic ? '' : 'on'}" data-deb="mic" aria-pressed="${!deb.mic}" ${deb.phase === 'ended' ? 'disabled' : ''}><span>${ic(deb.mic ? 'mic' : 'micoff', 18)}</span>${deb.mic ? 'Mute' : 'Unmute'}</button>
-     <button class="db-ctl ${deb.cam ? '' : 'on'}" data-deb="cam" aria-pressed="${!deb.cam}" ${deb.phase === 'ended' ? 'disabled' : ''}><span>${ic(deb.cam ? 'cam' : 'camoff', 18)}</span>Camera</button>
-     <button class="db-ctl ${deb.cc ? '' : 'on'}" data-deb="cc" aria-pressed="${!deb.cc}" ${deb.phase === 'ended' ? 'disabled' : ''}><span>${ic('cc', 18)}</span>Captions</button>
-     <button class="db-ctl end" data-deb="leave" ${deb.phase === 'ended' ? 'disabled' : ''}><span>${ic('end', 18)}</span>Leave</button>
-    </div>
-   </main>
-   <aside class="db-aside">
-    ${dbNotesDoc()}
-    <section class="db-next"><div class="label" style="margin-bottom:8px">Next on your list</div><div class="row">${av('aylin', 36)}<div><div style="font-size:14px">Aylin Demir · COO ${AI}</div><div class="mut" style="font-size:12px">Brightside Events · 60 people · Cologne</div></div></div></section>
-    <div class="db-foot">No scores during the hour. You get your full review, recordings and transcripts when it ends.</div>
-   </aside></div></div>`;
+  const told = deb.fbGiven || deb.phase === 'ended', x = told ? '.23' : '.5';
+  return `<div class="screen room lime db ${deb.phase} ${told ? 'told' : ''} ${deb.waiting ? 'ask' : ''}" id="dbk">
+    <i data-dots="ink" data-key="debrief" data-you-color="11,11,15" data-from="${x},.42" data-from-s=".5,${told ? '.2' : '.36'}" data-you=".92,.92" data-you-s=".86,.18"></i>
+    <div class="rm-top"><span class="db-title" data-quiet>Two minutes with Katrin<small>Transcribed for your review</small></span><span class="rm-ai" data-quiet>Katrin is an AI manager</span></div>
+    <i data-peep="katrin" data-key="debrief" data-role="them" data-cls="fig db-fig ${deb.phase === 'live' ? '' : 'db-dark'} ${told ? 'aside' : ''}"></i>
+    <div class="db-col"><div class="rm-subs" id="dbcap" aria-live="polite">${dbCapHTML()}</div>${dbNotesDoc()}<div id="dbans">${dbComposer()}</div></div>
+    ${deb.phase === 'ended' ? '' : dbSelf()}
+  </div>`;
 }
 
 /* ---------- partial paints (never wipe the answer box while typing) ---------- */
 function dbPaintCap() { const c = $('#dbcap'); if (c) c.innerHTML = dbCapHTML(); }
-function dbPaintTalk() { const k = $('#dbk'); if (k) k.classList.toggle('talk', deb.talking); const s = $('#dbspk'); if (s) s.innerHTML = wave(5, 16, 3, deb.talking ? '' : 'still'); }
-function dbPaintAns() { const a = $('#dbans'); if (a) a.innerHTML = dbComposer(); const t = $('#dbt'); if (t && deb.waiting && !deb.waiting.touched) t.focus({ preventScroll: true }); }
-function dbPaintDoc() { const d = $('.db-doc'); if (d) d.outerHTML = dbNotesDoc(); }
+function dbPaintAns() {
+  const a = $('#dbans'); if (a) a.innerHTML = dbComposer();
+  const k = $('#dbk'); if (k) k.classList.toggle('ask', !!deb.waiting);
+  dbPaintCap();
+  const t = $('#dbt'); if (t && deb.waiting && !deb.waiting.touched && matchMedia('(pointer:fine)').matches) t.focus({ preventScroll: true }); // not on phones: the keyboard would cover her
+}
+function dbPaintDoc() { const d = $('#dbdoc'); if (d) d.outerHTML = dbNotesDoc(); }
+function dbPaintMe() { const m = $('#dbme'); if (m) m.outerHTML = dbSelf(); }
 function debClock() { if (location.hash !== '#debrief' || deb.phase !== 'live') return; const t = $('#dbtime'); if (t) t.textContent = dmm((Date.now() - deb.start) / 1000); later(debClock, 1000); }
 
 function dbSay(x, done) {
   dbRecord('katrin', x);
-  deb.who = 'k'; deb.line = x; deb.talking = true; dbPaintCap(); dbPaintTalk();
+  deb.who = 'k'; deb.line = x; deb.lineAt = performance.now(); deb.talking = true; dbPaintCap();
+  dbParts(x).slice(1).forEach(([n]) => later(dbPaintCap, n * DB_WORD));
   if (!deb.waiting) dbPaintAns();
   const ms = 700 + x.split(' ').length * 260 + 900;
-  later(() => { deb.talking = false; dbPaintTalk(); if (!deb.waiting) dbPaintAns(); later(done, 500); }, ms);
+  later(() => { deb.talking = false; if (!deb.waiting) dbPaintAns(); later(done, 500); }, ms);
 }
+/* her advice is written down word by word while she says it, then the moment it comes from */
 function dbTypeNote(x) {
-  let k = 0;
-  const go = () => { if (location.hash !== '#debrief') return; deb.noteTyped = x.slice(0, ++k); const s = $('#dbfb'); if (s) s.textContent = deb.noteTyped; else dbPaintDoc(); if (k < x.length) later(go, 35 + Math.random() * 40); };
+  const all = x.split(' '); let k = 0;
+  const go = () => {
+    if (location.hash !== '#debrief') return;
+    deb.noteTyped = all.slice(0, ++k).join(' ');
+    const w = document.querySelectorAll('#dbfb i')[k - 1]; if (w) w.classList.add('on');
+    if (k < all.length) later(go, 170 + Math.random() * 120); else later(() => { const e = $('.db-ev'); if (e) e.classList.add('in'); }, 700);
+  };
   go();
 }
 function dbStep() {
@@ -181,7 +184,7 @@ function dbStep() {
     if (s.fb) {
       const g = dbGrade(), live = dbFeedback(g);
       const fb = { ...T.managerFeedback, text: DB_FB, evidence: live.evidence, live: !!g };
-      deb.fbGiven = true; T.feedbackGiven = fb;
+      deb.fbGiven = true; T.feedbackGiven = fb; deb.moment = dbMoment(g); deb.line = ''; render(); // she steps aside, the advice takes the room
       track('manager.feedback', { id: fb.id, text: fb.text, evidence: fb.evidence, checkIn: fb.checkIn, lookFor: fb.lookFor, call: 1, live: !!g });
       try { sessionStorage.setItem('maybe-trial-feedback', JSON.stringify(fb)); } catch { }
       later(() => dbTypeNote(fb.text), 1800);
@@ -225,12 +228,27 @@ function dbAnswer() {
   const tooShort = !w.optional && words < 6 && w.more && !deb.followed[w.id];
   later(() => {
     if (tooShort) { deb.followed[w.id] = 1; track('debrief.probe', { id: w.id }); dbSay(w.more, () => { deb.waiting = { id: w.id, q: w.more, at: Date.now(), first: 0, method: 'typed', draft: '' }; dbPaintAns(); }); }
-    else { deb.step++; if (w.id === 'q1') dbPaintDoc(); dbStep(); }
+    else { deb.step++; dbStep(); }
   }, 1400);
 }
 
 SCREENS.debrief = {
   render: debriefScreen,
+  tone: 'lime',
+  island() {
+    if (deb.phase === 'ended') return ISL.hour('debrief', ISL.act('Your desk', 'href="#crm"', { icon: 'desk', sec: true }) + ISL.act(deb.fbGiven ? 'Try it on Aylin' : 'Call Aylin', 'href="#call-aylin"', { icon: 'phone' }));
+    const b = (a, icon, label, on, cls = 'solid') => ISL.btn(icon, label, `data-deb="${a}" aria-pressed="${on}"`, { on, cls });
+    return ISL.home + ISL.text('<span id="dbtime">0:00</span>') + b('mic', deb.mic ? 'mic' : 'micoff', deb.mic ? 'Mute' : 'Unmute', !deb.mic) + b('cam', deb.cam ? 'cam' : 'camoff', deb.cam ? 'Camera off' : 'Camera on', !deb.cam)
+      + b('cc', 'cc', deb.cc ? 'Subtitles off' : 'Subtitles on', !deb.cc) + ISL.act('Leave', 'data-deb="leave" aria-label="Leave"', { icon: 'end', red: true });
+  },
+  painted() { const t = $('#dbtime'); if (t && deb.start) t.textContent = dmm((Date.now() - deb.start) / 1000); },
+  voice() {
+    if (deb.phase !== 'live') return { who: 'away', level: 0 };
+    const w = deb.waiting;
+    if (w && w.listening) return { who: 'you', level: performance.now() - (w.heard || 0) < 500 ? ROOM.fake(performance.now() / 1000) : .06 };
+    if (deb.talking) { const ms = dbSaid(), all = deb.line.split(/\s+/), k = Math.floor(ms / DB_WORD); return { who: 'them', level: k >= all.length ? 0 : ROOM.fake(ms / 1000) * (/[.?!,:]$/.test(all[k]) && ms % DB_WORD > 150 ? .15 : 1) }; }
+    return { who: deb.thinking ? 'think' : 'listen', level: 0 };
+  },
   enter() {
     if (deb.phase === 'ended') return;
     if (deb.phase === 'live') { debClock(); if (!deb.waiting) dbStep(); return; }
@@ -253,16 +271,17 @@ SCREENS.debrief = {
       else {
         dbRec = new DB_SR(); dbRec.lang = 'en-US'; dbRec.interimResults = true; dbRec.continuous = true;
         const base = ($('#dbt') || {}).value || '';
-        dbRec.onresult = e => { const txt = Array.from(e.results).map(r => r[0].transcript).join(' '); const ta = $('#dbt'); if (ta) { ta.value = (base ? base + ' ' : '') + txt; w.draft = ta.value; } if (!w.first) w.first = Date.now(); w.voice = true; };
-        dbRec.onend = () => { w.listening = false; dbRec = null; if (deb.waiting === w) { w.draft = ($('#dbt') || {}).value || w.draft; dbPaintAns(); } };
+        dbRec.onresult = e => { const txt = Array.from(e.results).map(r => r[0].transcript).join(' '); const ta = $('#dbt'); if (ta) { ta.value = (base ? base + ' ' : '') + txt; w.draft = ta.value; } if (!w.first) w.first = Date.now(); w.voice = true; w.heard = performance.now(); };
+        dbRec.onend = () => { w.listening = false; dbRec = null; if (deb.waiting === w) { w.draft = ($('#dbt') || {}).value || w.draft; dbPaintAns(); dbPaintMe(); } };
         try { dbRec.start(); w.listening = true; track('debrief.speak', { id: w.id }); } catch { w.listening = false; }
       }
-      w.draft = ($('#dbt') || {}).value || w.draft; w.touched = true; dbPaintAns();
+      w.draft = ($('#dbt') || {}).value || w.draft; w.touched = true; dbPaintAns(); dbPaintMe(); const s = $('[data-deb=speak]'); if (s) s.focus({ preventScroll: true });
       return true;
     }
     // keep the draft through a re-render
     if (deb.waiting) deb.waiting.draft = ($('#dbt') || {}).value || deb.waiting.draft;
-    render(); if (deb.waiting) { const ta = $('#dbt'); if (ta) ta.focus({ preventScroll: true }); }
+    dbPaintAns(); dbPaintMe(); ROOM.island();
+    const b = $(`#island [data-deb="${a}"]`); if (b) b.focus({ preventScroll: true });
     return true;
   },
   submit(e) { if (e.target.id !== 'dbf') return false; e.preventDefault(); if (deb.waiting) dbAnswer(); return true; },

@@ -167,9 +167,9 @@ function onboarding() {
     ${side ? '' : '<div class="onb-type" aria-hidden="true"><span>Day</span><span>one</span></div>'}
     <i data-peep="katrin" data-key="welcome" data-role="them" data-cls="fig onb-k ${side ? 'aside' : m === 'play' ? 'near' : ''} ${m}"></i>
     ${m === 'cover' ? '<div class="onb-who" data-quiet><h1>Hi, I\'m Katrin. I lead sales here.</h1><p>You work with me for the next hour. Three buyers to call, and I\'m listening in.</p></div>' : ''}
-    ${m === 'play' ? `<div id="vcard"></div>${v.i > 5 || v.i === 5 && v.at > VLINES[5].chat ? onbChat() : ''}<div class="rm-subs" ${v.cc ? '' : 'hidden'}><p class="rm-sub"><span id="cap"></span></p></div>` : ''}
+    ${m === 'play' ? `<div id="vcard"></div>${v.i > 5 || v.i === 5 && v.at > VLINES[5].chat ? onbChat() : ''}<div class="rm-subs" aria-live="polite" ${v.cc ? '' : 'hidden'}><p class="rm-sub"><span id="cap"></span></p></div>` : ''}
     ${m === 'hub' ? onbHubHTML() : ''}
-    ${m === 'sheet' ? `<section class="onb-sheet rm-sheet" role="dialog" aria-labelledby="onb-h" tabindex="-1"><button class="onb-x" data-close aria-label="Back to the three things">${ic('x', 20)}</button><div class="onb-in s${onb.step}" id="onb-doc">${onbSheet()}</div></section>${onb.step === 1 ? onbChat() : ''}` : ''}
+    ${m === 'sheet' ? `<section class="onb-sheet rm-sheet" role="dialog" aria-labelledby="onb-h" tabindex="-1"><button class="onb-x" data-close aria-label="Back to the three things">${ic('x', 20)}</button><div class="onb-in s${onb.step}" id="onb-doc" tabindex="0" role="region" aria-labelledby="onb-h">${onbSheet()}</div></section>${onb.step === 1 ? onbChat() : ''}` : ''}
   </div>`;
 }
 /* Repaint only what is inside the open sheet: it does not arrive twice, and keeps its scroll and your place on the keyboard. */

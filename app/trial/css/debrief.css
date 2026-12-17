@@ -1,102 +1,68 @@
-/* MAYBE trial · manager 1:1 styles. Tokens come from ../trial.css. Prefix: db- */
-.db-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;flex:1;min-width:0}
-.db-main{padding:18px var(--px);display:flex;flex-direction:column;gap:12px;min-width:0}
-.db-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
-.db-title{font-weight:500;padding-left:10px;border-left:1px solid var(--line)}
-.db-hgap{flex:1}
-.db-rec{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.db-rec .ico{fill:#ef4444;stroke:none}
-.db-time{font-size:13px;color:var(--ink2)}
+/* MAYBE trial · two minutes with Katrin (js/debrief.js). Tokens and shared pieces: ../trial.css, rooms.css. Prefix db-.
+   The one lime room. .db: she talks, in the middle. .ask: her question and your answer. .told: the advice has the room. */
+.db-title{display:flex;flex-direction:column;gap:2px}.db-title small{font-size:14.5px;font-weight:500;color:#3f4a12}
+.fig.db-fig{top:9vh}.fig.db-fig.aside{transform:translateX(-50%) translateX(-26vw)}
+/* not here yet, or gone: a shape in the room. When she joins, the light goes on */
+.db-dark path[fill=white]{fill:#bcd935}.db-dark path:not([fill=white]){fill:#93ad22}.db-dark .pp-mouth{opacity:0}
+.room .db-joining{font-size:clamp(22px,2.4vw,34px);font-weight:700;letter-spacing:-.035em}
 
-/* video stage: dark like every meeting app, in both themes */
-.db-stage{position:relative;flex:1;min-height:440px;border-radius:16px;overflow:hidden;background:#18181b;display:grid;place-items:stretch}
-.db-tile{position:relative;overflow:hidden;background:#27272a}
-.db-k{position:absolute;inset:0;border-radius:16px;transition:box-shadow .25s}
-.db-k.talk{box-shadow:inset 0 0 0 3px rgba(250,250,250,.85)}
-.db-peep{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:84%;width:auto;max-width:84%;aspect-ratio:1;border-radius:50% 50% 0 0;overflow:hidden}
-.db-peep .av{background:#ede9fe}
-.db-name{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#fff;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:6px}
-.db-spk{position:absolute;right:14px;top:14px;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:999px}
-.db-spk .wave{color:#c4b5fd!important}
-.db-k:not(.talk) .db-spk{opacity:0;transition:opacity .2s}
-.db-join{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#e4e4e7;font-size:14px;background:rgba(24,24,27,.72);backdrop-filter:blur(3px)}
-.db-me{position:absolute;right:14px;top:14px;width:clamp(120px,16%,190px);aspect-ratio:4/3;border-radius:12px;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px -10px rgba(0,0,0,.6);z-index:2}
-.db-me .db-name{left:8px;bottom:8px;font-size:11px;padding:2px 7px}
-.db-me.off{background:#27272a}
-.db-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a1a1aa;font-size:11px}
-.db-stage .db-k .db-spk{right:auto;left:12px;top:12px}
-.db-caps{position:absolute;left:0;right:0;bottom:52px;text-align:center;padding:0 7%;z-index:3;pointer-events:none}
-.db-caps .cap b{font-weight:600;margin-right:2px}
-@keyframes db-w{to{opacity:1}}
-.db-w{opacity:0;animation:db-w .2s ease forwards}
+/* subtitles */
+.db .rm-subs{position:fixed}
+.db-w{font-style:normal;animation:db-word .16s linear both}@keyframes db-word{from{opacity:.52}to{opacity:1}}
 
-/* answer box */
-#dbans{min-height:52px}
-.db-wait{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;color:var(--mut);font-size:13.5px;border:1px dashed var(--line);border-radius:12px}
-.db-wait .wave{height:14px}
-.db-form{display:flex;flex-direction:column;gap:8px;border:1px solid var(--accent-line);border-radius:12px;padding:12px;background:var(--panel);box-shadow:var(--shadow-live)}
-.db-q{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
-.db-form textarea{width:100%;resize:vertical;min-height:64px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.5;padding:9px 11px;outline:none}
-.db-form textarea:focus{border-color:var(--accent)}
-.db-form textarea:disabled{opacity:.6}
-@keyframes db-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.db-shake{animation:db-shake .25s 2;border-color:var(--bad)!important}
-.db-done{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
-.db-done .btn{margin-left:auto}
+/* the column: centred under her while you talk, at her side once she has given the advice */
+.db-col{position:absolute;z-index:6;left:0;right:0;margin-inline:auto;width:min(640px,calc(100vw - 32px));bottom:calc(var(--isl) + 18px);display:flex;flex-direction:column;gap:26px}
+.told .db-col{left:50%;right:var(--gut);margin-inline:0;width:auto;max-width:690px;top:84px;bottom:calc(var(--isl) + 40px);justify-content:center}
 
-/* meeting controls */
-.db-ctrls{display:flex;justify-content:center;gap:clamp(10px,2.4vw,22px);flex-wrap:wrap}
-.db-ctl{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;background:none;border:0;color:var(--mut);min-width:56px}
-.db-ctl>span{width:46px;height:46px;border-radius:99px;display:grid;place-items:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);transition:background .15s,transform .1s}
-.db-ctl:hover>span{background:var(--panel2)}
-.db-ctl:active>span{transform:scale(.94)}
-.db-ctl.on>span{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
-.db-ctl.end>span{background:var(--danger-solid);color:#fff;border-color:transparent}
-.db-ctl:disabled{opacity:.4;cursor:not-allowed}
+/* her advice */
+.room .db-one>p{font-size:20px;font-weight:600;margin-bottom:16px}
+.db-one h1{font-size:clamp(36px,5vw,76px)}
+.db-one h1 i{font-style:normal;opacity:0;transition:opacity .22s linear}.db-one h1 i.on{opacity:1}
+.db-ev{margin-top:28px;background:#fff;border-radius:24px;padding:16px 22px 16px 16px;display:flex;gap:16px;align-items:flex-start;max-width:520px;font-size:17px;opacity:0}
+.db-ev.in{opacity:1;animation:rm-arrive .5s var(--out) both}
+.db-ev b{display:block;font-weight:650;letter-spacing:-.02em;font-size:19px;line-height:1.28}.room .db-ev p{color:var(--ink2);margin-top:3px;text-wrap:pretty}.db-ev small{display:block;font-size:14.5px;color:var(--mut);margin-top:5px}
+.db-face{width:58px;height:58px;border-radius:16px;background:var(--lav);overflow:hidden;flex:none}.db-face img{width:150%;margin:-2% 0 0 -24%;display:block}
+.told.ask .db-ev{display:none}
 
-/* aside: shared notes doc */
-.db-aside{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.db-doc{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
-.db-agenda{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.db-agenda li{color:var(--ink);font-weight:500}
-.db-agenda li.done{color:var(--mut)}
-.db-agenda li.done::marker{color:var(--accent-strong)}
-.db-fb{margin-top:8px;font-weight:400;color:var(--ink);font-size:14px;line-height:1.45;border-left:2px solid var(--line-strong);padding-left:10px}
-.db-by{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:3px}
-.db-keep{font-size:13px;color:var(--ink2);background:var(--panel2);border-radius:8px;padding:9px 11px;line-height:1.45}
-.db-next{border-top:1px solid var(--line);padding-top:14px}
-.db-foot{margin-top:auto;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--mut);line-height:1.45}
+/* your answer */
+.db-form{padding:22px 24px 18px;border-radius:28px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -34px rgba(40,50,0,.75)}
+.db-form label{font-size:clamp(20px,1.8vw,26px);font-weight:700;letter-spacing:-.035em;line-height:1.16;text-wrap:balance}
+.db-form textarea{width:100%;resize:none;border:0;border-radius:18px;background:var(--bg2);font:inherit;font-size:18px;line-height:1.45;color:var(--ink);padding:14px 18px;outline:none;min-height:84px}
+.db-form textarea::placeholder{color:#5f5f67}.db-form textarea:focus{box-shadow:0 0 0 3px #0b0b0f}.db-form.on textarea{box-shadow:0 0 0 3px var(--lime),0 0 0 6px #0b0b0f}
+.db-send{display:flex;align-items:center;gap:12px}.db-hint{margin-left:auto;font-size:14.5px;color:var(--mut)}
+.db-send button{display:flex;align-items:center;gap:9px;height:48px;border-radius:24px;border:0;padding:0 20px;font:inherit;font-weight:600;white-space:nowrap}
+.db-speak{background:var(--bg2);color:var(--ink)}.db-speak:hover{background:#e7e5da}.db-speak.on{background:var(--red);color:#fff}
+.db-go{background:#0b0b0f;color:#fff}.db-go:hover{background:#34343c}.db-send button:disabled{opacity:.45;cursor:not-allowed}
+@keyframes db-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.db-shake{animation:db-shake .18s 2}
+.db :focus-visible{outline:3px solid #0b0b0f;outline-offset:3px;border-radius:14px}.db textarea:focus-visible{outline:none;border-radius:18px}.db-send :focus-visible{border-radius:24px}
 
-@media(max-width:1180px){
-  .db-wrap{grid-template-columns:1fr}
-  .db-aside{border-left:0;border-top:1px solid var(--line)}
-}
+/* you, in the corner */
+.db-self{position:absolute;z-index:5;right:var(--gut);bottom:26px;width:176px;height:132px;border-radius:24px;background:var(--lav);overflow:hidden;transition:box-shadow .16s,width .4s var(--out),height .4s var(--out)}
+.db-you{position:absolute;left:50%;top:4px;width:85%;aspect-ratio:1010/1260;transform:translateX(-50%);color:#0b0b0f}
+.db-self.on{box-shadow:0 0 0 5px #0b0b0f}.db-self.off{background:#0b0b0f;color:#fff;display:grid;place-items:center;font-size:15px}
+.db-self>b{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#0b0b0f;color:#fff;display:grid;place-items:center}.db-self.off>b{background:#34343c}
+.told .db-self{width:128px;height:96px;border-radius:20px}
+
+/* three dots: waiting for something. Also used by results and the company's view */
+.db-dots{display:inline-flex;gap:5px;vertical-align:middle;padding:0 2px}
+.db-dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;animation:db-dot 1s infinite ease-in-out}
+.db-dots i:nth-child(2){animation-delay:.15s}.db-dots i:nth-child(3){animation-delay:.3s}
+@keyframes db-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.95;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.db-dots i{opacity:.6}.db-w{opacity:1}.db-one h1 i{transition:none}}
+
+@media(max-width:1300px){.db:not(.told) .db-self{bottom:calc(var(--isl) + 8px)}.told .db-self{display:none}}
+@media(max-width:1300px) and (min-width:761px){.db:not(.told) .rm-subs,.db:not(.told) .db-col{width:min(640px,calc(100vw - 460px))}}
+@media(max-height:800px) and (min-width:761px){.told.ask .db-one h1{font-size:clamp(30px,3.5vw,46px)}.told .db-col{top:64px;bottom:calc(var(--isl) + 12px);gap:18px}.db-form{padding:16px 18px 14px;gap:10px}.told .db-self{display:none}}
 @media(max-width:760px){
-  .db-stage{min-height:340px}
-  .db-me{width:96px}
-  .db-caps{bottom:12px;padding:0 3%}
-  .db-k>.db-name{top:12px;bottom:auto}
-  .db-k .db-spk{display:none}
-  .db-head{gap:8px}
-  .db-head>b,.db-head>.dim{display:none}
-  .db-head .hide-xs{display:none}
-  .db-title{border-left:0;padding-left:0;flex-basis:100%;order:5}
+  .db-title small{font-size:13px}
+  .fig.db-fig{height:84%;top:15vh}.fig.db-fig.aside{transform:translateX(-50%);left:54%;top:26px;height:46%}
+  .db .rm-ai{flex:none}body[data-tone=lime] .isl:has(.isl-act:not(.red)) .isl-stop.on{padding:0;width:48px;background:none}body[data-tone=lime] .isl:has(.isl-act:not(.red)) .isl-stop.on>span:nth-child(2){display:none}
+  .db-col{width:auto;left:8px;right:8px;bottom:calc(var(--isl) + 6px)}
+  .told .db-col{left:0;right:0;top:auto;bottom:0;max-width:none;background:var(--lime);padding:14px 16px calc(var(--isl) + 8px);gap:14px}
+  .told .rm-subs{position:absolute;bottom:calc(100% + 10px);width:calc(100vw - 24px)}.told .rm-sub{font-size:18px}
+  .db-one h1{font-size:40px}.room .db-one>p{font-size:17px;margin-bottom:8px}.db-ev{margin-top:16px;font-size:15.5px;padding:12px 14px 12px 12px;gap:12px}.db-ev b{font-size:17px}.db-face{width:46px;height:46px;border-radius:13px}
+  .told.ask .db-one h1{font-size:28px}.told.ask .db-one>p{display:none}
+  .db-form{padding:16px 16px 14px;gap:12px;border-radius:24px}.db-form label{font-size:20px}.db-form textarea{font-size:16.5px;padding:12px 14px;min-height:76px}.db-hint{display:none}.db-go{margin-left:auto}
+  .db-self{display:block;top:76px;bottom:auto;right:16px;width:80px;height:98px;border-radius:20px}.db-you{width:108px}.db-self.off{display:grid;font-size:12px;text-align:center}
 }
-@media (prefers-reduced-motion:reduce){.db-w{opacity:1}}
-
-/* Katrin thinking (live 1:1, chat B): three dots while her AI reply or the call review arrives */
-.db-dots { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: middle; }
-.db-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; animation: db-dot 1s infinite ease-in-out; }
-.db-dots i:nth-child(2) { animation-delay: .15s; }
-.db-dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes db-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: .9; transform: translateY(-2px); } }
-@media (prefers-reduced-motion: reduce) { .db-dots i { animation: none; opacity: .6; } }
-
-/* v3 (17-dic): the 1:1 on the MAYBE stage instead of a black video wall; the self view is a light tile */
-.db-stage{background:var(--stage-grad);isolation:isolate}
-.db-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:linear-gradient(140deg,#000,transparent 70%);mask-image:linear-gradient(140deg,#000,transparent 70%)}
-.db-tile{background:transparent}
-.db-me.off{background:#3b1f86}
-.db-name{background:rgba(11,11,15,.55);border-radius:999px;padding:3px 11px}
-.db-ctl.on>span{background:var(--ink);color:#fff;border-color:var(--ink)}
-.db-join{background:rgba(59,31,134,.72)}
+@media(max-width:760px) and (max-height:700px){.db-one h1{font-size:33px}.told.ask .db-one{display:none}}
