@@ -27,6 +27,10 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
 - Grabación de cada llamada en vivo en IndexedDB del navegador; `window.TRIAL_AUDIO.url(id)` para B.
 - `api/_voice/simulate-buyers.js`: comercial simulado en texto (gasta créditos; lo ejecuta Boris).
 
+- Revisión independiente (un agente, sin la conversación): 10 fallos, todos arreglados en `55cee0c`. El más grave: si el
+  saludo del comprador fallaba, la llamada quedaba muerta en vez de pasar al guion. Ahora «descuelga» con el primer sonido.
+- Pruebas: 75 de los compradores y 139 de Mara, en verde.
+
 ## Falta
 
 - La prueba hablando de verdad (Boris, con `PRUEBA-VOZ.md`) cuando ponga la clave en `.env.local`.
