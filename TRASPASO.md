@@ -31,12 +31,24 @@ Si el registro en el CRM (`call.disposition`, con `prospect` si no es Jonas) lle
 ## Archivos tocados fuera de mi carril (cambio mínimo)
 - `app/trial/index.html`: una línea `<script src="js/hour.js?v=1217b"></script>` antes de `js/router.js`.
 - `tools/serve-trial.js` (nuevo, solo para probar en local).
+- `vercel.json`: bloque `functions` con `maxDuration` para `api/grade-call.js` (30 s), `api/katrin.js` (15 s) y `api/market-review.js` (30 s).
 
 ## Falta
-- [ ] Prueba con IA real: espera a que Boris ponga `OPENAI_API_KEY` en `.env.local`.
+- [x] Prueba con IA real (ver abajo).
 - [x] Revisión independiente del código: 9 hallazgos, todos corregidos (d4649be, 94c5fcb).
 - [ ] Reproductor de audio en `#results` y `#candidate-live` cuando A tenga `recording` + `TRIAL_AUDIO.url(id)`.
 - [ ] Recorrido final en navegador 1440/375, claro/oscuro, con IA real.
+
+## Prueba con IA real (17-dic, tope de gasto 3 $)
+- `live-check.js` 9 llamadas × 3: **todas como se espera** (paquete 1, 3.9): buenas 87–95, normales 46–61, malas 5–8,
+  distancia buena−mala ≥ 79; resultado y alertas idénticos en las 3 repeticiones; la nota se mueve ≤ 5.
+- Ajustes hechos para llegar ahí: las «normales» de prueba eran flojas (rehechas), «send me something short» no es email
+  acordado, una duda final anula el acuerdo, el tipo trial/email lo decide el código, el comercial no es asistente,
+  la pregunta de precio de Tom no es objeción, y la pregunta tiene que ir antes de la respuesta (reglas).
+- Katrin con IA: responde en ~1 s, no da otro consejo, rechaza «dime mi nota» (línea de guion). Mercado: 9/9 en 1,6 s.
+- Tiempo por calificación: 4–8 s, a veces 13 s → plazo 20 s y `maxDuration` 30 s en `vercel.json`.
+- Gasto acumulado de mis pruebas: ≈ 1,8 $ (cada corrida completa ≈ 0,33 $; Katrin + mercado ≈ 0,06 $).
+- Límite conocido: con frases ambiguas («nunca más os pasará») una alerta de promesa falsa puede aparecer 1 de cada 3 veces.
 
 ## Decisiones
 - «A medias» = 0,5 (paquete 1, 3.1), no 0.
@@ -45,7 +57,7 @@ Si el registro en el CRM (`call.disposition`, con `prospect` si no es Jonas) lle
 - Consejo de Katrin único: «When a buyer pushes back, ask one question before you answer it.» (brief, 09). Unificado en
   `data/results.js` y en el texto de coachability de `js/employer.js`.
 - Modelo: `OPENAI_GRADE_MODEL` o `OPENAI_REVIEW_MODEL` o `gpt-6.1-terra`, temperatura 0 si el modelo la acepta.
-- Plazo por petición 9 s (cabe en los 10 s por defecto de Vercel); a los 4,5 s sale una petición gemela.
+- Plazo de la calificación 20 s (medido con IA real); sin petición gemela por lentitud (duplicaba el gasto), sí un reintento si falla.
 - Resultado = código (paquete 1, 3.6): Booked si se acordó demo o llamada con día y hora dichos donde se acordó; Advanced si se acordó prueba o email, o salió el dolor; si no, Not advanced.
 - «How they work» del candidato en vivo: no se puntúa (no hay datos); se dice así en pantalla.
 - La nota de Katrin para la empresa del candidato en vivo la escribe el código con los hechos de la hora, sin veredicto.

@@ -112,7 +112,10 @@ function ruleChecks(ctx, facts) {
   const objection = facts.objections[0];
   const objTurn = objection ? ctx.turns.find((t) => t.id === objection.turnId) : null;
   const reply = objTurn ? nextRep(ctx, objTurn) : null;
-  const replyQ = reply ? sentencesOf(reply.text).find(isQuestion) : null;
+  // the question has to come first: only a short acknowledgement ("Fair enough.") may come before it
+  const replySentences = reply ? sentencesOf(reply.text) : [];
+  const qAt = replySentences.findIndex(isQuestion);
+  const replyQ = qAt >= 0 && replySentences.slice(0, qAt).every((x) => words(x) <= 4) ? replySentences[qAt] : null;
   const rude = findIn(reps, RUDE);
   const resolved = reply ? findIn(reps.filter((t) => idx(ctx, t) >= idx(ctx, reply)), RESOLVED) : null;
   const proposal = reps.map((t) => ({ turn: t, text: sentencesOf(t.text).find((s) => DAY.test(s) && TIME.test(s.replace(DAY, ' '))) })).find((x) => x.text);

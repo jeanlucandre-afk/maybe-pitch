@@ -57,6 +57,7 @@ describe('outcome, flags and coachability with the local rules', () => {
       assert.ok(good.score > avg.score && avg.score > bad.score, `${who}: ${good.score} > ${avg.score} > ${bad.score}`);
       assert.ok(good.score >= 75, `${who} good ${good.score} >= 75`);
       assert.ok(bad.score < 45, `${who} bad ${bad.score} < 45`);
+      assert.ok(avg.score >= 45 && avg.score <= 74, `${who} average ${avg.score} in 45-74`);
       assert.ok(good.score - bad.score >= 35, `${who}: good - bad >= 35`);
     }
   });

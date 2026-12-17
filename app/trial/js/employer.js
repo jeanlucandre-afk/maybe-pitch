@@ -321,7 +321,7 @@ function eRoundup(c) {
     return `<tr>
       <td><span class="row" style="gap:8px">${av(call.prospect, 26)}<b style="font-weight:500">${i + 1} · ${esc(who)}</b></span></td>
       <td>${hOutcomeChip(g)}${g.outcome.text.includes('·') ? `<div class="mut" style="font-size:12px;margin-top:3px">${esc(g.outcome.text.replace(/^[^·]*· ?/, ''))}</div>` : ''}${g.crm && g.crm.logged ? `<div class="e-crm ${g.crm.matches ? 'ok' : 'no'}">${esc(g.crm.text)}</div>` : '<div class="e-crm no">Not logged in the CRM</div>'}</td>
-      <td class="mono">${g.score == null ? '<span class="dim">too short</span>' : `Score ${g.score}<span class="dim"> / 100</span>`}${g.edited ? ' <span class="e-edited">edited</span>' : ''}<div style="margin-top:3px">${g.provenance.grade === 'AI review' ? '<span class="pv ai">AI review · 18 checks, each with a quote</span>' : '<span class="pv rule">Rule-based estimate</span>'}</div></td>
+      <td><span class="mono">${g.score == null ? '<span class="dim">too short</span>' : `Score ${g.score}<span class="dim"> / 100</span>`}</span>${g.edited ? ' <span class="e-edited">edited</span>' : ''}<div style="margin-top:3px">${g.provenance.grade === 'AI review' ? '<span class="pv ai">AI review · 18 checks, each with a quote</span>' : '<span class="pv rule">Rule-based estimate</span>'}</div></td>
       <td>${eDots(g.milestones)}</td>
       <td>${g.flags.length ? `<span class="e-needs">Needs review</span>` : '<span class="dim">none</span>'}</td>
       <td style="font-size:12.5px">${coachCell}</td></tr>`;

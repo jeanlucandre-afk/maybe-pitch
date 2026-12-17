@@ -6,6 +6,23 @@ let temperatureSupported = process.env.OPENAI_GRADE_TEMPERATURE !== 'off';
 
 const model = () => process.env.OPENAI_GRADE_MODEL || process.env.OPENAI_REVIEW_MODEL || 'gpt-6.1-terra';
 
+// What the requests of this process spent, from the usage OpenAI reports (for the test scripts' spend cap).
+// Dollars per million tokens, from api/_review/eval.js (OpenAI pricing, 2026-11-02); Fast mode costs double.
+const PRICES = { 'gpt-6.1-terra': { input: 1, cached: 0.05, output: 5 }, 'gpt-6-luna': { input: 0.1, cached: 0.01, output: 0.5 } };
+const usage = { requests: 0, input: 0, cached: 0, output: 0, dollars: 0 };
+function count(body, data) {
+  const u = data.usage || {};
+  const cached = (u.input_tokens_details && u.input_tokens_details.cached_tokens) || 0;
+  const price = PRICES[body.model] || PRICES['gpt-6.1-terra'];
+  const tier = body.service_tier === 'fast' ? 2 : 1;
+  usage.requests += 1;
+  usage.input += u.input_tokens || 0;
+  usage.cached += cached;
+  usage.output += u.output_tokens || 0;
+  usage.dollars += (tier * (((u.input_tokens || 0) - cached) * price.input + cached * price.cached + (u.output_tokens || 0) * price.output)) / 1e6;
+}
+const spend = () => ({ ...usage, dollars: Math.round(usage.dollars * 1000) / 1000 });
+
 async function post(body, signal) {
   return fetch(OPENAI_RESPONSES, {
     method: 'POST',
@@ -48,6 +65,7 @@ async function askJSON({ name, instructions, input, schema, maxTokens = 2500, ca
     throw new Error(`OpenAI answered ${response.status}: ${detail}`);
   }
   const data = await response.json();
+  count(body, data);
   if (data.status === 'incomplete') throw new Error('OpenAI cut the answer short');
   const text = (data.output || [])
     .flatMap((item) => (item.type === 'message' ? item.content || [] : []))
@@ -66,4 +84,4 @@ function withDeadline(work, ms) {
   ]).finally(() => clearTimeout(timer));
 }
 
-module.exports = { askJSON, withDeadline, model };
+module.exports = { askJSON, withDeadline, model, spend };

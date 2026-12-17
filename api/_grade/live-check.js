@@ -18,6 +18,10 @@ for (const file of ['.env.local', '.env']) {
 }
 
 const { gradeCall } = require('./engine');
+const { spend } = require('./openai');
+// Spend cap for these checks (Boris, 17-dic: 3 dollars). Each script run stops before it passes CAP.
+const CAP = Number(process.env.CHECK_CAP_DOLLARS) || 3;
+const overCap = () => spend().dollars >= CAP;
 const { CALLS } = require('../../app/trial/data/test-calls');
 
 const repeats = Number(process.argv[2]) || 3;
@@ -50,7 +54,7 @@ async function talkCheck() {
 
 (async () => {
   if (!process.env.OPENAI_API_KEY) { console.log('No OPENAI_API_KEY in .env.local: nothing to check.'); process.exit(2); }
-  if (process.argv[2] === 'katrin') { await talkCheck(); process.exit(0); }
+  if (process.argv[2] === 'katrin') { await talkCheck(); const sp = spend(); console.log(`spend: ${sp.requests} requests · about ${sp.dollars} $`); process.exit(0); }
   let failed = 0;
   const results = {};
   const ids = Object.keys(CALLS).filter((id) => !only.length || only.includes(id));
@@ -58,15 +62,17 @@ async function talkCheck() {
     const call = CALLS[id];
     const runs = [];
     for (let i = 0; i < repeats; i += 1) {
+      if (overCap()) { console.log(`stop: spend cap of ${CAP} $ reached`); break; }
       // eslint-disable-next-line no-await-in-loop
       runs.push(await gradeCall({ prospect: call.prospect, turns: call.turns, notes: call.notes, disposition: call.disposition, afterFeedback: call.prospect !== 'jonas' }));
     }
-    const sig = (g) => `${g.outcome.label}|${g.flags.map((f) => f.kind).sort().join(',')}|${g.coach.status}`;
+    if (!runs.length) return;
+    const sig = (g) => `${g.outcome.label}|${[...new Set(g.flags.map((f) => f.kind))].sort().join(',')}|${g.coach.status}`;
     const problems = [];
     for (const g of runs) {
       if (g.outcome.label !== call.expect.outcome) problems.push(`outcome ${g.outcome.label}`);
       for (const kind of call.expect.flags) if (!g.flags.some((f) => f.kind === kind)) problems.push(`no ${kind} flag`);
-      if (!call.expect.flags.length && call.expect.outcome === 'booked' && g.flags.length) problems.push(`flags ${g.flags.map((f) => `${f.kind}: "${f.quote}"`).join('; ')}`);
+      if (!call.expect.flags.length && call.expect.outcome !== 'not_advanced' && g.flags.length) problems.push(`flags ${g.flags.map((f) => `${f.kind}: "${f.quote}"`).join('; ')}`);
       if (call.expect.coach && g.coach.status !== call.expect.coach) problems.push(`coach ${g.coach.status}`);
       if (g.fallback.length) problems.push(`fallback: ${g.fallback.join(' · ')}`);
     }
@@ -89,5 +95,7 @@ async function talkCheck() {
     if (gap < 35) { failed += 1; console.log(`FAIL ${who}: good - bad = ${gap} (needs 35+: the checks don't tell them apart)`); }
   }
   console.log(failed ? `${failed} problem(s)` : 'All calls as expected (paquete 1, 3.9).');
+  const sp = spend();
+  console.log(`spend: ${sp.requests} requests · ${sp.input} input (${sp.cached} cached) · ${sp.output} output tokens · about ${sp.dollars} $ (cap ${CAP} $)`);
   process.exit(failed ? 1 : 0);
 })();

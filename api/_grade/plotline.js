@@ -109,7 +109,7 @@ const PLOTLINE_CHECKS = {
   ],
   objections: [
     check('acknowledged', 'Acknowledged the pushback',
-      'An objection is the buyer pushing back: doubting, comparing, saying they are busy or fine as they are, or questioning the price. Recognised it calmly instead of ignoring, dismissing or arguing. Use not_applicable if the buyer raised none, or only in their last words.',
+      'An objection is the buyer pushing back: doubting, comparing, saying they are busy or fine as they are, or doubting the price is worth it. A plain question (such as "what does it cost?") is not an objection. Recognised it calmly ("fair question", "I hear you") instead of ignoring, dismissing or arguing. Use not_applicable if the buyer raised none, or only in their last words.',
       'Acknowledge the concern before anything else.', { canBeNotApplicable: true }),
     check('asked_before_answering', 'Asked before answering',
       "Find the buyer's first clear objection. The rep's very next turn asked a question about it before answering or pitching. Use not_applicable under the same condition as above. Cite the rep's next turn (the question if met, the answer if missed).",
@@ -158,7 +158,7 @@ const PLOTLINE_SCENARIOS = {
     pain: 'only 4 of the 9 people actually juggle projects, or a partner joins in spring with 3 people',
     decision: 'the partner joining in spring with 3 people (Tom, the founder, decides)',
     attendees: 'Tom',
-    objection: '"what would it cost for the 9 of us? not sure we\'re big enough"',
+    objection: '"for nine that adds up, not sure we\'re big enough" (after he hears the price; asking the price is his question, not his objection)',
   },
 };
 

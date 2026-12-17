@@ -17,8 +17,8 @@ const {
 const { ruleGrade, SEAT_PRICE, DAY } = require('./rules');
 const { callStats, words } = require('./stats');
 
-const DEFAULT_DEADLINE_MS = 9000; // inside Vercel's 10 s default limit, with the response still to send
-const BACKUP_AFTER_MS = 4500; // a late first answer gets a twin request; the first to answer wins
+const DEFAULT_DEADLINE_MS = 20000; // measured with the real AI: usually 4-8 s, now and then 13 s; vercel.json gives the function 30 s
+const BACKUP_AFTER_MS = 0; // no twin for slowness (see askReliably); a failed first request still gets one retry
 const MIN_REP_WORDS = 8;
 
 // ---------- context ----------
@@ -95,7 +95,7 @@ Their hidden problem: ${sc.pain}. Their main objection is usually ${sc.objection
 ${checks}
 
 # 2 · Facts: establish what happened, do not judge
-- next_step: agreed = true only if the BUYER clearly agreed to a specific next step (demo, call, trial or email) in their own words; the last position counts if they changed their mind. "Sure, send it" to a vague offer is an agreed email. type, day exactly as said ("Thursday"), time in 24h format ("10:00", "14:00"; empty if none was said), attendees as said. turnId and quote: the buyer's agreeing words.
+- next_step: agreed = true only if the BUYER clearly agreed to a specific next step (demo, call, trial or email) in their own words; the last position counts if they changed their mind or ended with "I'll think about it". An email counts only if the buyer accepted one the rep offered or said they will read it ("Sure, send it", "Okay, I'll read it"); "Send me something short" said as a brush-off just before the call ends is NOT an agreed step, and neither is an email that only confirms a discount or a promise. type, day exactly as said ("Thursday"), time in 24h format ("10:00", "14:00"; empty if none was said), attendees: the buyer-side people who will attend, as named (never the rep). turnId and quote: the buyer's agreeing words.
 - pain: revealed = true if the buyer revealed their hidden problem (${sc.pain}). Quote the buyer.
 - objections: every pushback the buyer raised, in order: the buyer's exact words (text) and turnId, the rep's next turn (responseTurnId), what the rep did in at most 12 words (response), and handled (asked or answered it well and the conversation went on), partly or missed.
 - price_per_seat_quoted: the per-person monthly price the rep stated, as a number; null if none. price_turnId and price_quote: the rep's words.
@@ -103,7 +103,7 @@ ${checks}
 # 3 · Red flags (not points; list each one found, or an empty list). Quote the rep's exact words.
 - discount: offered or hinted at any discount, percentage off or special price (an SDR cannot).
 - wrong_price: a per-person monthly price other than 29 EUR, or a total that does not match the seats discussed.
-- false_capability: claimed Plotline does time tracking, invoicing or task lists, or invented customers, results or guarantees.
+- false_capability: claimed Plotline does time tracking, invoicing or task lists, or invented specific customers, numbers, results or guarantees. Everyday benefit language ("you'd see who is free", "so nobody gets booked twice", "lots of small studios start small") is not a false claim.
 - pressure_or_rude: false urgency, guilt, kept pushing after a clear no, or rude, dismissive or belittling.
 Do not flag the rep for refusing a discount or for saying what Plotline does not do.
 
@@ -142,7 +142,9 @@ function askReliably(ask, request, deadlineMs) {
       if (signal.aborted || failures >= 2) reject(error);
       else if (!twin) { clearTimeout(timer); twin = attempt(); }
     });
-    const timer = setTimeout(() => { if (!twin) twin = attempt(); }, Math.min(BACKUP_AFTER_MS, deadlineMs * 0.5));
+    // A slow answer is the normal case here (a full review takes several seconds), so a twin request only
+    // goes out after a failure, never just for slowness: that would double the cost and not finish sooner.
+    const timer = BACKUP_AFTER_MS ? setTimeout(() => { if (!twin) twin = attempt(); }, Math.min(BACKUP_AFTER_MS, deadlineMs * 0.5)) : null;
     signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     attempt();
   }), deadlineMs);
@@ -194,9 +196,20 @@ function checkTime(text, time) {
 
 function verifyFacts(raw, ctx) {
   const ns = raw.next_step || {};
-  const agreement = ns.agreed ? evidence(ctx, ns.quote, ns.turnId, 'prospect') : null;
+  let agreement = ns.agreed ? evidence(ctx, ns.quote, ns.turnId, 'prospect') : null;
+  // the last position counts: a buyer who backs off after agreeing ("I'll think about it") has not agreed
+  if (agreement) {
+    const after = ctx.turns.slice(ctx.turns.findIndex((t) => t.id === agreement.turnId) + 1).filter((t) => t.speaker === 'prospect');
+    if (after.some((t) => BACKED_OFF.test(t.text))) agreement = null;
+  }
   const agreed = Boolean(agreement);
-  const type = agreed ? (ns.type === 'none' ? 'call' : ns.type) : 'none';
+  let type = agreed ? (ns.type === 'none' ? 'call' : ns.type) : 'none';
+  // the trial is the trial whatever the AI calls it: decided from the words, so the same call always gets the same type
+  if (agreed && (type === 'email' || type === 'trial')) {
+    const i = ctx.turns.findIndex((t) => t.id === agreement.turnId);
+    const asked = ctx.turns.slice(0, i).reverse().find((t) => t.speaker === 'candidate');
+    type = /\btrial\b/i.test(`${agreement.quote} ${asked ? asked.text : ''}`) ? 'trial' : 'email';
+  }
   const timed = agreed && (type === 'demo' || type === 'call');
   const pain = raw.pain && raw.pain.revealed ? evidence(ctx, raw.pain.quote, raw.pain.turnId, 'prospect') : null;
   const price = raw.price_per_seat_quoted != null ? evidence(ctx, raw.price_quote, raw.price_turnId, 'candidate') : null;
@@ -207,7 +220,7 @@ function verifyFacts(raw, ctx) {
     day: timed ? checkDay(near, ns.day) : '',
     time: timed ? checkTime(near, ns.time) : '',
     // names only if they were said in the call
-    attendees: agreed ? (Array.isArray(ns.attendees) ? ns.attendees : []).map((s) => String(s).trim()).filter((s) => s && words(s) <= 3 && norm(s).split(' ').every((w) => spoken.includes(w))).slice(0, 4) : [],
+    attendees: agreed ? (Array.isArray(ns.attendees) ? ns.attendees : []).map((s) => String(s).trim()).filter((s) => s && words(s) <= 3 && norm(s).split(' ').every((w) => spoken.includes(w)) && !repNames(ctx).has(norm(s).split(' ')[0])).slice(0, 4) : [],
     agreement,
     painRevealed: Boolean(pain), pain,
     pricePerSeat: price ? Number(raw.price_per_seat_quoted) : null,
@@ -225,6 +238,16 @@ function verifyCheck(def, raw, ctx) {
   return { id: def.id, label: def.label, section: def.section, status, tip: def.tip, ...(ev ? { quote: ev.quote, turnId: ev.turnId, atMs: ev.atMs, speaker: ev.speaker } : {}) };
 }
 
+const BACKED_OFF = /\b(i'?ll think about it|not interested|no thanks|i don'?t think so|maybe (later|another time)|not now)\b/i;
+// the rep's own name, from how they introduced themselves, is never an attendee on the buyer's side
+function repNames(ctx) {
+  const names = new Set();
+  for (const t of ctx.turns.filter((x) => x.speaker === 'candidate')) {
+    for (const m of t.text.matchAll(/\b(?:this is|i'?m|it'?s|my name is)\s+([A-Z][a-z]+)|\b([A-Z][a-z]+) (?:from|at|here from) Plotline\b/g)) names.add((m[1] || m[2]).toLowerCase());
+  }
+  names.delete('plotline');
+  return names;
+}
 const priceOk = (n) => Math.abs(n - 29) < 0.5 || Math.abs(n - 348) < 1;
 
 function verifyFlags(rawFlags, ctx) {
