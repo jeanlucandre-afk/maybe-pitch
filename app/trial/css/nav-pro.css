@@ -59,7 +59,7 @@ body[data-bar]{--isl:72px} /* only a screen that has not placed its buttons yet 
 .menu footer{border-top:1px solid var(--line2);margin-top:14px;padding-top:11px;font-size:13.5px;color:var(--mut)}
 
 /* ---------- shared by the screens ---------- */
-.p-head{align-items:flex-start;padding:22px 0 16px}.p-head>div:first-child{min-width:0;flex:1 1 420px}.p-head p{max-width:76ch;text-wrap:pretty;font-size:15px}
+.p-head{align-items:flex-start;padding:22px 0 16px}.p-head>div:first-child{min-width:0;flex:1 1 420px}.p-head p{max-width:104ch;text-wrap:pretty;font-size:15px}
 .p-done{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:13px 18px;margin-bottom:16px}
 .p-done ul{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;margin:0;padding:0}
 .p-done li{display:flex;align-items:center;gap:8px;font-weight:550}.p-done li.lock,.p-done li.todo{color:var(--ink2);font-weight:500}
