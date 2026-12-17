@@ -77,10 +77,21 @@ const buyerTools = [
 ];
 
 // Who the browser talks to: Mara by default, or one of the trial's buyers.
+// A buyer's model, reasoning, transcription and voice can be changed on the server without a code change
+// (OPENAI_BUYER_MODEL, OPENAI_BUYER_EFFORT, OPENAI_BUYER_TRANSCRIBE_MODEL, OPENAI_VOICE_JONAS|AYLIN|TOM); all of it goes into buyerVersion.
+const reasons = (model) => /^gpt-realtime-2/.test(model); // the reasoning realtime models
 function personaFor(prospect) {
-  if (!prospect) return { instructions, voice: 'marin', eagerness: 'medium', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools };
+  if (!prospect) return { instructions, voice: 'marin', eagerness: 'medium', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools, model: MODEL, effort: reasons(MODEL) ? 'low' : null, transcribe: TRANSCRIBE_MODEL };
   const buyer = BUYERS[prospect];
-  return { instructions: buyerInstructions(prospect), voice: buyer.voice, eagerness: buyer.eagerness, context: buyer.context, keywords: buyer.keywords, tools: buyerTools };
+  const model = process.env.OPENAI_BUYER_MODEL || MODEL;
+  return {
+    instructions: buyerInstructions(prospect),
+    voice: process.env[`OPENAI_VOICE_${prospect.toUpperCase()}`] || buyer.voice,
+    eagerness: buyer.eagerness, context: buyer.context, keywords: buyer.keywords, tools: buyerTools, model,
+    effort: reasons(model) ? process.env.OPENAI_BUYER_EFFORT || 'low' : null,
+    // semantic_vad: the docs ask for no turn detection with gpt-live-transcribe, so the buyers start with gpt-4o-transcribe.
+    transcribe: process.env.OPENAI_BUYER_TRANSCRIBE_MODEL || FALLBACK_TRANSCRIBE_MODEL,
+  };
 }
 
 function transcription(model, persona) {
@@ -93,11 +104,11 @@ function transcription(model, persona) {
 function sessionFor(transcribeModel, persona = personaFor(null)) {
   return {
     type: 'realtime',
-    model: MODEL,
+    model: persona.model,
     instructions: persona.instructions,
     output_modalities: ['audio'],
     max_output_tokens: 1024,
-    ...(/^gpt-realtime-2/.test(MODEL) ? { reasoning: { effort: 'low' } } : {}),
+    ...(persona.effort ? { reasoning: { effort: persona.effort } } : {}),
     audio: {
       input: {
         noise_reduction: { type: 'far_field' },
@@ -173,17 +184,21 @@ module.exports = async (req, res) => {
   if (tooManyRequests(req)) return sendJson(res, 429, { error: 'Too many requests. Try again shortly.', code: 'rate_limited' });
   if (!process.env.OPENAI_API_KEY) return sendJson(res, 503, { error: 'Voice service is not configured.', code: 'not_configured' });
   try {
-    let persona = personaFor(prospect), transcribe = TRANSCRIBE_MODEL;
+    let persona = personaFor(prospect), transcribe = persona.transcribe;
     let response = await mint(transcribe, persona);
-    for (let attempt = 0; response.status === 400 && attempt < 2; attempt++) {
+    for (let attempt = 0; response.status === 400 && attempt < 3; attempt++) {
       const { code, param } = await errorOf(response);
-      if (prospect && /voice/i.test(param) && persona.voice !== SAFE_VOICE) {
+      if (prospect && /voice/i.test(param) && !persona.voiceRetried) {
         // A buyer's voice refused: a known voice is better than no call.
-        console.warn(`[voice] voice ${persona.voice} refused (${code} ${param}); trying ${SAFE_VOICE}`);
-        persona = { ...persona, voice: SAFE_VOICE };
+        const safe = persona.voice === SAFE_VOICE ? 'cedar' : SAFE_VOICE;
+        console.warn(`[voice] voice ${persona.voice} refused (${code} ${param}); trying ${safe}`);
+        persona = { ...persona, voice: safe, voiceRetried: true };
+      } else if (prospect && /reasoning/i.test(param) && persona.effort) {
+        console.warn(`[voice] reasoning ${persona.effort} refused (${code} ${param}); trying without it`);
+        persona = { ...persona, effort: null };
       } else if (transcribe !== FALLBACK_TRANSCRIBE_MODEL) {
         // No page names this transcription model with semantic_vad outright, so any 400 tries the older model.
-        console.warn(`[voice] ${TRANSCRIBE_MODEL} refused (${code} ${param}); trying ${FALLBACK_TRANSCRIBE_MODEL}`);
+        console.warn(`[voice] ${transcribe} refused (${code} ${param}); trying ${FALLBACK_TRANSCRIBE_MODEL}`);
         transcribe = FALLBACK_TRANSCRIBE_MODEL;
       } else {
         response = { ok: false, status: 400, json: async () => ({ error: { code, param } }) };
@@ -200,7 +215,8 @@ module.exports = async (req, res) => {
     const data = await response.json();
     if (typeof data.value !== 'string') throw new Error('Missing ephemeral token');
     // A buyer's version goes with the call, so the employer compares students who talked to the same buyer.
-    return sendJson(res, 200, prospect ? { value: data.value, buyerVersion: buyerVersion(prospect, MODEL) } : { value: data.value });
+    const settings = JSON.stringify([persona.model, persona.effort, persona.voice, transcribe]);
+    return sendJson(res, 200, prospect ? { value: data.value, buyerVersion: buyerVersion(prospect, settings), model: persona.model } : { value: data.value });
   } catch (error) {
     console.warn(`[voice] ${error.name}`);
     return sendJson(res, 502, { error: 'Could not start the voice session.', code: 'upstream' });

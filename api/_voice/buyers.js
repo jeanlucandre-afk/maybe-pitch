@@ -101,7 +101,7 @@ Hold: if you were on hold for a while, say dryly: "Still there? I've got somethi
 
   aylin: {
     name: 'Aylin Demir',
-    voice: 'coral',
+    voice: 'marin', // the docs recommend marin and cedar for the best quality (17 Dec); Aylin has the most to say in the least time
     eagerness: 'high', // impatient: in as soon as the rep stops
     sentences: 'One or two very',
     keywords: ['Plotline', 'Brightside', 'Aylin', 'Demir', 'Excel', 'Asana', 'freelancer', 'lighting', 'budget', 'Tuesday'],
@@ -202,10 +202,11 @@ function buyerInstructions(id) {
 }
 
 // One fixed buyer for the whole cohort: the version changes whenever anything that shapes the buyer changes.
-function buyerVersion(id, model = '') {
+// settings: the model, reasoning, voice and transcription actually used (api/realtime-session.js).
+function buyerVersion(id, settings = '') {
   const buyer = BUYERS[id];
   if (!buyer) return null;
-  const hash = crypto.createHash('sha256').update(JSON.stringify([buyerInstructions(id), buyer.voice, buyer.eagerness, model])).digest('hex');
+  const hash = crypto.createHash('sha256').update(JSON.stringify([buyerInstructions(id), buyer.voice, buyer.eagerness, settings])).digest('hex');
   return `${VERSION_DATE}-${hash.slice(0, 8)}`;
 }
 

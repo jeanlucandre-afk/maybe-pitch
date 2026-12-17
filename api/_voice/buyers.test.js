@@ -527,7 +527,7 @@ function fakeRes() {
     end(body) { this.body = body ? JSON.parse(body) : undefined; },
   };
 }
-const ENV = ['OPENAI_API_KEY', 'OPENAI_REALTIME_MODEL', 'OPENAI_TRANSCRIBE_MODEL', 'OPENAI_WHISPER_MODEL', 'OPENAI_REVIEW_MODEL', 'VERCEL_ENV', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'];
+const ENV = ['OPENAI_BUYER_TRANSCRIBE_MODEL', 'OPENAI_BUYER_MODEL', 'OPENAI_BUYER_EFFORT', 'OPENAI_API_KEY', 'OPENAI_REALTIME_MODEL', 'OPENAI_TRANSCRIBE_MODEL', 'OPENAI_WHISPER_MODEL', 'OPENAI_REVIEW_MODEL', 'VERCEL_ENV', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'];
 
 describe('server', () => {
   const realFetch = globalThis.fetch, realWarn = console.warn;
@@ -563,7 +563,10 @@ describe('server', () => {
         assert.ok(!/banana/i.test(session.instructions), 'not Mara');
         assert.equal(session.audio.output.voice, BUYERS[prospect].voice);
         assert.deepEqual(session.tools.map((t) => t.name), ['end_call', 'wait_for_user']);
-        assert.deepEqual(session.audio.input.transcription.keywords, BUYERS[prospect].keywords);
+        assert.equal(session.audio.input.transcription.model, 'gpt-4o-transcribe', 'works with semantic_vad');
+        assert.equal(session.audio.input.transcription.prompt, BUYERS[prospect].context);
+        assert.equal(session.model, 'gpt-realtime-2.1');
+        assert.deepEqual(session.reasoning, { effort: 'low' });
         assert.equal(session.audio.input.turn_detection.type, 'semantic_vad');
         assert.equal(session.audio.input.turn_detection.eagerness, BUYERS[prospect].eagerness);
         assert.match(res.body.buyerVersion, /^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$/);
@@ -587,15 +590,41 @@ describe('server', () => {
       process.env.OPENAI_API_KEY = 'sk-test-not-real';
       const answers = [{ status: 400, body: { error: { code: 'invalid_value', param: 'session.audio.output.voice' } } }, { status: 200, body: { value: 'ek_2' } }];
       globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); const a = answers.shift(); return { ok: a.status < 300, status: a.status, json: async () => a.body }; };
-      const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=aylin');
+      const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=tom');
       assert.equal(res.statusCode, 200);
       assert.equal(calls[1].body.session.audio.output.voice, 'marin');
-      assert.ok(calls[1].body.session.instructions.includes('Aylin Demir'), 'still Aylin');
-      assert.ok(logged.some((l) => /voice coral refused/.test(l)));
+      assert.ok(calls[1].body.session.instructions.includes('Tom Fischer'), 'still Tom');
+      assert.ok(logged.some((l) => /voice ash refused/.test(l)));
+    });
+
+    it('model, reasoning, transcription and voice can be changed on the server, and the version follows', async () => {
+      process.env.OPENAI_API_KEY = 'sk-test-not-real';
+      openAI({ status: 200, body: { value: 'ek_1' } });
+      const before = (await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=jonas')).body.buyerVersion;
+      Object.assign(process.env, { OPENAI_BUYER_MODEL: 'gpt-realtime-2.1-mini', OPENAI_BUYER_EFFORT: 'minimal', OPENAI_VOICE_JONAS: 'verse' });
+      try {
+        const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=jonas', '9.9.9.9');
+        const { session } = calls[1].body;
+        assert.equal(session.model, 'gpt-realtime-2.1-mini');
+        assert.deepEqual(session.reasoning, { effort: 'minimal' });
+        assert.equal(session.audio.output.voice, 'verse');
+        assert.notEqual(res.body.buyerVersion, before);
+        assert.equal(res.body.model, 'gpt-realtime-2.1-mini');
+      } finally { ['OPENAI_BUYER_MODEL', 'OPENAI_BUYER_EFFORT', 'OPENAI_VOICE_JONAS'].forEach((n) => delete process.env[n]); }
+    });
+
+    it('if OpenAI refuses the reasoning setting, the call starts without it', async () => {
+      process.env.OPENAI_API_KEY = 'sk-test-not-real';
+      const answers = [{ status: 400, body: { error: { code: 'invalid_value', param: 'session.reasoning.effort' } } }, { status: 200, body: { value: 'ek_2' } }];
+      globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); const a = answers.shift(); return { ok: a.status < 300, status: a.status, json: async () => a.body }; };
+      const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=aylin');
+      assert.equal(res.statusCode, 200);
+      assert.equal(calls[1].body.session.reasoning, undefined);
     });
 
     it('a transcription model refused twice is a clean 502', async () => {
       process.env.OPENAI_API_KEY = 'sk-test-not-real';
+      process.env.OPENAI_BUYER_TRANSCRIBE_MODEL = 'gpt-live-transcribe';
       openAI({ status: 400, body: { error: { code: 'invalid_value', param: 'session.audio.input.transcription.model' } } });
       const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=tom');
       assert.equal(res.statusCode, 502);
@@ -673,8 +702,7 @@ describe('server', () => {
     }
     it('voices and turn-taking per buyer (package 2, section 2.4)', () => {
       const { BUYERS } = buyersFile();
-      assert.deepEqual(PROSPECTS.map((p) => [BUYERS[p].voice, BUYERS[p].eagerness]), [['cedar', 'medium'], ['coral', 'high'], ['ash', 'low']]);
-      assert.ok(PROSPECTS.every((p) => BUYERS[p].voice !== 'marin'), 'none sounds like Mara');
+      assert.deepEqual(PROSPECTS.map((p) => [BUYERS[p].voice, BUYERS[p].eagerness]), [['cedar', 'medium'], ['marin', 'high'], ['ash', 'low']]);
     });
     it('every buyer knows only its own hidden pain', () => {
       const { buyerInstructions } = buyersFile();
