@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* vercel.json has trailingSlash:false, so /app/trial/ is served as /app/trial and every relative path (css/, js/, data/, img/) would resolve one folder too high. Put the slash back in the address before anything loads; no reload. */if(!/\/$/.test(location.pathname)&&!/\.[a-z0-9]+$/i.test(location.pathname)){history.replaceState(null,'',location.pathname+'/'+location.search+location.hash)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAYBE · Sales Trial at Plotline</title>
 <meta name="claude:search" content="Interactive demo of a one-hour sales work trial at a made-up SaaS company: video onboarding, a full CRM with a scripted live call and an AI manager, a manager one-to-one, the student's results with hexagon skill radars, and an employer view of the cohort and each candidate. Light and dark mode.">
