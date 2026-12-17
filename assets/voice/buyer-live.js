@@ -13,7 +13,9 @@
   'use strict';
   if (window.MAYBE_VOICE_LIVE) return;
 
-  const ENGINE_DEFAULT = 'realtime';
+  // GPT-Live by default since 17 Dec (CALIDAD-VOZ-v2.md: 8/8 calls right, replies sooner, no talking into the student's pauses).
+  // ?engine=realtime goes back to OpenAI Realtime (assets/voice/buyer-call.js); if GPT-Live cannot start, a dial falls back to it.
+  const ENGINE_DEFAULT = 'live';
   const params = new URLSearchParams(location.search);
   const ENGINE = (params.get('engine') || ENGINE_DEFAULT).toLowerCase() === 'live' ? 'live' : 'realtime';
   const DEBUG = params.has('voicedebug');
@@ -32,7 +34,8 @@
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   const DEFAULTS = { endpoint: '/api/live-session', wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
 
-  const GOODBYE = /\b(good ?bye|bye(?:-bye)?|take care|ciao|tsch(?:ü|u)ss|talk (?:to you )?(?:then|soon|on \w+|friday|tuesday|thursday|next week)|see you(?: \w+)?)\b[.!]*\s*$/i;
+  // A buyer's last words that close the call ("Cheers." ended a test call that then never hung up, 17 Dec).
+  const GOODBYE = /\b(good ?bye|bye(?:-bye| now| for now)?|cheers|take care|ciao|tsch(?:ü|u)ss|talk (?:to you )?(?:then|soon|later|on \w+|friday|tuesday|thursday|next week)|speak soon|see you(?: \w+)?|have a (?:good|great|nice) (?:one|day|evening|weekend))\b[.!]*\s*$/i;
   const ENDING = /\b(send me an email|send me something(?: short)?|i need to get back to it)\b[.!]*\s*$/i;
   const WORDS = /[\p{L}\p{N}]/u;
 
@@ -145,8 +148,11 @@
   }
 
   // ---------- the buyer hangs up ----------
+  // Read together with the buyer's other words of the last seconds: talked over, a sentence arrives in pieces ("Send" / "me something" / "short.").
+  const CLOSING_WINDOW_MS = 8000;
   function checkClosing(c, t) {
-    const text = t.text.replace(/\s+/g, ' ').trim();
+    const recent = c.turns.filter(x => x.speaker === 'prospect' && (x === t || now() - x.lastWordAt < CLOSING_WINDOW_MS));
+    const text = recent.map(x => x.text).join(' ').replace(/\s+/g, ' ').trim();
     if (!(GOODBYE.test(text) || ENDING.test(text))) return;
     if (!c.closingTurn) note(c, 'closing', { text: text.slice(-80) });
     c.closingTurn = t;
@@ -310,7 +316,8 @@
     link.abort.signal.addEventListener('abort', abort, { once: true });
     try {
       const body = JSON.stringify(c.everLive ? { sdp, history: finalTurns(c).map(t => ({ speaker: t.speaker, text: t.text })) } : { sdp });
-      const response = await fetch(`${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: timeout.signal });
+      const voice = params.get('livevoice') ? `&voice=${encodeURIComponent(params.get('livevoice'))}` : ''; // rehearsals: try a voice by ear (not in production)
+      const response = await fetch(`${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}${voice}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: timeout.signal });
       const data = await response.json().catch(() => ({}));
       if (response.status === 503 && data.code === 'not_configured') throw problemError('notConfigured');
       if (response.ok && typeof data.sdp === 'string') { if (data.buyerVersion) c.buyerVersion = String(data.buyerVersion); return data.sdp; }

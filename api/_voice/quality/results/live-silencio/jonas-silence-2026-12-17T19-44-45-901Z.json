@@ -1,0 +1,452 @@
+{
+ "id": "jonas-silence",
+ "prospect": "jonas",
+ "path": "silence",
+ "expect": {
+  "endReason": [
+   "declined",
+   "rep_hung_up",
+   "silence"
+  ]
+ },
+ "at": "2026-12-17T19:44:45.884Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 4,
+ "rep": [
+  {
+   "text": "Hi Jonas, this is Alex from Plotline. Do you have two minutes?",
+   "kind": "say",
+   "t0": 3439,
+   "t1": 7802,
+   "seconds": 4.4,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 309,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-bab3473a"
+  },
+  {
+   "at": 10,
+   "name": "media"
+  },
+  {
+   "at": 24,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 24,
+   "name": "turn",
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Kran",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 374,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 377,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 616,
+   "name": "remoteOff"
+  },
+  {
+   "at": 714,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1195,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1654,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1815,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1955,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2235,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 3578,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 4134,
+   "name": "turn",
+   "overRep": true,
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Kranich Studio, Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 4879,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 7977,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 8896,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Jonas. This is Alex from Plotline. Do you have two minutes",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 8897,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Two minutes",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 9254,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 9278,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 9636,
+   "name": "remoteOff"
+  },
+  {
+   "at": 9694,
+   "name": "remoteOff"
+  },
+  {
+   "at": 10034,
+   "name": "remoteOff"
+  },
+  {
+   "at": 10436,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 11835,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Two minutes. Go.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 19092,
+   "name": "turn",
+   "id": "b4",
+   "speaker": "prospect",
+   "text": "Hello?",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 19334,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 19377,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 19794,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19916,
+   "name": "remoteOff"
+  },
+  {
+   "at": 20454,
+   "name": "remoteOff"
+  },
+  {
+   "at": 20834,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 22434,
+   "name": "turn",
+   "id": "b4",
+   "speaker": "prospect",
+   "text": "Hello? Still there?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 33594,
+   "name": "turn",
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "I need",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 33914,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 33935,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 34154,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34394,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34615,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34714,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34894,
+   "name": "remoteOff"
+  },
+  {
+   "at": 35954,
+   "name": "remoteOff"
+  },
+  {
+   "at": 36277,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 37177,
+   "name": "turn",
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "I need to get back to it. Send me an email.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 37179,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 37179,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 37188,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 37178,
+  "buyerVersion": "2026-12-17-bab3473a",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": true,
+   "wrapAsked": false
+  },
+  "quality": {
+   "engine": "live",
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 2028,
+     "what": "session.started"
+    },
+    {
+     "at": 0,
+     "what": "pickup"
+    },
+    {
+     "at": 18378,
+     "what": "quiet"
+    },
+    {
+     "at": 32836,
+     "what": "silent"
+    },
+    {
+     "at": 36478,
+     "what": "closing",
+     "text": "I need to get back to it. Send me an email."
+    }
+   ],
+   "usage": {
+    "seconds": 30,
+    "model": "gpt-live-1.1"
+   }
+  },
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 0,
+    "endMs": 1653,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Jonas. This is Alex from Plotline. Do you have two minutes",
+    "atMs": 4853,
+    "endMs": 8853,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Two minutes. Go.",
+    "atMs": 8853,
+    "endMs": 9453,
+    "latencyMs": 1701
+   },
+   {
+    "id": "b4",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 19853,
+    "endMs": 20853,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "I need to get back to it. Send me an email.",
+    "atMs": 34453,
+    "endMs": 36653,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T19:43:55.336Z",
+  "durationMs": 37178,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 0,
+    "endMs": 1653,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Jonas. This is Alex from Plotline. Do you have two minutes",
+    "atMs": 4853,
+    "endMs": 8853,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Two minutes. Go.",
+    "atMs": 8853,
+    "endMs": 9453,
+    "latencyMs": 1701
+   },
+   {
+    "id": "b4",
+    "speaker": "prospect",
+    "text": "Hello? Still there?",
+    "atMs": 19853,
+    "endMs": 20853,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "I need to get back to it. Send me an email.",
+    "atMs": 34453,
+    "endMs": 36653,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-silence",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Fri 18",
+   "time": "09:00",
+   "who": "Jonas",
+   "stage": "Discovery"
+  },
+  "buyerVersion": "2026-12-17-bab3473a",
+  "endReason": "silence",
+  "recording": {
+   "id": "jonas-mxryx992",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 37158
+  }
+ }
+}

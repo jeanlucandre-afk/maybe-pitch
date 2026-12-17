@@ -198,6 +198,22 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.equal(p.of('ended')[0][0].endedBy, 'prospect');
   });
 
+  it('an ending sentence said in pieces over the student\'s words still hangs up', async () => {
+    const { p } = await connected();
+    p.state.micLevel = 0.1;
+    await p.server({ type: 'session.input_transcript.delta', delta: ' So let me tell you all about it', start_ms: 3000 });
+    await p.clock.advance(500);
+    await p.server({ type: 'session.output_transcript.delta', delta: ' Send', start_ms: 3600 });
+    await p.server({ type: 'session.input_transcript.delta', delta: ' and the team', start_ms: 3800 });
+    await p.server({ type: 'session.output_transcript.delta', delta: ' me something', start_ms: 4000 });
+    await p.server({ type: 'session.input_transcript.delta', delta: ' behind it', start_ms: 4300 });
+    await p.server({ type: 'session.output_transcript.delta', delta: ' short.', start_ms: 4600 });
+    p.state.micLevel = 0;
+    await p.clock.advance(2500);
+    assert.equal(p.of('ended').length, 1);
+    assert.equal(p.of('ended')[0][0].endedBy, 'prospect');
+  });
+
   it('silence: asks if the rep is still there, then the ending sentence, then the line closes', async () => {
     const { p } = await connected();
     await p.clock.advance(8200);
@@ -293,16 +309,25 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.equal(denied.fetches.filter((f) => /realtime-session/.test(f.url)).length, 0);
   });
 
-  it('the switch: ?engine=live goes to GPT-Live, ?engine=realtime (or none) keeps Realtime', async () => {
-    const live = page({ search: '?engine=live', withRealtime: true });
-    live.start();
-    await flush(40);
-    assert.equal(live.fetches[0].url, '/api/live-session?prospect=jonas');
-    for (const search of ['?engine=realtime', '']) {
-      const rt = page({ search, withRealtime: true });
-      rt.start();
+  it('the switch: GPT-Live by default and with ?engine=live; ?engine=realtime keeps Realtime', async () => {
+    for (const search of ['?engine=live', '']) {
+      const live = page({ search, withRealtime: true });
+      live.start();
       await flush(40);
-      assert.equal(rt.fetches[0].url, '/api/realtime-session?prospect=jonas', search || 'default');
+      assert.equal(live.fetches[0].url, '/api/live-session?prospect=jonas', search || 'default');
+    }
+    const rt = page({ search: '?engine=realtime', withRealtime: true });
+    rt.start();
+    await flush(40);
+    assert.equal(rt.fetches[0].url, '/api/realtime-session?prospect=jonas');
+  });
+
+  it('the goodbyes that close a call', async () => {
+    for (const bye of ['Cheers.', 'Thanks. Bye.', 'Talk then.', 'Perfect, thanks, talk to you Friday.', 'Have a good one!', 'Sure, send it. Bye for now.']) {
+      const { p } = await connected();
+      await p.buyer(bye, 600);
+      await p.clock.advance(2500);
+      assert.equal(p.of('ended').length, 1, bye);
     }
   });
 });
@@ -352,6 +377,15 @@ describe('api/live-session', () => {
     const text = calls[0].body.session.input[0].content[0].text;
     assert.match(text, /Do not greet the rep again/);
     assert.match(text, /You: Tom here!\nThe rep: Hi Tom/);
+  });
+
+  it('a rehearsal can try a voice by ear, not in production', async () => {
+    process.env.OPENAI_API_KEY = 'sk-test-not-real';
+    openAI({ status: 201, body: { transport: { sdp: 'answer' } } });
+    await post('/api/live-session?prospect=jonas&voice=stone', { sdp: 'v=0' }, { ip: '3.3.4.1' });
+    process.env.VERCEL_ENV = 'production';
+    await post('/api/live-session?prospect=jonas&voice=stone', { sdp: 'v=0' }, { ip: '3.3.4.2', origin: 'https://maybe-pitch.vercel.app' });
+    assert.deepEqual(calls.map((c) => c.body.session.audio.output.voice), ['stone', 'cinder']);
   });
 
   it('a voice the model refuses: once more with marin; no credits: no_credits', async () => {

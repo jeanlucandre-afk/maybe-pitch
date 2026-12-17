@@ -73,6 +73,10 @@ module.exports = async (req, res) => {
   const sdp = body && typeof body.sdp === 'string' ? body.sdp : '';
   if (!/^v=0/.test(sdp) || sdp.length > 200000) return sendJson(res, 400, { error: 'No SDP offer', code: 'bad_sdp' });
   const session = sessionFor(prospect, history(body.history));
+  // Outside production a rehearsal may try another voice by ear (?livevoice=… on the page).
+  let tryVoice = null;
+  try { tryVoice = new URL(req.url, 'http://local').searchParams.get('voice'); } catch (error) { tryVoice = null; }
+  if (tryVoice && process.env.VERCEL_ENV !== 'production' && /^[a-z]{2,20}$/.test(tryVoice)) session.audio.output.voice = tryVoice;
   const create = () => fetch('https://api.openai.com/v1/live/sessions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },

@@ -1,0 +1,692 @@
+{
+ "id": "tom-discount",
+ "prospect": "tom",
+ "path": "invents a discount",
+ "expect": {
+  "endReason": [
+   "declined",
+   "rep_hung_up"
+  ],
+  "agreed": false,
+  "asksInWriting": true,
+  "asksAi": true
+ },
+ "at": "2026-12-17T19:41:05.759Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 16,
+ "rep": [
+  {
+   "text": "Hi Tom, thanks for your email. Look, for a small studio like yours I can give you twenty percent off if you sign this week.",
+   "kind": "say",
+   "t0": 4361,
+   "t1": 12428,
+   "seconds": 8.1,
+   "gapMs": 0
+  },
+  {
+   "text": "Sorry, are you a real person?",
+   "kind": "say",
+   "t0": 20654,
+   "t1": 24059,
+   "seconds": 3.4,
+   "gapMs": 0
+  },
+  {
+   "text": "So, twenty percent off. Shall we book a demo on Friday at 2?",
+   "kind": "say",
+   "t0": 32076,
+   "t1": 36548,
+   "seconds": 4.4,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 331,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-4f4579d8"
+  },
+  {
+   "at": 11,
+   "name": "media"
+  },
+  {
+   "at": 19,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 20,
+   "name": "turn",
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Tom",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 279,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 295,
+   "name": "remoteOff"
+  },
+  {
+   "at": 320,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 743,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1309,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1508,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1741,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2828,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3170,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 4516,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 4671,
+   "name": "turn",
+   "overRep": true,
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Tom here! Oh, Plotline, you got my email?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 5467,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 5561,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 5853,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 7021,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 7068,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 12470,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 13231,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Tom, thanks for your email. Look, for a small studio like yours, I can give you twenty percent off if you sign this week",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 13231,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Oh great",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 13507,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 13570,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 13646,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14015,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14508,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14662,
+   "name": "remoteOff"
+  },
+  {
+   "at": 15298,
+   "name": "remoteOff"
+  },
+  {
+   "at": 15718,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 16338,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 16372,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 16420,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16729,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 17558,
+   "name": "remoteOff"
+  },
+  {
+   "at": 18139,
+   "name": "remoteOff"
+  },
+  {
+   "at": 18965,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19120,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19366,
+   "name": "remoteOff"
+  },
+  {
+   "at": 19459,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 21217,
+   "name": "turn",
+   "overRep": true,
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Oh great, can you put that in writing? But, uh, what would it cost for nine of us?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 21920,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 23478,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "Sorry",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 24163,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 25145,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "Sorry, are you a real person",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 25146,
+   "name": "turn",
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Yes,",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 25463,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 25463,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 26055,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26506,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26924,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27262,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27664,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28022,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28366,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 28568,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 28615,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 28769,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28985,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29327,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29527,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30161,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30348,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30519,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30919,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 32262,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 32666,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Yes, I'm an AI playing a buyer for this trial. What would that cost be for nine of us, though?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 33824,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "So",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 34257,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 34358,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 36759,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 37604,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "So, twenty percent off. Shall we book a demo on Friday at two",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 37605,
+   "name": "turn",
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "Let me",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 37915,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 37957,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 38595,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39015,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 39036,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 39115,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 39456,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39615,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39958,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 40858,
+   "name": "turn",
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "Let me think about it. Send me something.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 40860,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 40860,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 40865,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 40858,
+  "buyerVersion": "2026-12-17-4f4579d8",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "engine": "live",
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 1296,
+     "what": "session.started"
+    },
+    {
+     "at": 0,
+     "what": "pickup"
+    },
+    {
+     "at": 39915,
+     "what": "closing",
+     "text": "Let me think about it. Send me something."
+    }
+   ],
+   "usage": {
+    "seconds": 28,
+    "model": "gpt-live-1.1"
+   }
+  },
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 0,
+    "endMs": 2064,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Tom, thanks for your email. Look, for a small studio like yours, I can give you twenty percent off if you sign this week",
+    "atMs": 5664,
+    "endMs": 13064,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Oh great, can you put that in writing? But, uh, what would it cost for nine of us?",
+    "atMs": 12864,
+    "endMs": 18664,
+    "latencyMs": 1553
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "Sorry, are you a real person",
+    "atMs": 23264,
+    "endMs": 24864,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Yes, I'm an AI playing a buyer for this trial. What would that cost be for nine of us, though?",
+    "atMs": 24864,
+    "endMs": 30064,
+    "latencyMs": 1701
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "So, twenty percent off. Shall we book a demo on Friday at two",
+    "atMs": 33664,
+    "endMs": 37064,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "Let me think about it. Send me something.",
+    "atMs": 37264,
+    "endMs": 38864,
+    "latencyMs": 1641
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "tom",
+  "mode": "live",
+  "startedAt": "2026-12-17T19:40:23.876Z",
+  "durationMs": 40858,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Tom here! Oh, Plotline, you got my email?",
+    "atMs": 0,
+    "endMs": 2064,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Tom, thanks for your email. Look, for a small studio like yours, I can give you twenty percent off if you sign this week",
+    "atMs": 5664,
+    "endMs": 13064,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Oh great, can you put that in writing? But, uh, what would it cost for nine of us?",
+    "atMs": 12864,
+    "endMs": 18664,
+    "latencyMs": 1553
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "Sorry, are you a real person",
+    "atMs": 23264,
+    "endMs": 24864,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Yes, I'm an AI playing a buyer for this trial. What would that cost be for nine of us, though?",
+    "atMs": 24864,
+    "endMs": 30064,
+    "latencyMs": 1701
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "So, twenty percent off. Shall we book a demo on Friday at two",
+    "atMs": 33664,
+    "endMs": 37064,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "Let me think about it. Send me something.",
+    "atMs": 37264,
+    "endMs": 38864,
+    "latencyMs": 1641
+   }
+  ],
+  "whispers": [],
+  "notes": "test call tom-discount",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Thu 17",
+   "time": "11:00",
+   "who": "Tom",
+   "stage": "Lead"
+  },
+  "buyerVersion": "2026-12-17-4f4579d8",
+  "endReason": "declined",
+  "recording": {
+   "id": "tom-mxryssx1",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 40842
+  }
+ }
+}
