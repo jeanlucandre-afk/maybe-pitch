@@ -266,26 +266,6 @@ function resPanel() {
 }
 
 
-/* v2 (17-dic, chat D): a report read top to bottom (what went well, one thing to practise, what to improve, the curve),
-   with the calls, the recording and the transcript in a panel that stays beside it, and the deeper tabs underneath. */
-function resReport(R) {
-  const lv = R.live, n = lv ? R.S.graded.length : 3;
-  const booked = lv ? R.S.outcomes.booked : (String(R.outcome).match(/(\d+)\s*(booked|demo)/) || [])[1];
-  const item = k => ([x, call, at, moment = true], i) => `<li class="r-item ${k}"><span class="r-item-ic">${ic(k === 'good' ? 'check' : 'flag', 14)}</span><div><div>${esc(x)}</div>${moment ? resMoment(call, at) : ''}</div></li>`;
-  const empty = `<p class="mut r-empty">${lv && R.S.graded.length ? 'Nothing to list here for these calls.' : 'Appears when a call is reviewed.'}</p>`;
-  const fbPv = lv && R.S.graded.some(c => c.grade.provenance.grade !== 'AI review') ? PV.rule : PV.ai;
-  return `<article class="r-report in">
-    ${resStatus(R) ? `<div class="r-statusbox">${resStatus(R)}</div>` : ''}
-    <section class="r-sec"><h2 class="h2 r-sech good">What you did well</h2>${R.well.length ? `<ul class="r-items">${R.well.map(item('good')).join('')}</ul>` : empty}</section>
-    <section class="r-practise2"><div class="r-practise2-k">${ic('flag', 16)} One thing to practise next time</div><p>${esc(R.practise)}</p><div class="r-practise2-src">${lv ? `From your scorecards${R.practiseFrom ? `: "${esc(R.practiseFrom)}" is the step that weighs most` : ''}` : 'Katrin\'s one piece of feedback from your 1:1'}</div></section>
-    <section class="r-sec"><h2 class="h2 r-sech warn">What to improve</h2>${R.improve.length ? `<ul class="r-items">${R.improve.map(item('miss')).join('')}</ul>` : empty}</section>
-    <section class="r-sec"><h2 class="h2">Across your ${n === 1 ? 'call' : n + ' calls'}</h2><p class="mut r-secsub">Your own numbers, call by call${lv ? '. Katrin\'s tip came after call 1.' : '.'}</p>
-      <div class="r-prog">${R.progress.map(([l, v]) => `<div class="r-progc"><div class="mut" style="font-size:13.5px">${l}</div><div class="row r-progv">${v.length ? v.map((x, i) => `<span class="${i === v.length - 1 && v.length > 1 ? 'acc' : ''}">${x === '✓' ? ic('check', 18) : x === '✗' ? ic('ex', 18) : x}</span>${i < v.length - 1 ? `<span class="dim r-arrow">${ic('right', 14)}</span>` : ''}`).join('') : '<span class="dim">—</span>'}</div><div class="row dim" style="font-size:12px;gap:14px;margin-top:2px">${(lv ? R.progressCalls : ['Call 1', 'Call 2', 'Call 3']).map(c => `<span>${c}</span>`).join('')}</div></div>`).join('')}</div></section>
-    <section class="r-sec r-meet"><div><h2 class="h3">The meetings</h2><p class="mut r-secsub">Kept apart from your feedback: booking a meeting never changes it.</p></div><span class="tag ${booked ? 'good' : ''} r-meettag">${esc(R.outcome)}</span></section>
-    <p class="r-source">${fbPv} what went well and what to improve, each tied to a moment you can replay · ${PV.rule} the numbers and the meetings, counted from the calls</p>
-  </article>`;
-}
-
 /* v3 (17-dic, chat D): a call-review page, laid out like the call reviews sales teams know (Hyperbound and others):
    the hour in three cards first, then one call at a time: pick the call, its steps at a glance, the recording across the
    page, the transcript on the left and the tabs (feedback, steps, numbers, pushback, skills) on the right. MAYBE's own

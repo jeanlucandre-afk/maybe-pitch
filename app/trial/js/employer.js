@@ -188,15 +188,6 @@ const E_COLS = [['rank', 'Rank', c => eRank(c), 'rule'], ['score', 'Score', c =>
 IC.ex = 'M6 6l12 12M18 6L6 18';
 const E_COACH_TONE = { used: 'good', already: 'good', not_yet: 'bad' };
 const eStrong = c => { const v = eStages(c); const i = v.indexOf(Math.max(...v)); return [E_SECS[i][1], v[i]]; };
-function eWhyLine(c) {
-  const co = eCoachOf(c), fl = eMetrics(c).flags + eRedFlags(c), bk = eBooked(c), [st, sv] = eStrong(c);
-  return [
-    `Strongest at ${st.toLowerCase()} (${sv}%)`,
-    co === 'used' ? 'changed their next call after Katrin\'s feedback' : co === 'already' ? 'asked before answering pushback from call 1' : co === 'not_yet' ? 'didn\'t use Katrin\'s feedback yet' : '',
-    bk ? `${bk} meeting${bk > 1 ? 's' : ''} booked` : 'no meeting booked',
-    fl ? `${fl} flag${fl > 1 ? 's' : ''} to ask about` : 'no flags',
-  ].filter(Boolean);
-}
 const eBar = (v, tone = '') => `<span class="e-bar ${tone}"><i style="width:${Math.max(0, Math.min(100, v || 0))}%"></i></span>`;
 /* v2: a ring for the hour's score */
 const eRing = (v, size = 64, stroke = 7) => { const r = (size - stroke) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(100, v || 0)) / 100; return `<svg class="e-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" style="fill:none;stroke:var(--panel2)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" style="fill:none;stroke:var(--accent-strong)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="font-family:var(--display);font-weight:700;font-size:${Math.round(size * .32)}px;fill:var(--ink)">${v ?? '—'}</text></svg>`; };

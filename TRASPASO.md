@@ -3,6 +3,14 @@
 Encargo: cambio notable de UI y UX. Plazo: 08:30 del 18-dic. Sin push ni PR (la planificación junta).
 
 ## Estado
+- FINAL (17-dic noche): v3 aprobada por Boris y aplicada a TODO: #onboarding, #crm (portada, buzón, chat, calendario,
+  deals, ficha, contactos, llamadas, tareas, secuencias, informes), #call, #debrief, #results, #employer, #candidate-*,
+  barra del presentador. Comprobado: 404/404 pruebas; recorrido con clics a 1440 y 375, claro y oscuro, sin errores en
+  consola y sin desbordes de página (el único error de red es el 503 de /api/realtime-session: sin clave de OpenAI en
+  esta copia, la llamada usa el guion, como antes); contraste AA con axe-core: 0 fallos en 18 vistas, claro y oscuro.
+  Capturas en `final/v3/` (1440 y 375, claro y oscuro), antes en `final/antes/`, `final/LADO-A-LADO-*.png` (18).
+  `final/` NO está en git (31 MB): queda en disco. Sin tocar: api/, assets/, data/, hour.js, call.js, debrief.js,
+  onboarding.js, router.js. Sin push.
 - v3 (17-dic, tras «los colores no son de MAYBE»): colores de la web de MAYBE (papel #fbfaf6, tinta #0b0b0f, violeta
   #7c3aed, lima #d4f53c como rotulador, panel violeta con degradado y puntos), Geist como en la web. Empresa y CRM con la
   estructura v2; candidato con tarjetas por llamada y panel de decisión fijo; resultados rehechos como revisión de llamada
