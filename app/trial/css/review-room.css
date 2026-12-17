@@ -68,7 +68,7 @@
 .rs-side .rm-tabs{position:sticky;top:0;z-index:2;overflow-x:auto;scrollbar-width:none}.rs-side .rm-tabs button{flex:1 0 auto}
 
 @media(max-width:1000px){.rs-cols{grid-template-columns:1fr}.rs-side{position:static;max-height:none;order:-1}.rs-pick{overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--gut));padding-right:var(--gut)}.rs-pick button{flex:0 0 250px}}
-@media(max-width:760px){.isl:has([href^="#results"]) .isl-text{display:none}}
+@media(max-width:760px){.isl:has([href^="#results-"]) .isl-text{display:none}}
 @media(max-width:760px),(max-width:1000px) and (orientation:portrait){
   .rs-h{top:64px}.rs-h p{font-size:15.5px;margin-top:12px}.rs-sample{top:34px}
   .rs-fig.a,.rs-fig.b{height:52%;bottom:-2%}.rs-fig.a{left:-30%}.rs-fig.b{right:-30%}
