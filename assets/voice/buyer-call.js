@@ -313,6 +313,7 @@
     c.lastActivity = now();
     const said = responseId || c.lastResponse;
     if (said && !c.audioEnd.has(said)) c.audioEnd.set(said, elapsed(c));
+    resumeDetection(c);
     clearTimeout(c.speechWatchdog);
     if (!c.answered) answered(c);
     refreshMode(c);
@@ -366,6 +367,7 @@
     c.lastActivity = now();
     const id = response.id, status = response.status, output = Array.isArray(response.output) ? response.output : [];
     addUsage(c, response.usage);
+    if (!c.spoken.has(response.id) && !c.agentSpeaking && status !== 'in_progress') resumeDetection(c); // no sound came: listen again
     // A line that started to sound and did not finish: what the student heard was cut.
     if (status !== 'completed' && c.spoken.has(id)) c.quality.cut += 1;
     const calls = output.filter(item => item.type === 'function_call');
@@ -574,6 +576,7 @@
     c.cutIns = (c.cutIns || 0) + 1;
     note(c, 'cutIn');
     if (c.opts.monologueEnds) c.monologueEnding = true;
+    pauseDetection(c);
     send(c, { type: 'input_audio_buffer.commit' });
     system(c, c.opts.monologueEnds ? SAY.monologueEnd : SAY.monologue);
     c.cutInPending = true;
@@ -614,10 +617,26 @@
     const t = c.byId.get(c.speakingItem);
     if (t && t.endMs == null) t.endMs = Math.max(t.atMs, Math.round(c.voiceAt - c.startedAt));
     c.replyFrom = t && t.endMs != null ? t.endMs : elapsed(c);
+    pauseDetection(c);
     send(c, { type: 'input_audio_buffer.commit' });
     send(c, { type: 'response.create' });
     watchForReply(c);
     refreshMode(c);
+  }
+  // A turn this page closed itself (stall guard, cut-in): the server's turn detection is paused until the buyer has answered.
+  // Otherwise it wakes up late, opens a second, empty turn and cancels the reply that is already sounding (final round, 17 Dec).
+  function pauseDetection(c) {
+    if (manual || c.vadPaused) return;
+    c.vadPaused = true;
+    sendSession(c, { turn_detection: null });
+    clearTimeout(c.vadTimer);
+    c.vadTimer = setTimeout(() => resumeDetection(c), 20000); // never leave it off
+  }
+  function resumeDetection(c) {
+    if (!c.vadPaused) return;
+    c.vadPaused = false;
+    clearTimeout(c.vadTimer);
+    if (!manual && c.phase === 'live') sendSession(c, { turn_detection: VAD_OVERRIDE || c.autoDetection || { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 650, create_response: true, interrupt_response: true } });
   }
 
   // Twice a second: a stalled turn, silence on the line, and the end of the call.
@@ -691,7 +710,7 @@
     if (link.ctx) link.ctx.close().catch(() => {});
   }
   function clearCallTimers(c) {
-    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.wrapTimer, c.endTimer, c.retryTimer, c.hangUpTimer, c.talkTail, c.openingTimer, c.pickupTimer, c.resendTimer].forEach(clearTimeout);
+    [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.wrapTimer, c.endTimer, c.retryTimer, c.hangUpTimer, c.talkTail, c.openingTimer, c.pickupTimer, c.resendTimer, c.vadTimer].forEach(clearTimeout);
     clearInterval(c.ticker);
     c.talkTail = null;
   }
@@ -807,6 +826,7 @@
     c.phase = 'live';
     sendStartupSettings(c);
     if (c.everLive) {
+      c.vadPaused = false; // a new session listens with its own settings
       sendHistory(c);
       // The silence clock starts again: the drop was nobody's silence.
       c.lastActivity = now();

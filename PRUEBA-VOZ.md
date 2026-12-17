@@ -3,6 +3,8 @@
 Unos 25 minutos. Con auriculares y Chrome. Las frases van en inglés porque la hora de prueba es en inglés.
 Si algo no pasa como dice aquí, apunta la llamada, el paso y lo que dijo el comprador.
 
+> Para mañana (9:00–11:00) hay un guion más corto, de 10 minutos, en `CALIDAD-VOZ.md`, apartado 8. Este es el largo.
+
 ## 1. Preparar (una vez)
 
 1. Crea `C:\dev\maybe-voz\.env.local` con una línea: `OPENAI_API_KEY=` y tu clave detrás. Git lo ignora.
@@ -120,5 +122,5 @@ Deben oírse las dos voces. Si no se oye la tuya o la del comprador, dímelo.
 ## 8. Qué contarme
 
 Para cada comprador: ¿abrió bien?, ¿reveló el dolor solo cuando preguntaste?, ¿dijo que sí con su frase?, ¿se resistió como dice arriba?,
-¿colgó solo?, ¿tardó en contestar? ¿Te gustan las tres voces (Jonas `cedar`, Aylin `coral`, Tom `ash`), o cambiamos alguna?
+¿colgó solo?, ¿tardó en contestar? ¿Te gustan las tres voces (Jonas `cedar`, Aylin `marin`, Tom `ash`), o cambiamos alguna?
 Y si alguna vez se quedó callado, se cortó o salió el guion sin motivo.

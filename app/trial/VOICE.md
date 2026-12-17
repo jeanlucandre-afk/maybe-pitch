@@ -28,11 +28,15 @@ Environment variables, by name: `OPENAI_API_KEY` (required, the same one Mara us
 
 Mute, Hold and Whisper work in both modes. Hold mutes both directions; after 8 seconds or more the buyer is told and may comment.
 
-| Buyer | Voice | Turn-taking (`semantic_vad` eagerness) | Long monologue | Wrap-up asked at | Line closes at |
-|---|---|---|---|---|---|
-| Jonas | `cedar` | `medium`: a normal wait | 40 s → cuts in, carries on | 5:30 | 6:30 |
-| Aylin | `coral` | `high`: in as soon as the student stops | 40 s → "Send me something short." and hangs up | 4:30 | 5:30 |
-| Tom | `ash` | `low`: lets the student finish | 50 s → "Sorry, can I jump in?", carries on | 5:30 | 6:30 |
+| Buyer | Voice | Long monologue | Wrap-up asked at | Line closes at |
+|---|---|---|---|---|
+| Jonas | `cedar` | 40 s → cuts in, carries on | 5:30 | 6:30 |
+| Aylin | `marin` | 40 s → "Send me something short." and hangs up | 4:30 | 5:30 |
+| Tom | `ash` | 50 s → "Sorry, can I jump in?", carries on | 5:30 | 6:30 |
+
+Model `gpt-realtime-2.1`, reasoning `low`, transcription `gpt-4o-transcribe` with a word list as prompt, turn-taking `server_vad` (threshold 0.6, 650 ms of silence). All chosen from the real test calls in `CALIDAD-VOZ.md`. Changeable on the server without a code change: `OPENAI_BUYER_MODEL`, `OPENAI_BUYER_EFFORT`, `OPENAI_BUYER_TRANSCRIBE_MODEL`, `OPENAI_BUYER_VAD=semantic` (each buyer's `eagerness`), `OPENAI_BUYER_SILENCE_MS`, `OPENAI_VOICE_JONAS|AYLIN|TOM`. All of them change `buyerVersion`.
+
+Guards the real calls asked for: a local stall guard closes a turn when the microphone has carried no voice for 3 s and the server still waits; a buyer that calls `end_call` without a word is made to say its goodbye (no tools) and the line closes after it; a turn the server closes while the microphone is shut, with no start of speech, is dropped and its reply cancelled (the transcription had invented a rep line from it).
 
 Silence: 8 seconds after the last words the buyer asks if the student is still there; about 20 seconds in all, the buyer says the ending sentence and hangs up (brief: "20 s of silence"). The cut-in and the silence are done by the code with system messages, as in package 2, section 2.5; a cut-in cancelled before it made a sound is sent once more.
 
@@ -64,7 +68,11 @@ Before the buyer's opening line sounds, any problem means the scripted call, wit
 | Still not connected after about 27 seconds of ringing (e.g. the microphone prompt never answered) | Live voice did not start in time |
 | `?voice=off` in the URL | (no line: the presenter asked for it) |
 
-A reload straight onto `#call` waits up to 5 seconds for the voice engine to load before deciding. After the pick-up the call never switches to the script: a dropped line reconnects once by itself with the conversation so far, then shows **Try again**. Ending a call on a dropped line reports `endedBy: 'error'`. With no key the server is asked once per visit, so the console shows one `503` line and no more.
+A reload straight onto `#call` waits up to 5 seconds for the voice engine to load before deciding. After the pick-up a dropped line reconnects once by itself with the conversation so far. If it stays down, the notice offers **Try again** and **Demo call now**, and after 12 s the same call goes on as the scripted demo by itself (the live part is kept in `droppedLive` in `call:ended`; the call is reported as `scripted`). Ending a call on a dropped line reports `endedBy: 'error'`.
+
+**Push to talk** (noisy rooms): a button in the call controls. While it is on, the buyer hears the student only while **Hold to talk** (or T) is held.
+
+With no key the server is asked once per visit, so the console shows one `503` line and no more.
 
 ## The `call:ended` event (contract with the grading, chat B)
 

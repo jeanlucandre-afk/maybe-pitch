@@ -464,9 +464,14 @@ describe('the buyer call engine', () => {
     await p.clock.advance(1000);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 1);
     assert.equal(p.sentOf('response.create').length, 2, 'the opening, then this reply');
+    const updates = () => p.sentOf('session.update').map((e) => e.session.audio.input.turn_detection);
+    assert.deepEqual(updates(), [null], 'the server stops judging turns until the buyer has answered');
     await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_s' });
     await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_s', transcript: 'How do you plan today?' });
-    await buyerSays(p, 1, 'Sheets. Bye.', { endCall: true });
+    await buyerSays(p, 1, 'Sheets, mostly.');
+    assert.equal(updates().length, 2, 'and listens again when the buyer stops');
+    assert.equal(updates()[1].type, 'server_vad');
+    await buyerSays(p, 2, 'Bye.', { endCall: true });
     await p.clock.advance(1000);
     const [ended] = p.of('ended').at(-1);
     assert.equal(ended.quality.stalls, 1);
