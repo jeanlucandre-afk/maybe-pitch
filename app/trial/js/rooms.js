@@ -127,7 +127,7 @@ const ROOM = (() => {
   }
 
   /* ---------- the map: what MAYBE is, in one look, and the presenter's way around ---------- */
-  const DOORS = [['lav', 'katrin', 'Katrin welcomes you', 'onboarding'], ['white', '', 'Look into your accounts', 'crm'], ['violet', 'jonas', 'Call Jonas', 'call-jonas'], ['lime', 'katrin', 'Get one piece of advice', 'debrief'], ['deep', 'aylin', 'Use it on Aylin', 'call-aylin'], ['lilac', 'tom', 'Call Tom', 'call-tom'], ['lav', 'you', 'See what you did well', 'results'], ['night', 'yusuf', 'Decide who to meet', 'employer']];
+  const MENU = [['onboarding', 'Welcome', 'Katrin sets the task'], ['crm', 'Accounts', 'Notes on three buyers'], ['call-jonas', 'Call 1', 'Jonas Weber'], ['debrief', 'Feedback', 'One piece of advice'], ['call-aylin', 'Call 2', 'Aylin Demir'], ['call-tom', 'Call 3', 'Tom Fischer'], ['results', 'Review', 'What the candidate sees'], ['employer', 'Compare candidates', 'Same moment, every answer'], ['candidate-live', 'One candidate', 'This session, the whole hour']];
   let back = null;
   const sample = () => { try { return sessionStorage.getItem('maybe-sample'); } catch { return null; } };
   addEventListener('load', () => {
@@ -139,17 +139,16 @@ const ROOM = (() => {
     if (open === isOpen()) return;
     const cover = name() === 'start';
     if (!open) { mapEl.hidden = true; mapEl.innerHTML = ''; isl.hidden = false; app.inert = false; if (back) back.focus({ preventScroll: true }); back = null; return; }
-    back = document.activeElement; isl.hidden = true; app.inert = true;
-    const h = location.hash.slice(1), cur = h.startsWith('candidate') ? 'employer' : h === 'call' ? 'call-jonas' : h;
-    mapEl.innerHTML = `<header class="map-h"><div><span class="map-word" aria-label="MAYBE">MAYBE<i></i></span><h1>One hour of a real sales&nbsp;job</h1></div><p>A student works it with AI buyers and an AI manager. Then the company sees the work, not the CV.</p></header>
-     <nav class="map-strip" aria-label="The hour">${DOORS.map(([c, p, t, r]) => `<a class="map-door ${c} ${r === cur ? 'cur' : ''}" href="#${r}" ${r === cur ? 'aria-current="page"' : ''}><b>${t}</b>${r === 'employer' ? '<img class="far" src="img/peeps/lena.svg" alt=""><img class="far b" src="img/peeps/jonah.svg" alt="">' : ''}${p ? `<span class="map-p" data-door="${p}"></span>` : '<span class="map-desk"><i></i><i></i><i></i><i></i></span>'}${r === cur ? '<span class="map-now">You are here</span>' : ''}</a>`).join('')}</nav>
-     <div class="map-sides"><div><b>The student</b> lives the hour</div><div><b>The company</b> sees the evidence</div></div>
-     <footer class="map-f"><p>Presenter view. Candidates only see their own hour. Plotline, its people and all numbers are made up. People drawn with Open Peeps.</p>
-      <div>${sample() ? '<span class="map-q">Sample hour loaded</span>' : '<button class="map-q" data-mapdo="fill">Load a sample hour</button>'}<button class="map-q" data-mapdo="reset">Start over</button><button class="map-go" data-mapdo="close">${cover ? 'Start with the student' : 'Back to the demo'}</button></div></footer>`;
-    mapEl.hidden = false;
-    mapEl.querySelectorAll('[data-door]').forEach(x => Peep.mount(x, x.dataset.door, { smile: /jonas|aylin/.test(x.dataset.door) ? .4 : .9 }));
-    mapEl.tabIndex = -1; mapEl.focus({ preventScroll: true });
+    back = document.activeElement; app.inert = true;
+    const h = location.hash.slice(1), cur = h.startsWith('candidate') ? 'employer' : h === 'call' ? 'call-jonas' : h || 'start';
+    const row = ([r, l, d]) => `<li><a href="#${r}" ${r === cur ? 'aria-current="page"' : ''}><b>${l}</b><span>${d}</span></a></li>`;
+    mapEl.innerHTML = `<div class="menu" role="dialog" aria-label="All screens"><a class="menu-top" href="#start" ${cur === 'start' ? 'aria-current="page"' : ''}><b>Overview</b><span>What MAYBE is</span></a>
+      <h2>The candidate’s hour</h2><ol>${MENU.slice(0, 7).map(row).join('')}</ol><h2>The company</h2><ol>${MENU.slice(7).map(row).join('')}</ol>
+      <footer><p>Presenter menu. Candidates only see their own hour.</p>${sample() ? '<span class="map-q">Sample hour loaded</span>' : '<button class="map-q" data-mapdo="fill">Load a sample hour</button>'}<button class="map-q" data-mapdo="reset">Start over</button></footer></div>`;
+    mapEl.hidden = false; mapEl.classList.toggle('from-top', cover);
+    const f = mapEl.querySelector('[aria-current]') || mapEl.querySelector('a'); f.focus({ preventScroll: true });
   }
+  mapEl.addEventListener('click', e => { if (e.target === mapEl) map(false); });
   /* Presenter only. "Start over" forgets this browser's hour; "Load a sample hour" replaces it with three good example calls, so
      results and company are full. Both ask once when there is something to lose. A sample hour says so on every room. */
   function mapDo(b) {
@@ -164,22 +163,22 @@ const ROOM = (() => {
     const b = e.target.closest && e.target.closest('button,a'); if (!b) return;
     const r = b.getBoundingClientRect(); // the next room opens from the button that was pressed
     if (r.width) { document.documentElement.style.setProperty('--ox', (r.left + r.width / 2) + 'px'); document.documentElement.style.setProperty('--oy', (r.top + r.height / 2) + 'px'); }
-    if ('map' in b.dataset) map(true);
+    if ('map' in b.dataset) map(!isOpen());
     else if (b.dataset.mapdo) mapDo(b);
     else if (b.closest('#map') && b.hash === location.hash) { e.preventDefault(); map(false); }
   }, true);
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isOpen() && name() !== 'start') map(false);
-    else if (e.key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,textarea,select')) map(!isOpen() || name() === 'start');
+    if (e.key === 'Escape' && isOpen()) map(false);
+    else if (e.key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,textarea,select')) map(!isOpen());
   });
 
   /* ---------- opening the next room ---------- */
   function open(paint) {
-    const go = () => { if (isOpen() && name() !== 'start') map(false); paint(); document.body.dataset.tone = val((SCREENS[name()] || {}).tone, arg()) || 'paper'; island(); sync(); };
+    const go = () => { if (isOpen()) map(false); paint(); document.body.dataset.tone = val((SCREENS[name()] || {}).tone, arg()) || 'paper'; island(); sync(); };
     if (!document.startViewTransition || still.matches || !app.innerHTML) { go(); return; }
     const t = document.startViewTransition(go); [t.ready, t.finished, t.updateCallbackDone].forEach(p => p.catch(() => { }));
   }
-  SCREENS.start = { tone: 'paper', render: () => '<div class="screen"></div>', enter: () => map(true), island: () => ISL.home };
+  /* SCREENS.start, the cover, is in js/cover-pro.js */
 
   return { open, island, map, sync, fake, listen, tone: t => { document.body.dataset.tone = t; } };
 })();
