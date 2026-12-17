@@ -133,3 +133,5 @@ body[data-tone=lilac]{background:#b9a6fc}body[data-tone=lime]{background:var(--l
   .map-f{flex-direction:column;align-items:stretch;position:sticky;bottom:0;background:var(--bg);z-index:5;margin-top:12px;gap:10px}.map-f>div{flex-wrap:wrap}.map-f p{font-size:13px}.map-go{flex:1 1 100%;order:-1}.map-q{flex:1;white-space:nowrap;padding:0 8px!important}
 }
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* narrow windows and tablets held upright: the bar keeps the stop you are at, the action and the controls */
+@media(max-width:900px){.isl-stop:not(.on),.isl-sep{display:none!important}}
