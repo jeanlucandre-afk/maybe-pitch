@@ -82,6 +82,14 @@ body[data-bar]{--isl:72px} /* only a screen that has not placed its buttons yet 
 .c-logf{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line2);margin-top:auto}
 .pro.call.ended .c-grid2{min-height:0}
 
+.pro.call.lobby{height:auto;overflow:visible}
+.c-lobby{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start;max-width:1080px}
+.c-who{display:flex;align-items:center;gap:16px;padding:20px 18px 8px}.c-who h2{display:flex;align-items:center;gap:8px;font-size:19px}
+.c-pre{list-style:none;margin:0;padding:6px 18px}.c-pre li{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line2);color:var(--ink2)}.c-pre li:first-child{border:0}.c-pre .ico{color:var(--mut);flex:none}.c-pre .p-mark{width:16px}
+.c-say{padding:8px 18px 4px;color:var(--ink2);max-width:60ch}
+.c-ready>footer{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 18px}.c-ready .btn{display:inline-flex;gap:7px}
+.cp-inv{top:calc(var(--top) + 16px)!important;max-height:calc(100dvh - var(--top) - 32px);overflow:auto}
+
 /* ---------- results: header, the way through the findings, and the locked state ---------- */
 .review>.p-head{width:100%;max-width:1240px;margin:0 auto}.review.r-split>.p-head{max-width:1480px}.review.locked>.p-head{max-width:none}
 .rp-grid,.rp-grid:has(.wide){padding-top:10px}.rp-nav{top:calc(var(--top) + 24px)}.rp-side{top:calc(var(--top) + 20px);max-height:calc(100dvh - var(--top) - 40px)}
@@ -101,5 +109,5 @@ body[data-bar]{--isl:72px} /* only a screen that has not placed its buttons yet 
 
 .p-head .rm-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
 @media(max-width:1100px){.rl-grid{grid-template-columns:minmax(0,760px)}}
-@media(max-width:860px){.c-bar{flex-direction:column;gap:8px}.c-clock{position:static}.rp-step{flex-wrap:wrap}.rl>footer .btn{flex:1}
+@media(max-width:860px){.c-lobby{grid-template-columns:1fr}.c-ready>footer .btn{flex:1 1 100%}.c-bar{flex-direction:column;gap:8px}.c-clock{position:static}.rp-step{flex-wrap:wrap}.rl>footer .btn{flex:1}
   .p-head{padding:16px 0 12px}.p-acts{margin-left:0;width:100%}.p-acts>*{flex:1 1 auto}.menu{right:12px}.p-done{padding:12px 14px}}

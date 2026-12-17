@@ -41,8 +41,23 @@ function cKatrin() {
 const cTile = (who, id, name, sub, tag = '') => `<div class="p-tile ${who}">${av(id, who === 'them' ? 148 : 104)}<canvas data-wave="${who}" aria-hidden="true"></canvas>
     <footer><span><b>${esc(name)}</b>${tag}${sub ? `<small>${sub}</small>` : ''}</span><em data-state="${who}"></em></footer></div>`;
 
+/* ---------- before the call. Opening this screen does not dial by itself: a call starts when you press Call, here or in the CRM
+   (any button or link with data-dial). So looking around the top bar, or stepping through with [ and ], never starts one. ---------- */
+const lobby = { go: '' };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dial]'); if (b) lobby.go = b.dataset.dial; }, true);
+const inLobby = () => call.phase === 'idle' && lobby.go !== call.pid;
+function lobbyScreen() {
+  const p = PR(), sample = !!document.body.dataset.sample;
+  return `<div class="screen pro call lobby">${PRO.head(sample ? 'Live call' : `Live call ${CD().order} of 3: ${esc(p.name)}`, sample ? 'The three calls of the sample hour are done. This is where a candidate talks to an AI buyer, out loud.' : `${esc(p.role)} at ${esc(p.co)}. Nothing starts until you press Call.`)}
+    <div class="c-lobby"><section class="p-card c-ready"><div class="c-who">${av(call.pid, 96)}<div><h2>${esc(p.name)} <span class="rm-ai">AI buyer</span></h2><p class="p-mut">${esc(p.role)}, ${esc(p.co)}. ${esc(CD().number)}</p></div></div>
+      ${sample ? `<p class="c-say">A sample hour is loaded: its three calls are already finished and reviewed. To make a call yourself, start over first.</p>`
+      : `<ul class="c-pre"><li>${ic('mic', 16)}Uses your microphone. Speak as you would on a real call.</li><li>${ic('rec', 16)}Recorded, with a transcript. Katrin, your AI manager, listens in.</li><li>${ic('phone', 16)}Each call can be made once.</li><li>${PRO.mark('lock')}No score after the call: your review comes after the hour.</li></ul>`}
+      <footer>${sample ? `<button class="btn" data-mapdo="reset">Start over</button><a class="btn ghost" href="#results">Open the results</a>` : `<button class="btn" data-dial="${call.pid}">${ic('phone', 16)}Call ${esc(first())}</button><a class="btn ghost" href="#crm">Read the account in the CRM first</a>`}</footer></section>${cAccount()}</div></div>`;
+}
+
 function callScreen(arg) {
   clPick(arg);
+  if (inLobby()) return lobbyScreen();
   const p = PR(), ph = call.phase, ended = ph === 'wrap' || ph === 'logged';
   if (ended) return wrapScreen();
   const head = PRO.head(`Live call ${CD().order} of 3: ${esc(p.name)}`, `${esc(p.role)} at ${esc(p.co)}. Talk as you would on a real call: the account, your notes and Katrin are on the right.`, `<ul class="p-status"><li><i id="cldot"></i><span id="clst">${statusText()}</span></li><li id="clsig">${ph === 'live' ? clSignal() : ''}</li><li>${ic('rec', 14)}Recorded</li><li>${av('katrin', 22)}Katrin is listening</li></ul>`);
@@ -87,7 +102,10 @@ function callVoice() {
   return { who: on, level: isLive() ? Math.min(1, (parseFloat(box.style.getPropertyValue('--lvl')) || 0) * 1.5) : ROOM.fake(performance.now() / 1000) };
 }
 
+const clEnter0 = SCREENS.call.enter, clClick0 = SCREENS.call.click;
 Object.assign(SCREENS.call, {
   render: callScreen, tone: 'paper', voice: callVoice,
   island: () => '',
+  enter(arg) { clPick(arg); if (inLobby()) return; lobby.go = ''; clEnter0(arg); },
+  click(t, ds) { if ('dial' in ds && t.closest('.lobby') && call.phase === 'idle') { route(); return true; } return clClick0(t, ds); },
 });
