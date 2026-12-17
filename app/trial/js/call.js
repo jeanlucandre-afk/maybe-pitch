@@ -21,6 +21,7 @@ const clVoiceReady = new Promise(ok => {
 });
 
 const CALL_TICK = 250;
+const CL_DROP_SECS = 12; // a dropped line that does not come back: the call goes on with the script
 const clNoServer = { voice: null, katrin: false }; // what this server can't do (no key, no api/), learnt once per visit
 const CL_PIDS = () => T.callOrder || ['jonas', 'aylin', 'tom'];
 const clVoiceWanted = () => { try { return new URLSearchParams(location.search).get('voice') !== 'off'; } catch { return true; } };
@@ -122,14 +123,19 @@ function clCtrl(a, icon, label, on, extra = '') {
 }
 function clControls() {
   const dis = call.phase === 'live' ? '' : 'disabled';
-  return `<div class="cl-ctrls">
+  return `<div id="clctrls"><div class="cl-ctrls">
     ${clCtrl('mute', call.muted ? 'micoff' : 'mic', call.muted ? 'Unmute' : 'Mute', call.muted, dis)}
     ${clCtrl('hold', call.held ? 'play' : 'pause', call.held ? 'Resume' : 'Hold', call.held, dis)}
     ${clCtrl('whisper', 'whisper', 'Whisper', false, call.phase === 'live' || call.phase === 'ringing' ? '' : 'disabled')}
+    ${isLive() && call.phase === 'live' ? clCtrl('ptt', 'hand', call.ptt ? 'Auto mic' : 'Push to talk', !!call.ptt, 'title="For a noisy room: the buyer only hears you while you hold the Talk button"') : ''}
     ${clCtrl('end', 'end', call.phase === 'ringing' ? 'Cancel' : 'End', false, call.phase === 'live' || call.phase === 'ringing' ? '' : 'disabled')}
-  </div>`;
+  </div>${isLive() && call.phase === 'live' && call.ptt ? `<div class="cl-pttrow"><button class="cl-ptthold" data-ptthold aria-label="Hold to talk">${ic('mic', 22)}<span>Hold to talk</span></button></div>` : ''}</div>`;
 }
-const noteHTML = () => { const n = call.notice; return `<div class="cl-note ${n ? '' : 'hide'}" id="clnote" role="status">${n ? `<span>${esc(n.text)}</span>${n.action ? `<button class="btn" data-call="notice">${esc(n.action)}</button>` : ''}` : ''}</div>`; };
+const noteHTML = () => {
+  const n = call.notice;
+  const demo = n && n.kind === 'failed' && call.mode === 'live' ? `<button class="btn ghost" data-call="todemo">Demo call now</button><span class="cl-notesub">The demo call starts by itself in ${CL_DROP_SECS} s if the line does not come back.</span>` : '';
+  return `<div class="cl-note ${n ? '' : 'hide'}" id="clnote" role="status">${n ? `<span>${esc(n.text)}</span>${n.action ? `<button class="btn" data-call="notice">${esc(n.action)}</button>` : ''}${demo}` : ''}</div>`;
+};
 const stageHTML = ls => `<div class="cl-stage ${call.phase}">
       <div class="cl-orbcol">
         <div class="cl-orbbox ${call.held ? 'held' : ''}" id="clorbbox">${orbHTML()}</div>
@@ -309,8 +315,9 @@ function clRing() {
   later(clRing, 1900);
 }
 const FALLBACK_LINE = {
-  notConfigured: 'Live voice is not set up here', noServer: 'Live voice needs the app server', micDenied: 'Microphone blocked', micMissing: 'No microphone found', micBusy: 'Microphone in use by another app',
-  micLost: 'Microphone stopped', insecure: 'Microphone needs HTTPS', unsupported: 'This browser has no live voice', network: 'No connection to the voice service', credits: 'The voice service is out of credits',
+  notConfigured: 'Live voice is not set up here', noServer: 'Live voice needs the app server',
+  micDenied: 'Microphone blocked: allow it in the address bar, then dial again to talk live', micMissing: 'No microphone found: plug in a headset, then dial again to talk live',
+  micBusy: 'The microphone is in use by another app: close it, then dial again to talk live', micLost: 'The microphone stopped: check it, then dial again to talk live', insecure: 'Microphone needs HTTPS', unsupported: 'This browser has no live voice', network: 'No connection to the voice service', credits: 'The voice service is out of credits',
   busy: 'The voice service is busy', origin: 'Live voice is not allowed on this address', noAnswer: 'The voice service did not answer', server: 'The voice service could not connect', off: 'Live voice is off', engine: 'Live voice did not load', slow: 'Live voice did not start in time',
 };
 function clFallback(s, reason) {
@@ -320,7 +327,7 @@ function clFallback(s, reason) {
 }
 function clStartVoice(s) {
   const opts = CD().live || {};
-  const mine = () => clCalls[s.pid] === s;
+  const mine = () => clCalls[s.pid] === s && !s.switching;
   s.session = window.MAYBE_VOICE.start({
     prospect: s.pid, wrapMs: opts.wrapMs, maxMs: opts.maxMs, monologueMs: opts.monologueMs, monologueEnds: !!opts.monologueEnds, muted: s.muted,
     on: {
@@ -335,7 +342,11 @@ function clStartVoice(s) {
         if (!mine()) return;
         if (p === 'ending') { clEndCall(s, (info && info.endedBy) || 'candidate'); return; }
         s.linePhase = p;
-        if (p === 'failed') track('call.voice_drop', { to: s.pid, problem: info && info.problem, callSec: Math.round(s.sec) });
+        clearTimeout(s.dropTimer);
+        if (p === 'failed') {
+          track('call.voice_drop', { to: s.pid, problem: info && info.problem, callSec: Math.round(s.sec) });
+          s.dropTimer = setTimeout(() => { if (clCalls[s.pid] === s && s.phase === 'live' && s.linePhase === 'failed') clToScript(s, 'dropped'); }, CL_DROP_SECS * 1000);
+        }
         if (s === call) paintLive();
       },
       unavailable: reason => {
@@ -360,6 +371,20 @@ function clConnect(s) {
   track('call.connected', { to: s.pid, rings: s.ring, mode: s.mode });
   if (s.mode === 'scripted' && s.fallback && s.fallback !== 'off') s.heard.push({ t: 0, sys: 1, x: `${FALLBACK_LINE[s.fallback] || 'Live voice unavailable'} · playing the demo call` });
   if (s === call) { clRender(); later(clTick, CALL_TICK); }
+}
+/* The live line is gone for good: the same call goes on with the scripted demo, so the screen never breaks.
+   What was said live is kept in the report (droppedLive); the call itself is reported as scripted. */
+function clToScript(s, reason) {
+  if (s.phase !== 'live' || s.mode !== 'live') return;
+  clearTimeout(s.dropTimer);
+  const liveTurns = s.session ? s.session.transcript() : [];
+  s.switching = true;
+  if (s.recorder) { s.recorder.stop(); s.recorder = null; }
+  if (s.session) { const sess = s.session; s.session = null; sess.hangUp(); }
+  s.droppedLive = { turns: liveTurns, durationMs: Math.round((Date.now() - s.pickedAt) / 1000) * 1000 };
+  Object.assign(s, { mode: 'scripted', fallback: reason, notice: null, linePhase: null, ptt: false, i: 0, sc: 0, ni: 0, dipped: true, finalTurns: null, heard: [{ t: Math.floor(s.sec), sys: 1, x: 'The line dropped · continuing with the demo call' }] });
+  track('call.voice', { to: s.pid, mode: 'scripted', reason, afterSec: Math.round(s.sec) });
+  if (s === call && clOnScreen()) { render(); later(clTick, CALL_TICK); }
 }
 function clConnectScripted(s) { if (s.phase !== 'ringing' || s.mode !== 'scripted') return; clConnect(s); }
 
@@ -609,6 +634,7 @@ function clDetail(s, disposition, recording = null) {
     buyerVersion: s.mode === 'live' ? s.buyerVersion || null : clScriptVersion(s.pid),
     endReason: clEndReason(s, turns),
     recording,
+    ...(s.droppedLive ? { droppedLive: s.droppedLive } : {}), // the live part of a call that went on as the demo after the line dropped
   };
 }
 const CALLS_ENDED_KEY = 'maybe-trial-calls-ended';
@@ -738,10 +764,16 @@ SCREENS.call = {
       clEndCall(s, 'candidate'); return true;
     }
     else if (a === 'notice') { const n = s.notice; if (n && s.session) { if (n.kind === 'failed') s.session.retry(); else if (n.kind === 'sound') s.session.unlockAudio(); } return true; }
+    else if (a === 'todemo') { track('call.to_demo', { to: s.pid, callSec: Math.round(s.sec) }); clToScript(s, 'dropped'); return true; }
+    else if (a === 'ptt') {
+      s.ptt = !s.ptt;
+      if (s.session) s.session.setPushToTalk(s.ptt);
+      track('call.push_to_talk', { to: s.pid, on: s.ptt, callSec: Math.round(s.sec) });
+    }
     else if (a === 'mail') { s.toastSeen = true; track('curveball.opened_during_call', { callSec: Math.round(s.sec) }); const t = $('#cltoast'); if (t) t.outerHTML = toastHTML(); later(() => { const x = $('#cltoast'); if (x) x.classList.add('gone'); }, 6000); return true; }
     else if (a === 'log') { logCall(); return true; }
     paintLive();
-    const c = $('.cl-ctrls'); if (c) c.outerHTML = clControls();
+    const c = $('#clctrls'); if (c) c.outerHTML = clControls();
     return true;
   },
   submit(e) {
@@ -754,6 +786,10 @@ SCREENS.call = {
     return true;
   },
 };
+/* push to talk: the buyer hears you only while the button is held (mouse, touch or pen) */
+const clTalk = down => { if (call.session && call.ptt) { call.session.talk(down); const b = $('[data-ptthold]'); if (b) b.classList.toggle('on', !!down); } };
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-ptthold]')) { e.preventDefault(); clTalk(true); } });
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (call.ptt) clTalk(false); }));
 /* your own typing in the notes box takes over from the demo typist */
 document.addEventListener('input', e => {
   if (e.target.id === 'cln') {

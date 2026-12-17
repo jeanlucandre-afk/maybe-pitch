@@ -83,7 +83,7 @@
     if (c.phase === 'reconnecting') return { text: 'Connection lost. Reconnecting…', kind: 'reconnecting' };
     if (c.phase === 'connecting') return c.everLive ? { text: 'Reconnecting…', kind: 'reconnecting' } : c.waitingForMic ? { text: 'Allow the microphone to start the call.', kind: 'mic' } : null;
     if (c.audioBlocked) return { text: 'The call has no sound yet.', action: 'Turn on sound', kind: 'sound' };
-    if (manual && c.answered) return { text: talking ? 'Talking. Release T to send.' : 'Hold T to talk.', kind: 'ptt' };
+    if (manual && c.answered) return { text: talking ? 'Talking… let go to send.' : 'Push to talk: hold the button (or T) while you speak.', kind: 'ptt' };
     return null;
   }
   function renderNotice(c) {
@@ -136,6 +136,17 @@
         const latency = t.speaker === 'prospect' && t.responseId ? c.latency.get(t.responseId) : undefined;
         return { id: t.id, speaker: t.speaker, text: t.text.replace(/’/g, "'").trim().slice(0, MAX_TURN_LENGTH), atMs: last, endMs, latencyMs: latency == null ? null : latency };
       });
+  }
+  function addUsage(c, usage) {
+    if (!usage) return;
+    const u = c.quality.usage, i = usage.input_token_details || {}, o = usage.output_token_details || {}, cached = i.cached_tokens_details || {};
+    u.inputAudio += i.audio_tokens || 0;
+    u.inputText += i.text_tokens || 0;
+    u.cachedAudio += cached.audio_tokens || 0;
+    u.cachedText += cached.text_tokens || (cached.audio_tokens ? 0 : i.cached_tokens || 0);
+    u.outputAudio += o.audio_tokens || 0;
+    u.outputText += o.text_tokens || 0;
+    u.responses += 1;
   }
   function latencyReport(c) {
     const all = Array.from(c.latency.values()).sort((a, b) => a - b);
@@ -274,9 +285,11 @@
     c.lastActivity = now();
     if (responseId) {
       c.spoken.add(responseId);
-      if (!c.audioAt.has(responseId)) c.audioAt.set(responseId, elapsed(c));
+      // The sound is the true start: it overrides the words' stand-in.
+      c.audioAt.set(responseId, elapsed(c));
       // How long the student waited: from when they stopped to the buyer's first sound. Only for replies to them.
-      if (c.replyFrom != null && !c.latency.has(responseId)) c.latency.set(responseId, Math.max(0, elapsed(c) - c.replyFrom));
+      if (c.replyFrom != null) c.latency.set(responseId, Math.max(0, elapsed(c) - c.replyFrom));
+      else if (c.latency.has(responseId) && c.latencyFrom.has(responseId)) c.latency.set(responseId, Math.max(0, elapsed(c) - c.latencyFrom.get(responseId)));
     }
     c.replyFrom = null;
     c.lastResponse = responseId || c.lastResponse;
@@ -346,6 +359,9 @@
     c.responseActive = false;
     c.lastActivity = now();
     const id = response.id, status = response.status, output = Array.isArray(response.output) ? response.output : [];
+    addUsage(c, response.usage);
+    // A line that started to sound and did not finish: what the student heard was cut.
+    if (status !== 'completed' && c.spoken.has(id)) c.quality.cut += 1;
     const calls = output.filter(item => item.type === 'function_call');
     const hasMessage = output.some(item => item.type === 'message');
     calls.filter(item => item.name === 'wait_for_user' && item.call_id).forEach(item => {
@@ -406,6 +422,7 @@
       if (detection) c.autoDetection = detection;
     } else if (type === 'input_audio_buffer.speech_started') {
       if (manual) return;
+      if (c.agentSpeaking) c.quality.overlaps += 1; // both talking at once (the microphone should be closed)
       c.userSpeaking = true;
       c.lastActivity = now();
       c.silenceNudged = c.silenceEnding = false;
@@ -457,6 +474,12 @@
     } else if (type === 'response.output_item.added') {
       if (event.item && event.item.type === 'message') turn(c, event.item.id, 'prospect').responseId = event.response_id;
     } else if (type === 'response.output_audio_transcript.delta') {
+      // Words arrive with the sound. If the sound event is missing, the first words stand in for it.
+      if (!c.everLive) pickUp(c);
+      if (event.response_id && !c.audioAt.has(event.response_id)) {
+        c.audioAt.set(event.response_id, elapsed(c));
+        if (c.replyFrom != null && !c.latency.has(event.response_id)) { c.latency.set(event.response_id, Math.max(0, elapsed(c) - c.replyFrom)); c.latencyFrom.set(event.response_id, c.replyFrom); c.replyFrom = null; }
+      }
       const t = turn(c, event.item_id, 'prospect');
       if (event.response_id) t.responseId = event.response_id;
       if (t.final || !event.delta) return;
@@ -473,6 +496,7 @@
     } else if (type === 'output_audio_buffer.stopped') {
       speakingStopped(c, false, event.response_id);
     } else if (type === 'output_audio_buffer.cleared') {
+      if (c.agentSpeaking) c.quality.cleared += 1;
       speakingStopped(c, true, event.response_id);
     } else if (type === 'response.done') {
       if (event.response) onResponseDone(c, event.response);
@@ -761,6 +785,7 @@
     goQuiet(c);
     if (canAutoRetry && !c.autoRetried) {
       c.autoRetried = true;
+      c.quality.reconnects += 1;
       c.phase = 'reconnecting';
       emit(c, 'phase', 'reconnecting');
       renderNotice(c);
@@ -830,6 +855,7 @@
     emit(c, 'ended', {
       turns: finalTurns(c), endedBy: c.endedBy, durationMs: c.durationMs, startedAt: c.startedAtIso, buyerVersion: c.buyerVersion || null,
       cues: { monologue: !!c.monologueEnding, cutIns: c.cutIns || 0, silence: !!c.silenceEnding, wrapAsked: !!c.timeUp },
+      quality: JSON.parse(JSON.stringify(c.quality)),
     });
   }
 
@@ -849,7 +875,8 @@
       lastCommitted: null, owesReply: false, draining: false, ended: false, muted: !!opts.muted, held: false,
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
-      emptyOpenings: 0, wrapPending: false,
+      emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(),
+      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };
     call = c;
     openLink(c);
@@ -874,6 +901,10 @@
       },
       retry: () => retry(c),
       unlockAudio: () => unlockAudio(c),
+      // Push to talk for a noisy room: the screen's button (and T) holds the microphone open.
+      setPushToTalk: on => { if (call === c) setManual(c, !!on); },
+      talk: down => { if (call !== c) return; if (down) { setManual(c, true); pressTalk(c); } else releaseTalk(c); },
+      get pushToTalk() { return manual; },
       transcript: () => finalTurns(c),
       get phase() { return c.phase; },
       get live() { return c.everLive && !c.ended; },
@@ -885,7 +916,7 @@
   document.addEventListener('keydown', e => {
     if (!call || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
     unlockAudio(call);
-    if (!PTT_KEYS || (e.key || '').toLowerCase() !== 't') return;
+    if (!(PTT_KEYS || manual) || (e.key || '').toLowerCase() !== 't') return;
     e.preventDefault();
     if (e.repeat && (talking || !manual)) return;
     if (e.shiftKey) { setManual(call, false); return; }
