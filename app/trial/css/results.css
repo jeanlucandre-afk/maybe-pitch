@@ -126,3 +126,4 @@
 .r-line.flash{animation:r-flash 2s ease-out}
 @keyframes r-flash{0%,30%{background:color-mix(in srgb,var(--accent-strong) 22%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.r-line.flash{animation:none;background:var(--accent-soft)}}
+.r-loading{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}

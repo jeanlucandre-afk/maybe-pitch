@@ -20,7 +20,7 @@ const MAYBE_HOUR = (() => {
   const feedbackGiven = () => { try { return !!sessionStorage.getItem('maybe-trial-feedback'); } catch { return false; } };
   /* the CRM entry the student logged for this call (call.js logs `call.disposition`; older entries have no prospect = Jonas) */
   function loggedFor(p) {
-    const own = readLog().filter(e => e.type === 'call.disposition' && (e.prospect || 'jonas') === p).pop();
+    const own = readLog().filter(e => e.type === 'call.disposition' && (e.prospect || e.to || 'jonas') === p).pop();
     return own || null;
   }
   const cleanTurns = turns => turns.filter(t => t && typeof t.text === 'string' && t.text.trim()).map((t, i) => {
@@ -36,11 +36,13 @@ const MAYBE_HOUR = (() => {
     const turns = cleanTurns(d.turns);
     const sig = turns.map(t => t.atMs + ':' + t.text.length).join(',');
     /* when the call began: from the event, or worked out from when it was logged (track's `at`, seconds into the hour) */
-    const startedAt = +d.startedAt || (d.at != null ? trialStart + d.at * 1000 - (+d.durationMs || 0) : Date.now() - (+d.durationMs || 0));
+    /* chat A sends an ISO date; older events and the simulation send milliseconds */
+    const given = typeof d.startedAt === 'string' ? Date.parse(d.startedAt) : +d.startedAt;
+    const startedAt = given || (d.at != null ? trialStart + d.at * 1000 - (+d.durationMs || 0) : Date.now() - (+d.durationMs || 0));
     /* the same call again (reload, log replay) changes nothing; an older call never replaces a newer one */
     if (prev && (prev.detail.sig === sig || prev.detail.startedAt > startedAt)) return;
     state.calls[d.prospect] = {
-      detail: { prospect: d.prospect, sig, mode: d.mode || 'live', startedAt, durationMs: +d.durationMs || 0, endedBy: d.endedBy || '', turns, whispers: d.whispers || [], notes: String(d.notes || ''), disposition: d.disposition || null, buyerVersion: d.buyerVersion || null, recording: d.recording || null },
+      detail: { prospect: d.prospect, sig, mode: d.mode || 'live', startedAt, durationMs: +d.durationMs || 0, endedBy: d.endedBy || '', turns, whispers: d.whispers || [], notes: String(d.notes || ''), disposition: d.disposition || null, buyerVersion: d.buyerVersion || null, recording: d.recording && d.recording.id ? { id: String(d.recording.id), mimeType: d.recording.mimeType || '', durationMs: +d.recording.durationMs || 0 } : null },
       afterFeedback: d.prospect !== 'jonas' && feedbackGiven(),
       status: 'grading', grade: null, error: '', at: Date.now(),
     };
@@ -52,7 +54,8 @@ const MAYBE_HOUR = (() => {
   /* the newest call.ended per buyer in the log (a retried call keeps only its last attempt) */
   function replayLog() {
     const last = {};
-    for (const e of readLog()) if (e.type === 'call.ended' && HOUR_ORDER.includes(e.prospect) && (!last[e.prospect] || (+e.startedAt || 0) >= (+last[e.prospect].startedAt || 0))) last[e.prospect] = e;
+    const when = e => (typeof e.startedAt === 'string' ? Date.parse(e.startedAt) : +e.startedAt) || 0;
+    for (const e of readLog()) if (e.type === 'call.ended' && HOUR_ORDER.includes(e.prospect) && (!last[e.prospect] || when(e) >= when(last[e.prospect]))) last[e.prospect] = e;
     Object.values(last).forEach(e => accept(e, true));
   }
 
@@ -207,8 +210,9 @@ const MAYBE_HOUR = (() => {
 
   /* For testing without the voice: plays three test calls through the same path as a real hour.
      MAYBE_HOUR.simulate('good') | 'average' | 'bad' | ['jonas-good', 'aylin-average', 'tom-bad'] */
-  function simulate(kind = 'good') {
+  function simulate(kind = 'good', { audio = false } = {}) {
     const run = () => {
+      if (audio) simAudio();
       const C = window.TRIAL_TEST_CALLS.CALLS;
       const ids = Array.isArray(kind) ? kind : HOUR_ORDER.map(p => `${p}-${kind}`);
       const step = Math.min(600000, Math.max(20000, (Date.now() - trialStart) / (ids.length + 1)));
@@ -216,7 +220,10 @@ const MAYBE_HOUR = (() => {
       ids.forEach((id, i) => {
         const c = C[id]; if (!c) return;
         if (c.prospect !== 'jonas') { try { sessionStorage.setItem('maybe-trial-feedback', JSON.stringify({ id: 'ask-before-answering-pushback', text: HOUR_FEEDBACK })); } catch { } }
-        const detail = { prospect: c.prospect, mode: 'scripted', startedAt: Math.round(t0 + i * step), durationMs: c.turns[c.turns.length - 1].atMs + 3000, endedBy: 'you', turns: c.turns, whispers: [], notes: c.notes, disposition: c.disposition };
+        const durationMs = c.turns[c.turns.length - 1].atMs + 3000;
+        const recording = audio ? { id: `sim-${id}-${Date.now()}`, mimeType: 'audio/wav', durationMs } : null;
+        if (recording) simAudio().put(recording.id, durationMs);
+        const detail = { prospect: c.prospect, mode: 'scripted', startedAt: new Date(Math.round(t0 + i * step)).toISOString(), durationMs, endedBy: 'you', turns: c.turns, whispers: [], notes: c.notes, disposition: c.disposition, recording };
         track('call.ended', detail);
         document.dispatchEvent(new CustomEvent('call:ended', { detail }));
       });
@@ -226,7 +233,29 @@ const MAYBE_HOUR = (() => {
   }
   function reset() { state = { calls: {}, market: null }; save(); emit(); }
 
-  return { calls, graded, summary, coach, refresh, grade, market, marketStatus, override, overridesFor, simulate, reset, get state() { return state; } };
+  /* Test only: a stand-in for chat A's TRIAL_AUDIO with a generated tone per call, so the players can be tried without a mic. */
+  function simAudio() {
+    if (window.TRIAL_AUDIO && !window.TRIAL_AUDIO.simulated) return { put() {} };
+    const urls = (window.TRIAL_AUDIO && window.TRIAL_AUDIO.urls) || new Map();
+    const wav = ms => {
+      const rate = 8000, n = Math.round(rate * ms / 1000), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      const str = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+      str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.sin(i / rate * 2 * Math.PI * (220 + 110 * Math.floor(i / rate / 3 % 2))) * 1500), true);
+      return new Blob([buf], { type: 'audio/wav' });
+    };
+    window.TRIAL_AUDIO = { simulated: true, urls, async url(id) { return urls.get(id) || null; } };
+    return { put(id, ms) { urls.set(id, URL.createObjectURL(wav(ms))); } };
+  }
+  /* the playable recording of a call (chat A: TRIAL_AUDIO.url), or null: then the screens show only the transcript */
+  async function audioUrl(c) {
+    const r = c && c.detail && c.detail.recording;
+    if (!r || !r.id || !window.TRIAL_AUDIO || typeof TRIAL_AUDIO.url !== 'function') return null;
+    try { return (await TRIAL_AUDIO.url(r.id)) || null; } catch { return null; }
+  }
+
+  return { calls, graded, summary, coach, refresh, grade, market, marketStatus, override, overridesFor, simulate, reset, audioUrl, get state() { return state; } };
 })();
 window.MAYBE_HOUR = MAYBE_HOUR;
 

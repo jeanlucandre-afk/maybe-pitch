@@ -78,7 +78,7 @@ function eFromLog(log) {
     if (skip.test(ty)) continue;
     const P = (k, lane, label, detail = '', dur) => ev.push({ at: s, k, lane, label, detail, dur });
     if (ty === 'hour.start') P('end', 'Calls', 'Hour clock started', e.onboardingSecs != null ? `after ${eMm(e.onboardingSecs)} of onboarding` : '');
-    else if (ty === 'call.ended') { const d = Math.max(1, Math.round((e.durationMs || 0) / 1000)), st = e.startedAt ? Math.max(0, Math.round((e.startedAt - trialStart) / 1000) - t0) : Math.max(0, s - d); ev.push({ at: st, dur: d, k: 'call', lane: 'Calls', label: `Call with ${((T.prospects[e.prospect] || {}).name || 'a buyer').split(' ')[0]}`, detail: `${eMm(d)} long · ${e.mode === 'scripted' ? 'scripted' : 'live voice'}${e.endedBy ? ` · ended by ${e.endedBy}` : ''}` }); }
+    else if (ty === 'call.ended') { const d = Math.max(1, Math.round((e.durationMs || 0) / 1000)), sa = typeof e.startedAt === 'string' ? Date.parse(e.startedAt) : +e.startedAt, st = sa ? Math.max(0, Math.round((sa - trialStart) / 1000) - t0) : Math.max(0, s - d); ev.push({ at: st, dur: d, k: 'call', lane: 'Calls', label: `Call with ${((T.prospects[e.prospect] || {}).name || 'a buyer').split(' ')[0]}`, detail: `${eMm(d)} long · ${e.mode === 'scripted' ? 'scripted' : 'live voice'}${e.endedBy ? ` · ended by ${e.endedBy}` : ''}` }); }
     else if (ty === 'call.graded') { if ((e.flags || []).length) P('paste', 'Flags', `Red flag on the call with ${((T.prospects[e.prospect] || {}).name || '').split(' ')[0]}`, (e.flags || []).map(f => (E_FLAG[f] || f).toLowerCase()).join(', ')); }
     else if (ty === 'call.grading' || ty === 'results.download') continue;
     else if (ty.startsWith('video.')) P('video', 'Prep', `Welcome video: ${sub}`, e.watched != null ? `watched ${eMm(e.watched)}${e.of ? ' of ' + eMm(e.of) : ''}${e.pauses ? ` · ${e.pauses} pauses` : ''}` : '');
@@ -309,7 +309,62 @@ function eInvite(c) {
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="submit">${ic('send', 13)} Send invite</button><button class="btn ghost" type="button" data-einv="0">Cancel</button></div></div></form>`;
 }
 /* ---------- live hour panels (chat B) ---------- */
-const eJump = (c, call, ms, label) => `<button class="r-moment" data-ejump="${eMm(eHourAt(call, ms, c.t0))}" title="Show this moment on the timeline">${ic('play', 10)} ${label || hMs(ms)}</button>`;
+/* a moment of a call: plays the recording from that second when there is one, else shows it on the hour's timeline */
+const eJump = (c, call, ms, label) => `<button class="r-moment" data-ejump="${eMm(eHourAt(call, ms, c.t0))}" data-eaudio="${call.prospect}|${Math.round(ms || 0)}" title="${call.detail.recording ? 'Play this moment' : 'Show this moment on the timeline'}">${ic('play', 10)} ${label || hMs(ms)}</button>`;
+
+/* ---------- the recording of the call shown in "The checks, call by call" (chat A: TRIAL_AUDIO) ---------- */
+const eA = { key: '', url: null, el: null };
+function eAudio() {
+  if (eA.el) return eA.el;
+  const a = eA.el = new Audio(); a.preload = 'auto';
+  const paint = () => {
+    const box = $('#e-player'); if (!box) return;
+    const len = +box.dataset.len || 1, t = Math.min(len, a.currentTime);
+    const ph = box.querySelector('.e-ph'); if (ph) ph.style.left = (t / len * 100) + '%';
+    box.querySelectorAll('.e-bars i').forEach((b, i, all) => b.classList.toggle('on', i / all.length * len <= t));
+    const tm = box.querySelector('.e-ptime'); if (tm) tm.textContent = `${eMm(t)} / ${eMm(len)}`;
+    const pb = box.querySelector('[data-eplay]'); if (pb) { pb.innerHTML = ic(a.paused ? 'play' : 'pause', 13); pb.setAttribute('aria-label', a.paused ? 'Play the recording' : 'Pause'); }
+  };
+  ['timeupdate', 'play', 'pause', 'seeked'].forEach(ev => a.addEventListener(ev, paint));
+  return a;
+}
+function eWantAudio(call) {
+  const r = call && call.detail.recording;
+  if (!r) return 'none';
+  if (eA.key === r.id) return eA.url === 'loading' ? 'loading' : eA.url ? 'ready' : 'none';
+  eA.key = r.id; eA.url = 'loading';
+  if (eA.el) { eA.el.pause(); eA.el.removeAttribute('src'); }
+  MAYBE_HOUR.audioUrl(call).then(url => {
+    if (eA.key !== r.id) return;
+    eA.url = url || null;
+    if (url) eAudio().src = url;
+    if (location.hash === '#candidate-live') { const y = scrollY; const keep = { t: ecand.t, pick: ecand.pick }; render(); Object.assign(ecand, keep); scrollTo(0, y); eMarketRun(); }
+  });
+  return 'loading';
+}
+/* a quote's moment: switch the checks panel to that call and play its recording from there; false = no recording */
+function eAudioJump(v) {
+  const [p, ms] = v.split('|'), c = eGet('live'); if (!c || !c.hour) return false;
+  const G = c.hour.graded, i = G.findIndex(x => x.prospect === p); if (i < 0 || !G[i].detail.recording) return false;
+  const seek = () => { const a = eAudio(); a.currentTime = +ms / 1000; a.play().catch(() => { }); const pl = $('#e-player'); if (pl) pl.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  if (ecand.call !== i) { ecand.call = i; const y = scrollY; render(); scrollTo(0, y); eMarketRun(); }
+  if (eWantAudio(G[i]) === 'ready') seek(); else if (eA.url === 'loading') { const wait = () => eA.url === 'loading' ? setTimeout(wait, 100) : eA.url && seek(); wait(); } else return false;
+  return true;
+}
+function ePlayer(call) {
+  const st = eWantAudio(call), g = call.grade;
+  if (st === 'none') return '';
+  if (st === 'loading') return `<div class="e-player e-ploading"><span class="db-dots"><i></i><i></i><i></i></span> Loading the recording…</div>`;
+  const len = Math.max(1, (call.detail.recording.durationMs || call.detail.durationMs || 0) / 1000);
+  const bars = Array.from({ length: 72 }, (_, i) => 22 + ((i * 53 + (i % 7) * 31) % 70));
+  const marks = g.checks.filter(ch => ch.atMs != null && ch.status !== 'not_applicable').map(ch => `<button class="e-pmark ${ch.status === 'met' ? 'good' : 'miss'}" style="left:${Math.min(99, ch.atMs / 1000 / len * 100)}%" data-eseek="${ch.atMs}" title="${hMs(ch.atMs)} · ${esc(ch.label)}" aria-label="${hMs(ch.atMs)} ${esc(ch.label)}"></button>`).join('');
+  const t = eA.el ? Math.min(len, eA.el.currentTime) : 0;
+  return `<div class="e-player" id="e-player" data-len="${len}">
+    <button class="btn e-pplay" data-eplay aria-label="${eA.el && !eA.el.paused ? 'Pause' : 'Play the recording'}">${ic(eA.el && !eA.el.paused ? 'pause' : 'play', 13)}</button>
+    <div class="e-pwave" data-eseekbar><div class="e-bars">${bars.map((h, i) => `<i style="height:${h}%" class="${i / bars.length * len <= t ? 'on' : ''}"></i>`).join('')}</div>${marks}<span class="e-ph" style="left:${t / len * 100}%"></span></div>
+    <span class="mono e-ptime">${eMm(t)} / ${eMm(len)}</span>
+    <span class="dim e-pnote">Recording · both voices · kept in this browser · marks: checks met / missed</span></div>`;
+}
 const eDots = m => `<span class="e-ms" title="Permission · Pain found · Objection handled · Next step">${['permission', 'pain', 'objection', 'nextStep'].map(k => `<i class="${m[k] ? 'on' : ''}"></i>`).join('')}</span>`;
 function eRoundup(c) {
   const H = c.hour;
@@ -379,6 +434,7 @@ function eScorecard(c) {
   return `<section class="panel e-score in" id="e-score">
     <div class="row e-tl-head" style="padding:12px 16px 6px"><b>The checks, call by call</b><span class="e-hidden">${ic('reye', 12)} Not shown to the candidate</span><span style="margin-left:auto">${g.provenance.grade === 'AI review' ? '<span class="pv ai">AI review · 18 checks, each with a quote</span>' : '<span class="pv rule">Rule-based estimate</span>'}</span></div>
     <div class="row" style="padding:0 16px 8px;gap:10px;flex-wrap:wrap"><div class="seg">${G.map((x, k) => `<button class="${k === i ? 'on' : ''}" data-ecall="${k}">${k + 1} · ${esc(hFirst(x.prospect))}</button>`).join('')}</div><span class="mono" style="font-size:13px">Score ${g.score == null ? '—' : g.score} / 100${g.edited ? ' · edited' : ''}</span><span class="mut" style="font-size:12.5px">${hOutcomeChip(g)} kept apart</span></div>
+    ${ePlayer(call)}
     <div class="e-secs">${g.sections.map(sec).join('')}</div>
     <div class="dim e-tl-foot" style="padding:0 16px 12px">Score = for each stage, its points × the share of its checks met (partly = half); stages that didn't come up hand their points to the others. A change needs a reason and is logged; the AI's reading stays visible.</div>
   </section>`;
@@ -532,8 +588,11 @@ SCREENS.candidate = {
     if (!location.hash.startsWith('#candidate')) return false;
     if ('ept' in ds) { const ev = eEvents(eGet(ecand.id)); ecand.pick = +ds.ept; ecand.t = ev[ecand.pick].at; ecand.playing = false; eTlPaint(); }
     else if ('etplay' in ds) { ecand.playing = !ecand.playing; if (ecand.playing) { const end = +$('#e-scrub').max; if (ecand.t >= end) ecand.t = 0; eTlTick(); } else eTlPaint(); }
+    else if ('eaudio' in ds && eAudioJump(ds.eaudio)) { /* played from the recording */ }
     else if ('ejump' in ds) { ecand.t = eSec(ds.ejump); ecand.pick = -1; ecand.playing = false; eTlPaint(); const tl = $('#e-tl'); if (tl) tl.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
-    else if ('ecall' in ds) { ecand.call = +ds.ecall; ecand.edit = ''; const y = scrollY; render(); scrollTo(0, y); eMarketRun(); }
+    else if ('ecall' in ds) { ecand.call = +ds.ecall; ecand.edit = ''; if (eA.el) eA.el.pause(); const y = scrollY; render(); scrollTo(0, y); eMarketRun(); }
+    else if ('eplay' in ds) { const a = eAudio(); if (a.paused) { if (a.currentTime >= (+($('#e-player') || {}).dataset.len || 0) - 0.2) a.currentTime = 0; a.play().catch(() => { }); } else a.pause(); }
+    else if ('eseek' in ds) { const a = eAudio(); a.currentTime = +ds.eseek / 1000; a.play().catch(() => { }); }
     else if ('eedit' in ds) { ecand.edit = ecand.edit === ds.eedit ? '' : ds.eedit; const y = scrollY; render(); scrollTo(0, y); eMarketRun(); const f = $('#e-editf input[name=why]'); if (f) f.focus({ preventScroll: true }); }
     else if ('estat' in ds) { eSetStat(ecand.id, ds.estat); if (!ds.estat) ecand.sent = ''; ecand.invite = false; render(); eMarketRun(); }
     else if ('einv' in ds) { ecand.invite = ds.einv === '1'; render(); eMarketRun(); if (ecand.invite) { const f = $('#e-invite-form textarea'); if (f) f.focus(); } }
@@ -574,3 +633,10 @@ document.addEventListener('hour:update', () => {
   if (was === 'ready') eMarketRun(); else { const sw = $('#e-swarm'); if (sw) eMarketRun(); }
   MAYBE_HOUR.market();
 });
+/* seek by clicking the waveform of the employer's player (a div, so it needs its own listener) */
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-eseekbar]'); if (!w || e.target.closest('.e-pmark')) return;
+  const box = $('#e-player'), r = w.getBoundingClientRect(); if (!box) return;
+  eAudio().currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (+box.dataset.len || 0);
+});
+addEventListener('hashchange', () => { if (location.hash !== '#candidate-live' && eA.el && !eA.el.paused) eA.el.pause(); });

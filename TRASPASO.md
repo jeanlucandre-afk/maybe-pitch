@@ -27,6 +27,7 @@ Base del método: `investigacion-hyperbound-2026-12-17.md`, sección 08 (resulta
 `document.dispatchEvent(new CustomEvent('call:ended', { detail: { prospect, mode, startedAt, durationMs, endedBy, turns, whispers, notes, disposition } }))`
 y `track('call.ended', detail)`. `hour.js` lo escucha y también lo relee de `TRIAL_LOG` al recargar.
 Si el registro en el CRM (`call.disposition`, con `prospect` si no es Jonas) llega después, la llamada se recalifica sola al abrir una pantalla.
+Campos añadidos por A y leídos aquí: `startedAt` en ISO (también acepta milisegundos), `turns[].endMs`/`latencyMs`, `buyerVersion`, `recording`.
 
 ## Archivos tocados fuera de mi carril (cambio mínimo)
 - `app/trial/index.html`: una línea `<script src="js/hour.js?v=1217b"></script>` antes de `js/router.js`.
@@ -36,7 +37,8 @@ Si el registro en el CRM (`call.disposition`, con `prospect` si no es Jonas) lle
 ## Falta
 - [x] Prueba con IA real (ver abajo).
 - [x] Revisión independiente del código: 9 hallazgos, todos corregidos (d4649be, 94c5fcb).
-- [ ] Reproductor de audio en `#results` y `#candidate-live` cuando A tenga `recording` + `TRIAL_AUDIO.url(id)`.
+- [x] Reproductor de audio en `#results` y `#candidate-live` con `recording` + `TRIAL_AUDIO.url(id)` de A (rama `boris/voz`, 18c58ac).
+  Sin grabación o sin `TRIAL_AUDIO`: no hay reproductor, queda la transcripción. Prueba: `MAYBE_HOUR.simulate('good', { audio: true })`.
 - [ ] Recorrido final en navegador 1440/375, claro/oscuro, con IA real.
 
 ## Prueba con IA real (17-dic, tope de gasto 3 $)

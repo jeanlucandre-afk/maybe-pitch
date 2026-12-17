@@ -7,7 +7,40 @@ IC.rdl = 'M12 3v12M7 10l5 5 5-5M4 21h16';
 IC.rlock = 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4';
 IC.reye = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6';
 
-const rClip = C => rSecs(C.lines.length ? C.lines[C.lines.length - 1][0] : '0:00') + 8;
+const rClip = C => C.recMs ? C.recMs / 1000 : rSecs(C.lines.length ? C.lines[C.lines.length - 1][0] : '0:00') + 8;
+
+/* ---------- the recording of a live call (chat A: call:ended.recording + TRIAL_AUDIO.url) ----------
+   One <audio> for the page, outside the DOM, so a repaint never stops it. No recording, no player: only the transcript. */
+const resA = { key: '', url: null, el: null };
+function resAudio() {
+  if (resA.el) return resA.el;
+  const a = resA.el = new Audio(); a.preload = 'auto';
+  a.addEventListener('timeupdate', () => {
+    if (!location.hash.startsWith('#results') || !resR().calls[res.call] || !resR().calls[res.call].recMs) return;
+    const C = resR().calls[res.call]; res.t = Math.min(rClip(C), a.currentTime);
+    const idx = C.lines.reduce((k, l, i) => rSecs(l[0]) <= res.t ? i : k, -1);
+    if (idx !== res.hi) { res.hi = idx; resPaint(true); } else resPaint(false);
+  });
+  a.addEventListener('play', () => { res.playing = true; resPaint(true); });
+  a.addEventListener('pause', () => { res.playing = false; resPaint(true); });
+  return a;
+}
+/* the call shown has a recording: load its URL once, then repaint with the player */
+function resWantAudio(C) {
+  const r = C && C.live && C.live.detail.recording;
+  if (!r) return 'none';
+  if (resA.key === r.id) return resA.url === 'loading' ? 'loading' : resA.url ? 'ready' : 'none';
+  resA.key = r.id; resA.url = 'loading';
+  if (resA.el) { resA.el.pause(); resA.el.removeAttribute('src'); }
+  MAYBE_HOUR.audioUrl(C.live).then(url => {
+    if (resA.key !== r.id) return;
+    resA.url = url || null;
+    if (url) { resAudio().src = url; }
+    if (location.hash.startsWith('#results')) resRepaint();
+  });
+  return 'loading';
+}
+const resUsesAudio = C => !!(C && C.recMs && resA.url && resA.url !== 'loading' && C.live && resA.key === C.live.detail.recording.id);
 const res = { call: 'Call 1 · Jonas', tab: 'Feedback', t: 0, playing: false, hi: -1 };
 const rSecs = s => { const [m, x] = String(s).split(':').map(Number); return m * 60 + x; };
 const rMmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
@@ -33,7 +66,7 @@ function resLive() {
     });
     const last = c.detail.turns[c.detail.turns.length - 1];
     calls[key] = {
-      buyer: c.prospect, live: c, grade: g,
+      buyer: c.prospect, live: c, grade: g, recMs: c.detail.recording && c.detail.recording.durationMs ? c.detail.recording.durationMs : 0,
       len: hMs(Math.max(c.detail.durationMs || 0, last ? last.atMs + 4000 : 0)),
       at: hMs(Math.max(0, c.detail.startedAt - trialStart)),
       lines: c.detail.turns.map(t => [hMs(t.atMs), t.speaker === 'candidate' ? 'You' : hFirst(c.prospect), t.text, ...(marks[t.id] || [])]),
@@ -101,8 +134,22 @@ function resPlayer(C) {
       </div>
       <span class="mono r-time">${rMmss(res.t)} / ${rMmss(rClip(C))}</span>
     </div>
-    <div class="row dim" style="font-size:11.5px;gap:12px;margin-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px"><i class="r-key good"></i>Strong moment</span><span class="row" style="gap:5px"><i class="r-key miss"></i>To work on</span><span style="margin-left:auto">${C.live ? `Transcript replay · no audio kept${C.at ? ` · ${C.at} into your hour` : ''}` : C.coaching && C.at === '' ? 'Your 1:1, as typed' : `Key moments of a ${C.len} call · ${C.at} into your hour`}</span></div>
+    <div class="row dim" style="font-size:11.5px;gap:12px;margin-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px"><i class="r-key good"></i>Strong moment</span><span class="row" style="gap:5px"><i class="r-key miss"></i>To work on</span><span style="margin-left:auto">${C.live ? `Your recording · kept only in this browser${C.at ? ` · ${C.at} into your hour` : ''}` : C.coaching && C.at === '' ? 'Your 1:1, as typed' : `Key moments of a ${C.len} call · ${C.at} into your hour`}</span></div>
   </div>`;
+}
+
+/* live call: the real player when there is a recording, a short wait while it loads, nothing without one */
+function resLivePlayer(C) {
+  const st = resWantAudio(C);
+  if (st === 'ready') return resPlayer(C);
+  if (st === 'loading') return `<div class="panel r-player r-loading"><span class="db-dots"><i></i><i></i><i></i></span> Loading your recording…</div>`;
+  return '';
+}
+function resRepaint() {
+  if (!location.hash.startsWith('#results')) return;
+  const keep = { t: res.t, hi: res.hi }, sc = $('#r-tx') ? $('#r-tx').scrollTop : 0;
+  render(); res.t = keep.t; res.hi = keep.hi; resPaint(true);
+  const box = $('#r-tx'); if (box) box.scrollTop = sc;
 }
 
 function resTranscript(C) {
@@ -234,7 +281,7 @@ function resultsScreen() {
    <div class="split r-split">
     <section class="r-left">
      <div class="seg">${Object.keys(R.calls).map(c => `<button class="${c === res.call ? 'on' : ''}" data-rcall="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-     ${resPlayer(C)}
+     ${C.live ? resLivePlayer(C) : resPlayer(C)}
      ${resTranscript(C)}
     </section>
     <section class="panel r-right">
@@ -265,8 +312,9 @@ function resPaint(full) {
   const hi = document.querySelector('.r-line.hi'), box = $('#r-tx');
   if (hi && box) { const top = hi.offsetTop - box.offsetTop; if (box.scrollHeight > box.clientHeight + 4) box.scrollTo({ top: Math.max(0, top - 60), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 }
-function resSeekTo(i) {
+function resSeekTo(i, play) {
   const C = resR().calls[res.call]; res.hi = i; res.t = rSecs(C.lines[i][0]); resPaint(true);
+  if (resUsesAudio(C)) { const a = resAudio(); a.currentTime = res.t; if (play) a.play().catch(() => { }); }
 }
 function resDownload() {
   const R = resR(); if (!R.live) return false;
@@ -279,18 +327,22 @@ function resDownload() {
 
 SCREENS.results = {
   render: resultsScreen,
-  enter() { res.playing = false; res.t = 0; res.hi = -1; if (window.MAYBE_HOUR) MAYBE_HOUR.refresh(); },
+  enter() { res.playing = false; res.t = 0; res.hi = -1; if (resA.el) { resA.el.pause(); resA.el.currentTime = 0; } if (window.MAYBE_HOUR) MAYBE_HOUR.refresh(); },
   click(t, ds) {
     if (!t.closest('.r-split, .r-top, .r-offline')) return false;
-    if ('rcall' in ds) { res.call = ds.rcall; res.t = 0; res.hi = -1; res.playing = false; clearTimers(); render(); }
+    if ('rcall' in ds) { res.call = ds.rcall; res.t = 0; res.hi = -1; res.playing = false; if (resA.el) resA.el.pause(); clearTimers(); render(); }
     else if ('rtab' in ds) { res.tab = ds.rtab; render(); }
     else if ('rretry' in ds) { if (window.MAYBE_HOUR) (ds.rretry === 'all' ? MAYBE_HOUR.calls().map(c => c.prospect) : [ds.rretry]).forEach(p => MAYBE_HOUR.grade(p)); }
-    else if ('rplay' in ds) { res.playing = !res.playing; if (res.playing) { const C = resR().calls[res.call]; if (res.t >= rClip(C)) res.t = 0; resTick(); } resPaint(true); }
+    else if ('rplay' in ds) {
+      const C = resR().calls[res.call];
+      if (resUsesAudio(C)) { const a = resAudio(); if (a.paused) { if (a.currentTime >= rClip(C) - 0.2) a.currentTime = 0; a.play().catch(() => { }); } else a.pause(); return true; }
+      res.playing = !res.playing; if (res.playing) { if (res.t >= rClip(C)) res.t = 0; resTick(); } resPaint(true);
+    }
     else if ('rline' in ds) { resSeekTo(+ds.rline); }
     else if ('rjump' in ds) {
       const [call, at] = ds.rjump.split('|'); const C = resR().calls[call]; if (!C) return true;
-      if (call !== res.call) { res.call = call; res.playing = false; clearTimers(); render(); }
-      const i = C.lines.findIndex(l => l[0] === at); if (i >= 0) resSeekTo(i);
+      if (call !== res.call) { res.call = call; res.playing = false; if (resA.el) resA.el.pause(); clearTimers(); render(); }
+      const i = C.lines.findIndex(l => l[0] === at); if (i >= 0) resSeekTo(i, true);
       /* the quoted line lights up for two seconds (paquete 3, 2.3) */
       const line = document.querySelectorAll('.r-line')[i]; if (line) { line.classList.remove('flash'); void line.offsetWidth; line.classList.add('flash'); setTimeout(() => line.classList.remove('flash'), 2000); }
       const box = $('.r-player'); if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
@@ -305,6 +357,7 @@ document.addEventListener('click', e => {
   const w = e.target.closest('[data-rseek]'); if (!w || e.target.closest('.r-mark')) return;
   const C = resR().calls[res.call], r = w.getBoundingClientRect();
   res.t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * rClip(C);
+  if (resUsesAudio(C)) resAudio().currentTime = res.t;
   res.hi = C.lines.reduce((k, l, i) => rSecs(l[0]) <= res.t ? i : k, -1); resPaint(true);
 });
 /* a review arrives while the page is open: repaint the right panel (and the transcript marks) without losing the place */
@@ -314,3 +367,5 @@ document.addEventListener('hour:update', () => {
   render(); res.t = keep.t; res.hi = keep.hi; resPaint(true);
   const box = $('#r-tx'); if (box) box.scrollTop = sc;
 });
+/* leaving the results page stops the recording */
+addEventListener('hashchange', () => { if (!location.hash.startsWith('#results') && resA.el && !resA.el.paused) resA.el.pause(); });

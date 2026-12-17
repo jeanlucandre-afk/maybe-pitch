@@ -247,3 +247,16 @@ button.e-gcell:hover{border-color:var(--ink2)}
 .e-flash{animation:e-flash 2s ease-out}
 @keyframes e-flash{0%,30%{box-shadow:0 0 0 3px var(--accent-line)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.e-flash{animation:none;box-shadow:0 0 0 2px var(--accent-line)}}
+/* the recording of a call on the candidate page (chat A's TRIAL_AUDIO) */
+.e-player{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 16px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.e-ploading{font-size:13px;color:var(--mut)}
+.e-pplay{width:34px;height:34px;padding:0;border-radius:99px;flex:none}
+.e-pwave{position:relative;flex:1;min-width:180px;height:36px;cursor:pointer}
+.e-bars{position:absolute;inset:0;display:flex;align-items:center;gap:2px}
+.e-bars i{flex:1;border-radius:2px;background:var(--line-strong)}
+.e-bars i.on{background:var(--accent-strong)}
+.e-ph{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:2px;transform:translateX(-1px);pointer-events:none}
+.e-pmark{position:absolute;bottom:-8px;width:9px;height:9px;border-radius:99px;border:2px solid var(--bg);padding:0;transform:translateX(-50%);background:var(--accent-strong);z-index:1}
+.e-pmark.miss{background:var(--bad)}
+.e-ptime{font-size:12.5px;flex:none}
+.e-pnote{font-size:11.5px;flex-basis:100%}
