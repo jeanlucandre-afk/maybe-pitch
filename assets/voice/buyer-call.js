@@ -20,11 +20,11 @@
   const SPEECH_WATCHDOG_MS = 25000, HANGUP_WATCHDOG_MS = 15000, HANGUP_TAIL_MS = 700, MIC_TAIL_MS = 350;
   const MIN_TALK_MS = 250, TALK_TAIL_MS = 200, DRAIN_MS = 3000, MIC_PROMPT_MS = 700, CUT_IN_HOLD_MS = 8000;
   const HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000, TICK_MS = 500;
-  // The server's turn detection sometimes keeps waiting long after the student stopped (11 s and 18 s in the first real test
-  // calls, on eagerness medium). When this computer's microphone has heard no voice for this long, the turn is closed here.
-  // 3 s: above the 2 s that eagerness high may wait by design, so the guard only acts on a real stall (at 1.8 s it raced
-  // the server and one of the two replies was cancelled).
-  const STALL_MS = 3000, STALL_MIN_TURN_MS = 900;
+  // The server's turn detection sometimes keeps waiting long after the student stopped (11 s and 18 s on semantic_vad medium,
+  // 3 of 7 turns on server_vad in the real test calls). When this computer's microphone has heard no voice for this long,
+  // the turn is closed here, and the server's detection pauses until the buyer has answered (no second reply can cut in).
+  // Checked ten times a second on a short window, so the end of a turn is never later than about a second.
+  const STALL_MS = Number(new URLSearchParams(location.search).get('endms')) || 900, STALL_MIN_TURN_MS = 700, VOICE_TICK_MS = 100;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -642,7 +642,6 @@
   // Twice a second: a stalled turn, silence on the line, and the end of the call.
   function tick(c) {
     if (c.phase !== 'live' || !c.answered || c.hangingUp || c.held) return;
-    stallGuard(c);
     if (!idle(c) || c.pending.size || c.talkTail) return;
     const quiet = now() - c.lastActivity;
     const limit = !c.silenceNudged ? c.opts.quietMs : !c.silenceEnding ? c.opts.silentMs : c.opts.quietMs;
@@ -712,6 +711,7 @@
   function clearCallTimers(c) {
     [c.replyTimer, c.micTailTimer, c.speechWatchdog, c.monologueTimer, c.cutInTimer, c.wrapTimer, c.endTimer, c.retryTimer, c.hangUpTimer, c.talkTail, c.openingTimer, c.pickupTimer, c.resendTimer, c.vadTimer].forEach(clearTimeout);
     clearInterval(c.ticker);
+    clearInterval(c.voiceTicker);
     c.talkTail = null;
   }
   function linkLost(c, link) {
@@ -749,7 +749,7 @@
       const mic = listen(link, stream);
       link.micAnalyser = mic.analyser;
       link.micData = mic.data;
-      const voice = listen(link, stream, 16384); // about a third of a second per look, so a tick never misses a word
+      const voice = listen(link, stream, 4096); // about 85 ms per look, ten looks a second
       link.voiceAnalyser = voice.analyser;
       link.voiceData = voice.data;
       link.micStream = stream;
@@ -865,6 +865,7 @@
     c.lastActivity = now();
     c.turns.forEach(t => { t.atMs = Math.max(0, t.atMs - base); if (t.endMs != null) t.endMs = Math.max(0, t.endMs - base); });
     c.ticker = setInterval(() => tick(c), TICK_MS);
+    c.voiceTicker = setInterval(() => { if (c.phase === 'live' && c.answered && !c.hangingUp && !c.held) stallGuard(c); }, VOICE_TICK_MS);
     armTimers(c);
     emit(c, 'pickup', { startedAt: c.startedAtIso, buyerVersion: c.buyerVersion });
     if (c.link && c.link.remoteStream) emit(c, 'media', { mic: c.link.micStream, remote: c.link.remoteStream });
