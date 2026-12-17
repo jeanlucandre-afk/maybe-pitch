@@ -5,14 +5,14 @@
 const CV_LINES = [6, 7, 8, 9]; /* the lines of call 1 shown in the previews */
 const cv = { at: -1, who: 'listen' };
 const CV_HOUR = [
-  ['onboarding', 'katrin', '', 'Welcome', 'Katrin, the AI manager, sets the task'],
-  ['crm', '', 'note', 'Accounts', 'Notes on three buyers'],
-  ['call-jonas', 'jonas', '', 'Call 1, Jonas', 'Head of Ops, sceptical'],
-  ['debrief', 'katrin', '', 'Feedback', 'One piece of advice'],
-  ['call-aylin', 'aylin', '', 'Call 2, Aylin', 'A COO with four minutes'],
-  ['call-tom', 'tom', '', 'Call 3, Tom', 'Founder, unsure about price'],
-  ['results', '', 'task', 'Review', 'The candidate sees what to improve'],
-  ['employer', '', 'rows', 'Your decision', 'Compare everyone and invite'],
+  ['onboarding', 'katrin', '', 'Onboarding', 'Katrin, the AI manager, sets the task'],
+  ['crm', '', 'note', 'CRM', 'Notes on three buyers'],
+  ['call-jonas', 'jonas', '', 'Live call 1', 'Jonas, Head of Ops, sceptical'],
+  ['debrief', 'katrin', '', '1:1', 'One piece of advice from Katrin'],
+  ['call-aylin', 'aylin', '', 'Live call 2', 'Aylin, a COO with four minutes'],
+  ['call-tom', 'tom', '', 'Live call 3', 'Tom, a founder unsure about price'],
+  ['results', '', 'task', 'Results', 'After the hour: what to improve'],
+  ['employer', '', 'rows', 'Cohort', 'The company compares and invites'],
 ];
 const cvStep = (n, title, text, shot) => `<li><header><i>${n}</i><h3>${title}</h3></header><p>${text}</p><div class="cv-shot" aria-hidden="true" inert>${shot}</div></li>`;
 
@@ -46,8 +46,7 @@ function cvDecide() {
 }
 
 function coverScreen() {
-  const sample = (() => { try { return sessionStorage.getItem('maybe-sample'); } catch { return null; } })();
-  return `<div class="screen pro cover"><header class="cv-top"><span class="map-word" aria-label="MAYBE">MAYBE<i></i></span><nav aria-label="Product"><a href="#employer">Company view</a><a href="#onboarding">Candidate’s hour</a><button data-map aria-haspopup="dialog">All screens</button></nav></header>
+  return `<div class="screen pro cover">
    <section class="cv-hero"><div class="cv-copy"><h1>See the <span class="cv-mark">work</span>, not the CV</h1>
       <p>MAYBE is a one-hour work trial for entry-level sales jobs. Candidates call realistic AI buyers. You compare what each one actually did, with the evidence.</p>
       <div class="cv-cta"><a class="btn" href="#employer">See the company’s view</a><a class="btn ghost" href="#onboarding">Take the candidate’s hour</a></div>
@@ -58,7 +57,7 @@ function coverScreen() {
      ${cvStep(2, 'Every call becomes evidence', 'Each check points to the exact moment and the words that were said, and shows whether a rule or an AI made it.', cvEvidence())}
      ${cvStep(3, 'You compare and decide', 'Everyone faces the same buyers, so the answers can be compared. MAYBE never invites or rejects anyone on its own.', cvDecide())}</ol></section>
    <section class="cv-hour" aria-labelledby="cv-hour"><h2 id="cv-hour">The hour, step by step</h2><ol>${CV_HOUR.map(([r, p, i, t, d], k) => `<li class="${k === 7 ? 'co' : ''}"><a href="#${r}"><span class="cv-dot">${p ? av(p, 34) : ic(i, 17)}</span><b>${t}</b><small>${d}</small></a></li>`).join('')}</ol></section>
-   <footer class="cv-foot"><p>Product demo. Plotline, its people and all figures are made up. Portraits: Open Peeps.</p><div>${sample ? '<span>Sample hour loaded</span>' : '<button data-mapdo="fill">Load a sample hour</button>'}<button data-mapdo="reset">Start over</button></div></footer></div>`;
+   <footer class="cv-foot"><p>Product demo. Plotline, its people and all figures are made up. Portraits: Open Peeps.</p></footer></div>`;
 }
 /* the call preview plays quietly, line by line; it stands still when motion is reduced or you leave */
 function cvNext() {

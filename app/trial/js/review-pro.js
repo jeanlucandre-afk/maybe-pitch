@@ -94,18 +94,34 @@ function rsNav(R, F, i) {
   return `<nav class="rp-nav" aria-label="Your review"><h2>Your hour at Plotline</h2><p>${rsCalls(R).length} ${rsCalls(R).length === 1 ? 'call' : 'calls'}${R.live ? '' : ' <span class="rm-ai">Sample hour</span>'}</p>
     <ol>${F.map((f, k) => `<li><a href="${rsHash(k + 1)}" class="${k + 1 === i ? 'on' : ''}" ${k + 1 === i ? 'aria-current="page"' : ''}><i>${k + 1}</i>${f.short}</a></li>`).join('')}</ol><a class="rp-all ${i === 0 ? 'on' : ''}" href="#results-all">${ic('note', 16)}Full transcripts and checks</a></nav>`;
 }
+/* Before the hour is done there is nothing to show, on purpose (SPEC: no scores or "you did well" mid-hour). Say so plainly. */
+function rsLocked(H) {
+  const nx = PRO.next();
+  const rows = H.pids.map((p, k) => { const ph = H.phase(p), st = ph === 'logged' ? 'done' : p === (H.open || H.next) ? 'now' : 'todo'; return `<li>${PRO.mark(st)}${av(p, 32)}<span><b>Call ${k + 1}: ${esc(T.prospects[p].name)}</b><small>${st === 'done' ? 'Done and logged in the CRM' : ph === 'wrap' ? 'Ended, not logged yet' : ph === 'live' || ph === 'ringing' ? 'In progress' : st === 'now' ? 'Your next call' : 'Not started'}</small></span></li>`; }).join('');
+  return `<div class="screen pro review locked">${PRO.head('Results', 'Your review of the hour: what went well, what to practise next, and the exact moment behind each point.')}
+    <div class="rl-grid"><section class="p-card rl"><header class="rl-t"><span class="rl-i">${ic('padlock', 22)}</span><div><h2>Results open after your ${H.total} calls</h2><p>${H.done ? `You have done ${H.done} of ${H.total}.` : 'You have not made a call yet.'} ${H.left === 1 ? 'One call' : H.left + ' calls'} to go.</p></div></header>
+      <ol class="rl-calls">${rows}</ol>
+      <p class="rl-why"><b>Why not after each call?</b> During the hour MAYBE shows no scores and no feedback, on purpose: you handle each call on your own, as on a first day at work. The one exception is the single piece of advice Katrin gives you in your 1:1, after call 1.</p>
+      <footer><a class="btn" href="${nx.href}">${nx.label}</a></footer></section>
+     <section class="p-card rl-what"><header><h2>What you will find here</h2></header><ol><li><span><b>What opened the conversation</b>The question of yours that got a buyer talking, with the lines around it.</span></li><li><span><b>Using Katrin’s advice</b>Whether you asked first when a buyer pushed back, call by call.</span></li><li><span><b>What was agreed</b>Which calls ended with a meeting. Counted apart from any score.</span></li><li><span><b>What to practise next</b>One thing, with the moment it comes from.</span></li><li><span><b>Your record</b>Every transcript and check, each marked Rule-based or AI review.</span></li></ol></section></div>
+    <p class="p-note rl-p">Presenting MAYBE? <button class="p-link" data-mapdo="fill">Load a sample hour</button> to show a finished review without making the calls. It is also under Presenter, top right.</p></div>`;
+}
 function reviewScreen(arg) {
+  const H = PRO.hour(); if (!H.unlocked) return rsLocked(H);
   const R = resR(); if (!R.calls[res.call]) res.call = Object.keys(R.calls)[0];
   const waiting = R.live && !R.S.graded.length, F = waiting ? [] : rsFindings(R);
   if (arg === 'all' || waiting) return recordScreen(R, F, waiting && arg !== 'all');
   const i = Math.min(F.length, rsAt(arg)), f = F[i - 1];
-  return `<div class="screen pro review"><div class="rp-grid">${rsNav(R, F, i)}<main class="rp-main"><p class="p-mut">Finding ${i} of ${F.length}</p><h1>${f.title}</h1><p class="rp-lead">${f.lead}</p>${f.body}${f.src ? `<p class="p-note">${f.src}</p>` : ''}</main></div></div>`;
+  const step = `<nav class="rp-step" aria-label="Findings">${i > 1 ? `<a class="btn ghost" href="${rsHash(i - 1)}">${ic('left', 16)}Previous</a>` : ''}<span>${i} of ${F.length}</span>${i < F.length ? `<a class="btn" href="${rsHash(i + 1)}">Next finding${ic('right', 16)}</a>` : `<a class="btn" href="#results-all">Open full transcripts and checks</a>`}</nav>`;
+  return `<div class="screen pro review">${RS_HEAD(R)}<div class="rp-grid">${rsNav(R, F, i)}<main class="rp-main"><p class="p-mut">Finding ${i} of ${F.length}</p><h2 class="rp-h">${f.title}</h2><p class="rp-lead">${f.lead}</p>${f.body}${f.src ? `<p class="p-note">${f.src}</p>` : ''}${step}</main></div></div>`;
 }
+const RS_HEAD = R => PRO.head('Results', `Your review of the hour${R.live ? '' : ' <span class="rm-ai">Sample hour</span>'}: the findings one by one, each with the moment and the words behind it, and the full transcripts.`);
 /* everything behind the findings */
 function recordScreen(R, F, waiting) {
   const C = R.calls[res.call], wait = resStatus(R);
-  return `<div class="screen pro review r-split"><div class="rp-grid">${F.length ? rsNav(R, F, 0) : `<nav class="rp-nav"><h2>Your hour at Plotline</h2><p>Your calls are being reviewed.</p></nav>`}<main class="rp-main wide"><h1>${waiting ? 'Your calls are being reviewed' : 'Full transcripts and checks'}</h1><p class="rp-lead">Choose a call. Press a line to hear it${R.live ? '' : ' (the sample hour has no sound)'}.</p>
-    ${wait ? `<div class="r-statusbox">${wait}</div>` : ''}
+  const retry = waiting && R.S.calls.some(c => c.status === 'error') ? '<p><button class="btn" data-rretry="all">Try again</button></p>' : '';
+  return `<div class="screen pro review r-split">${RS_HEAD(R)}<div class="rp-grid">${F.length ? rsNav(R, F, 0) : `<nav class="rp-nav"><h2>Your hour at Plotline</h2><p>Your calls are being reviewed.</p></nav>`}<main class="rp-main wide"><h2 class="rp-h">${waiting ? 'Your calls are being reviewed' : 'Full transcripts and checks'}</h2><p class="rp-lead">Choose a call. Press a line to hear it${R.live ? '' : ' (the sample hour has no sound)'}.</p>
+    ${wait ? `<div class="r-statusbox">${wait}</div>${retry}` : ''}
     <div class="rp-pick">${Object.entries(R.calls).map(([k, X]) => `<button class="${k === res.call ? 'on' : ''}" data-rcall="${esc(k)}" aria-pressed="${k === res.call}">${av(X.buyer, 30)}<span><b>${esc(rsFirst(X))}</b><small>${X.coaching ? 'Your 1:1' : rsOutcome(X)}${X.len ? `, ${rsT(X.len)}` : ''}</small></span></button>`).join('')}</div>
     <div class="rp-cols"><section class="p-card rp-talk">${C.live ? resLivePlayer(C) : resPlayer(C)}${resTranscript(C)}</section><section class="p-card rp-side"><div class="rm-tabs">${Object.keys(R_TABS).map(x => `<button class="${x === res.tab ? 'on' : ''}" data-rtab="${x}">${R_TABS[x]}</button>`).join('')}</div>${resPanel()}</section></div></main></div></div>`;
 }
@@ -134,13 +150,7 @@ const rsClick = SCREENS.results.click, rsEnter = SCREENS.results.enter;
 Object.assign(SCREENS.results, {
   render: reviewScreen, tone: 'paper',
   enter(arg) { rs.tok++; rs.play = null; rsEnter(arg); if (arg !== 'all') track('results.moment_open', { n: rsAt(arg) }); },
-  island(arg) {
-    const R = resR(), head = ISL.home + '<span class="isl-text">Your review</span>';
-    if (R.live && !R.S.graded.length) return head + ISL.end(R.S.calls.some(c => c.status === 'error') ? ISL.act('Try again', 'data-rretry="all"') : '');
-    const n = rsFindings(R).length, i = arg === 'all' ? 0 : Math.min(n, rsAt(arg)), link = (k, icon, l) => `<a class="isl-tool ${k < 1 || k > n ? 'off' : ''}" ${k < 1 || k > n ? 'aria-disabled="true"' : `href="${rsHash(k)}"`}>${ic(icon, 18)}<span>${l}</span></a>`;
-    if (!i) return head + ISL.end(ISL.act('Back to the findings', 'href="#results"'));
-    return head + ISL.mid(link(i - 1, 'left', 'Previous') + `<span class="isl-n">${i} of ${n}</span>`) + ISL.end(i < n ? ISL.act('Next finding', `href="${rsHash(i + 1)}"`) : ISL.act('Open the full record', 'href="#results-all"'));
-  },
+  island: () => '',
   click(t, ds) {
     if ('rsplay' in ds) { const [key, l] = ds.rsplay.split('|'); if (rs.play) { rsStop(); resRepaint(); } else rsPlay(key, l.split(',').map(Number)); return true; }
     if ('rsopen' in ds) { const [call, at] = ds.rsopen.split('|'); res.call = call; rs.jump = at; return true; }

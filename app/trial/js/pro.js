@@ -11,7 +11,7 @@ ISL.hour = (cur, action = '') => {
   return ISL.home + `<ol class="isl-steps">${HOUR_STEPS.map(([r, l], k) => `<li class="${k === at ? 'on' : ''} ${k < at ? 'done' : ''}"><a href="#${r}" ${k === at ? 'aria-current="step"' : ''}><i>${k < at ? ic('check', 12) : ''}</i>${l}</a></li>`).join('')}</ol>` + action;
 };
 /* a control with its name: icon and word, no guessing */
-ISL.tool = (icon, label, attrs = '', { on = false, off = false, red = false } = {}) => `<button class="isl-tool ${on ? 'on' : ''} ${red ? 'red' : ''}" ${attrs} aria-pressed="${!!on}" ${off ? 'disabled' : ''}>${ic(icon, 18)}<span>${label}</span></button>`;
+ISL.tool = (icon, label, attrs = '', { on = false, off = false, red = false } = {}) => `<button class="isl-tool p-tool ${on ? 'on' : ''} ${red ? 'red' : ''}" ${attrs} aria-pressed="${!!on}" ${off ? 'disabled' : ''}>${ic(icon, 18)}<span>${label}</span></button>`;
 ISL.mid = html => `<div class="isl-mid">${html}</div>`;
 ISL.end = html => `<div class="isl-end">${html}</div>`;
 

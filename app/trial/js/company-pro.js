@@ -12,7 +12,8 @@ function cpDetail(c) {
     ${v ? `<section><h3>Score by step ${ePvG(c)}</h3><table class="cp-steps"><tbody>${E_SECS.map(([, l], i) => `<tr><th>${l}</th><td>${PRO.bar(v[i])}</td><td>${v[i]}%</td></tr>`).join('')}</tbody></table></section>` : ''}
     <section><h3>How they handled pushback</h3><ul class="cp-three">${E_ASK.map((p, i) => { const a = eAnswer(c, i); return `<li>${av(p, 26)}<button data-easkq="${i}" aria-pressed="${i === (emp.q || 0)}">${hFirst(p)}</button>${a.res ? eRes(a.res) : `<b class="e-res none">${a.tag}</b>`}<span>${a.none ? '' : esc(a.meta)}</span></li>`; }).join('')}</ul></section>
     ${open ? '' : `<section><h3>Ask about in the interview ${PV.rule}</h3><p>${ask.length ? esc(eCap(eAnd(ask))) + '.' : 'Nothing stood out in the activity log.'}</p></section>`}
-    <footer><a class="btn ghost" href="#candidate-${c.id}">Open the whole hour</a><button class="btn ghost" data-estat="${st === 'short' ? '' : 'short'}" aria-pressed="${st === 'short'}" ${open ? 'disabled' : ''}>${st === 'short' ? 'Shortlisted' : 'Shortlist'}</button></footer></aside>`;
+    <footer><a class="btn ghost" href="#candidate-${c.id}">Open the whole hour</a><button class="btn ghost" data-estat="${st === 'short' ? '' : 'short'}" aria-pressed="${st === 'short'}" ${open ? 'disabled' : ''}>${st === 'short' ? 'Shortlisted' : 'Shortlist'}</button>
+      <button class="btn ${st === 'invited' ? 'ghost' : ''}" data-einv="1" ${open ? 'disabled' : ''}>${st === 'invited' ? ic('check', 16) + 'Invited' : `Invite ${c.live ? 'this candidate' : esc(eFirst(c))}`}</button></footer></aside>`;
 }
 function cpMoment(L, c) {
   const i = emp.q || 0, p = E_ASK[i], P = T.prospects[p], heard = L.filter(x => !eAnswer(x, i).none).length;
@@ -30,17 +31,12 @@ employerScreen = function () {
   const body = v === 'moment' ? `<div class="cp-split"><section class="p-card cp-l">${cpMoment(L, c)}</section>${cpDetail(c)}</div>`
     : `<section class="p-card cp-full">${v === 'steps' ? eGrid(L) : v === 'group' ? eGroup(invited) : eTable(L)}</section>`;
   const inv = emp.sheet === 'invite' ? `<div class="cp-veil" data-einv="0"></div>${eSheetBox('invite:' + c.id, `Invite ${eThis(c)}`, 'cp-inv', eInviteSheet(c))}` : (eUi.sheet = '', eUi.fresh = false, '');
-  return `<div class="screen pro company"><header class="p-head"><div><h1>SDR trial at Plotline</h1><p>${T.cohortSize} students finished the hour. Shown here: ${eNum(T.cands.length)} sample candidates${L.some(k => k.live) ? ' and this session, live' : ''}.</p></div>
-     <div class="rm-tabs cp-tabs" role="group" aria-label="View">${tab('moment', 'Same moment', 'data-esheet=""')}${tab('table', 'All candidates', 'data-cpview="table"')}${tab('steps', 'Step by step', 'data-cpview="steps"')}${tab('group', 'The group', 'data-cpview="group"')}</div></header>${body}${inv}</div>`;
+  return `<div class="screen pro company">${PRO.head('Cohort: SDR trial at Plotline', `Everyone who did the hour, on the same three calls. Pick a candidate to see what they did, then shortlist or invite. Shown here: ${eNum(T.cands.length)} sample candidates${L.some(k => k.live) ? ' and this session, live' : ''}.`, `<div class="rm-tabs cp-tabs" role="group" aria-label="View">${tab('moment', 'Same moment', 'data-esheet=""')}${tab('table', 'All candidates', 'data-cpview="table"')}${tab('steps', 'Step by step', 'data-cpview="steps"')}${tab('group', 'The group', 'data-cpview="group"')}</div>`)}${body}${inv}</div>`;
 };
 const cpClick = SCREENS.employer.click;
 Object.assign(SCREENS.employer, {
   render: () => employerScreen(), tone: 'paper',
-  island() {
-    const L = eLineup(), c = eSel(L), st = eStat()[c.id], name = c.live ? (innerWidth < 860 ? '' : 'this candidate') : esc(eFirst(c));
-    return ISL.home + `<span class="isl-text">The company’s view</span>` + ISL.mid(ISL.tool('left', 'Previous', 'data-estep="-1"') + `<span class="isl-n">${L.indexOf(c) + 1} of ${L.length}</span>` + ISL.tool('right', 'Next', 'data-estep="1"'))
-      + ISL.end(ISL.act('Open the whole hour', `href="#candidate-${c.id}"`, { sec: true }) + (st === 'invited' ? ISL.act('Invited', 'data-einv="1"', { sec: true, icon: 'check' }) : ISL.act(`Invite ${name}`, 'data-einv="1"', { off: eOpen(c) })));
-  },
+  island: () => '',
   click(t, ds) {
     if (location.hash === '#employer' && 'cpview' in ds) { emp.view = ds.cpview; emp.sheet = 'compare'; ePaint(); return true; }
     if (location.hash === '#employer' && 'epick' in ds) { if (ds.epick !== emp.who) ePick(ds.epick, false); return true; } // a click selects; the hour opens from its own button

@@ -4,24 +4,21 @@
    #clwf #clwi #clwt2 #cln #clnc #clwt #cltoast, [data-tid] .cl-bt, [data-call], [data-cout], [data-ptthold], form fields). */
 const callRoom = { was: '', quietAt: 0 };
 
-/* the controls, named, in the middle of the bar */
+/* the controls, named, under the two tiles */
 function clControls() {
   const live = call.phase === 'live', up = live || call.phase === 'ringing';
-  if (!up) return `<div id="clctrls" class="isl-end">${callRoomNext()}</div>`;
+  if (!up) return `<div id="clctrls" hidden></div>`;
   const ptt = isLive() && live;
-  return `<div id="clctrls" class="isl-mid c-ctrls">
-    ${ptt && call.ptt ? `<button class="isl-tool on c-hold" data-ptthold>${ic('mic', 18)}<span>Hold to talk</span></button>` : ISL.tool(call.muted ? 'micoff' : 'mic', call.muted ? 'Unmute' : 'Mute', 'data-call="mute"', { on: call.muted, off: !live })}
+  return `<div id="clctrls" class="c-ctrls" role="group" aria-label="Call controls">
+    ${ptt && call.ptt ? `<button class="p-tool on c-hold" data-ptthold>${ic('mic', 18)}<span>Hold to talk</span></button>` : ISL.tool(call.muted ? 'micoff' : 'mic', call.muted ? 'Unmute' : 'Mute', 'data-call="mute"', { on: call.muted, off: !live })}
     ${ISL.tool(call.held ? 'play' : 'pause', call.held ? 'Resume' : 'Hold', 'data-call="hold"', { on: call.held, off: !live })}
     ${ptt ? ISL.tool('hand', call.ptt ? 'Open microphone' : 'Push to talk', 'data-call="ptt"', { on: call.ptt }) : ''}
     ${ISL.tool('end', live ? 'End call' : 'Cancel', 'data-call="end"', { red: true })}</div>`;
 }
-/* after the call: log it, then where to go next */
-function callRoomNext() {
-  if (call.phase === 'wrap') return ISL.act('Log call', 'data-call="log"');
-  const n = clNext();
-  if (call.pid === 'jonas') return ISL.act('Accounts', 'href="#crm"', { sec: true }) + ISL.act('Join Katrin', 'href="#debrief"');
-  if (!n) return ISL.act('Accounts', 'href="#crm"', { sec: true }) + ISL.act('Open your review', 'href="#results"');
-  return ISL.act(`Prepare the call with ${T.prospects[n].name.split(' ')[0]}`, 'href="#crm"');
+/* after the call is logged: the next step of the hour, and the way back to the CRM */
+function callNext() {
+  const nx = PRO.next();
+  return `${nx.href === '#crm' ? '' : '<a class="btn ghost" href="#crm">Back to the CRM</a>'}<a class="btn" href="${nx.href}">${nx.label}</a>`;
 }
 
 const cFacts = rows => `<dl class="p-facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
@@ -48,11 +45,11 @@ function callScreen(arg) {
   clPick(arg);
   const p = PR(), ph = call.phase, ended = ph === 'wrap' || ph === 'logged';
   if (ended) return wrapScreen();
-  const head = `<header class="p-head"><div><h1>Call ${CD().order} of 3: ${esc(p.name)}</h1><p>${esc(p.role)} at ${esc(p.co)}</p></div>
-    <ul class="p-status"><li><i id="cldot"></i><span id="clst">${statusText()}</span></li><li id="clsig">${ph === 'live' ? clSignal() : ''}</li><li>${ic('rec', 14)}Recorded</li><li>${av('katrin', 22)}Katrin is listening</li></ul></header>`;
+  const head = PRO.head(`Live call ${CD().order} of 3: ${esc(p.name)}`, `${esc(p.role)} at ${esc(p.co)}. Talk as you would on a real call: the account, your notes and Katrin are on the right.`, `<ul class="p-status"><li><i id="cldot"></i><span id="clst">${statusText()}</span></li><li id="clsig">${ph === 'live' ? clSignal() : ''}</li><li>${ic('rec', 14)}Recorded</li><li>${av('katrin', 22)}Katrin is listening</li></ul>`);
   return `<div class="screen pro call cl-col ${ph}">${head}
     <div class="c-grid2"><div class="c-main">
       <div class="p-tiles">${cTile('them', call.pid, p.name, '', '<span class="rm-ai">AI buyer</span>')}${cTile('you', 'you', 'You', 'SDR, first day')}</div>
+      <div class="c-bar"><span class="c-clock">Call time <b id="cltime">${ph === 'live' ? mmss(call.sec) : '0:00'}</b></span>${clControls()}</div>
       <section class="p-card c-talk"><header><h2>Live transcript</h2></header>
         <div class="cl-bubbles" id="clb" aria-live="polite" tabindex="0">${clLines().map(l => clBubble(l, false)).join('') || `<div class="cl-empty">${ph === 'ringing' || ph === 'idle' ? `Calling ${esc(first())} on ${esc(CD().number)}` : ''}</div>`}</div></section></div>
      <aside class="c-side">${cAccount()}${cNotes()}${cKatrin()}</aside></div>
@@ -70,10 +67,13 @@ function wrapScreen() {
       <fieldset><legend>What came out of it?</legend><div class="c-outs" role="radiogroup">${T.outcomes.map(o => `<button type="button" role="radio" aria-checked="${f.outcome === o}" class="${f.outcome === o ? 'on' : ''}" data-cout="${esc(o)}">${o}</button>`).join('')}</div></fieldset>
       <div class="c-form"><label><span>Next step</span>${sel('clnext', T.nextTypes, f.next, 'Choose')}</label><label><span>Date</span><input id="cldate" type="text" placeholder="Day, date" value="${esc(f.date || '')}"></label><label><span>Time</span><input id="cltimei" type="text" placeholder="hh:mm" value="${esc(f.time || '')}"></label>
        <label><span>Who joins</span><input id="clwho" type="text" placeholder="Names" value="${esc(f.who || '')}"></label><label class="w2"><span>Deal stage</span>${sel('clstage', T.stages, f.stage, `Unchanged (${stage0})`)}</label></div>
-      <label class="c-nl"><span>Your notes</span><textarea id="cln" spellcheck="false">${esc(call.notes)}</textarea></label>${call.err ? `<p class="c-err" role="alert">${call.err}</p>` : ''}<span hidden id="clwt"></span></section>`;
-  const n = clNext(), next = !logged ? 'Write it down now, while you remember it.' : call.pid === 'jonas' ? 'Katrin has asked for two minutes before your next call.' : n ? `Next in your queue: ${T.prospects[n].name}, ${T.prospects[n].co}.` : 'All three calls are logged. Your review is ready.';
-  return `<div class="screen pro call cl-col ended"><header class="p-head"><div><h1>${logged ? 'Call logged' : 'After the call'}: ${esc(p.name)}</h1><p>${esc(next)}</p></div><ul class="p-status"><li><span id="clst">${statusText().replace(' · ', ', ')}</span></li><li>${ic('rec', 14)}Recording saved</li></ul></header>
-    <div class="c-grid2 even">${left}<section class="p-card c-talk"><header><h2>Transcript</h2><span class="p-mut">${mmss(call.dur)}</span></header><div class="cl-bubbles" tabindex="0">${clLines().map(l => clBubble(l, false)).join('')}</div></section></div></div>`;
+      <label class="c-nl"><span>Your notes</span><textarea id="cln" spellcheck="false">${esc(call.notes)}</textarea></label>${call.err ? `<p class="c-err" role="alert">${call.err}</p>` : ''}<span hidden id="clwt"></span>
+      <footer class="c-logf"><button class="btn" data-call="log">Log call</button><span class="p-mut">Saves to ${esc(p.co)} in the CRM</span></footer></section>`;
+  const k = CD().order, n = clNext(), last = logged && !n;
+  const line = !logged ? 'The call has ended. Write it down now, while you remember it.' : call.pid === 'jonas' && !PRO.hour().met ? 'Katrin has asked for two minutes before your next call.' : n ? `Next in your queue: ${T.prospects[n].name}, ${T.prospects[n].co}.` : 'All three calls are logged.';
+  const facts = PRO.facts([['done', `Call ${k} of 3 ${logged ? 'done' : 'ended'}, ${mmss(call.dur)}`], [logged ? 'done' : 'now', logged ? 'Logged in the CRM' : 'Log it in the CRM, below'], last ? ['done', 'Your review is ready'] : ['lock', 'Your review comes after the hour']], logged ? callNext() : '');
+  return `<div class="screen pro call cl-col ended">${PRO.head(`Live call ${k} of 3: ${esc(p.name)}`, line + (last ? '' : ' There is no score now, on purpose: you get your review once the hour is over.'), `<ul class="p-status"><li><span id="clst">${statusText().replace(' · ', ', ')}</span></li><li>${ic('rec', 14)}Recording saved</li></ul>`)}
+    ${facts}<div class="c-grid2 even">${left}<section class="p-card c-talk"><header><h2>Transcript</h2><span class="p-mut">${mmss(call.dur)}</span></header><div class="cl-bubbles" tabindex="0">${clLines().map(l => clBubble(l, false)).join('')}</div></section></div></div>`;
 }
 
 /* who is talking, and how loud: read from what call.js already publishes on #clorbbox */
@@ -89,9 +89,5 @@ function callVoice() {
 
 Object.assign(SCREENS.call, {
   render: callScreen, tone: 'paper', voice: callVoice,
-  island() {
-    const up = call.phase === 'live' || call.phase === 'ringing';
-    return ISL.home + `<span class="isl-text">${esc(PR().name)}${up ? '<b id="cltime">0:00</b>' : ''}</span>` + clControls();
-  },
-  painted: () => { if (call.phase === 'live' || call.phase === 'ringing') paintLive(); },
+  island: () => '',
 });

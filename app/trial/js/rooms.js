@@ -45,16 +45,21 @@ const ROOM = (() => {
   const hash = () => location.hash.slice(1) || 'start', name = () => hash().split('-')[0], arg = () => hash().slice(name().length + 1);
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
 
-  /* Island: repainted only when its HTML changes, so nothing flickers while a screen repaints itself. */
-  let islNow = '';
+  /* A screen's own buttons (what island() returns) are painted where the screen put <div data-acts></div>, next to what they act
+     on. A screen without that slot gets them in a plain bar at the bottom. Repainted only when the HTML changes, so nothing flickers
+     and the focus stays on the button that was pressed, also when the screen repaints itself around it. */
+  const drawn = new WeakMap(), labelOf = x => x.getAttribute('aria-label') || x.textContent; let lastAct = null;
+  document.addEventListener('focusin', e => { lastAct = e.target.closest && e.target.closest('[data-acts],#island') ? e.target : null; });
   function island() {
-    const s = SCREENS[name()] || {};
-    let html = s.island ? s.island(arg()) : null;
-    if (html == null) html = name() === 'employer' || name() === 'candidate' ? ISL.home + ISL.text('The company’s view') : ISL.hour(location.hash.slice(1) === 'call' ? 'call-jonas' : location.hash.slice(1));
-    if (html === islNow) return;
-    const focus = isl.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') || document.activeElement.textContent : null;
-    islNow = html; isl.innerHTML = html; if (s.painted) s.painted();
-    if (focus) { const b = [...isl.querySelectorAll('button,a')].find(x => (x.getAttribute('aria-label') || x.textContent) === focus); if (b) b.focus({ preventScroll: true }); }
+    const s = SCREENS[name()] || {}, html = s.island ? s.island(arg()) || '' : '';
+    const slot = app.querySelector('[data-acts]'), host = slot || isl;
+    if (slot && drawn.get(isl)) { isl.innerHTML = ''; drawn.delete(isl); }
+    const bar = !slot && !!html.trim(); isl.hidden = !bar; document.body.toggleAttribute('data-bar', bar);
+    if (typeof TOP !== 'undefined') TOP.paint();
+    if ((drawn.get(host) || '') === html) return;
+    const had = host.contains(document.activeElement) ? document.activeElement : lastAct && !lastAct.isConnected && document.activeElement === document.body ? lastAct : null, focus = had && labelOf(had);
+    drawn.set(host, html); host.innerHTML = html; if (s.painted) s.painted();
+    if (focus) { const b = [...host.querySelectorAll('button,a')].find(x => labelOf(x) === focus); if (b) b.focus({ preventScroll: true }); }
   }
 
   /* Characters and dots live here, outside the screens' HTML. A repaint throws the placeholder away, not the character:
@@ -126,8 +131,7 @@ const ROOM = (() => {
     heard.set(audio, get); return get;
   }
 
-  /* ---------- the map: what MAYBE is, in one look, and the presenter's way around ---------- */
-  const MENU = [['onboarding', 'Welcome', 'Katrin sets the task'], ['crm', 'Accounts', 'Notes on three buyers'], ['call-jonas', 'Call 1', 'Jonas Weber'], ['debrief', 'Feedback', 'One piece of advice'], ['call-aylin', 'Call 2', 'Aylin Demir'], ['call-tom', 'Call 3', 'Tom Fischer'], ['results', 'Review', 'What the candidate sees'], ['employer', 'Compare candidates', 'Same moment, every answer'], ['candidate-live', 'One candidate', 'This session, the whole hour']];
+  /* ---------- the presenter's menu (the Presenter button of the top bar): the sample hour and starting over ---------- */
   let back = null;
   const sample = () => { try { return sessionStorage.getItem('maybe-sample'); } catch { return null; } };
   addEventListener('load', () => {
@@ -137,23 +141,21 @@ const ROOM = (() => {
   const isOpen = () => !mapEl.hidden;
   function map(open) {
     if (open === isOpen()) return;
-    const cover = name() === 'start';
-    if (!open) { mapEl.hidden = true; mapEl.innerHTML = ''; isl.hidden = false; app.inert = false; if (back) back.focus({ preventScroll: true }); back = null; return; }
-    back = document.activeElement; app.inert = true;
-    const h = location.hash.slice(1), cur = h.startsWith('candidate') ? 'employer' : h === 'call' ? 'call-jonas' : h || 'start';
-    const row = ([r, l, d]) => `<li><a href="#${r}" ${r === cur ? 'aria-current="page"' : ''}><b>${l}</b><span>${d}</span></a></li>`;
-    mapEl.innerHTML = `<div class="menu" role="dialog" aria-label="All screens"><a class="menu-top" href="#start" ${cur === 'start' ? 'aria-current="page"' : ''}><b>Overview</b><span>What MAYBE is</span></a>
-      <h2>The candidate’s hour</h2><ol>${MENU.slice(0, 7).map(row).join('')}</ol><h2>The company</h2><ol>${MENU.slice(7).map(row).join('')}</ol>
-      <footer><p>Presenter menu. Candidates only see their own hour.</p>${sample() ? '<span class="map-q">Sample hour loaded</span>' : '<button class="map-q" data-mapdo="fill">Load a sample hour</button>'}<button class="map-q" data-mapdo="reset">Start over</button></footer></div>`;
-    mapEl.hidden = false; mapEl.classList.toggle('from-top', cover);
-    const f = mapEl.querySelector('[aria-current]') || mapEl.querySelector('a'); f.focus({ preventScroll: true });
+    if (!open) { mapEl.hidden = true; mapEl.innerHTML = ''; if (back && back.isConnected) back.focus({ preventScroll: true }); back = null; island(); return; }
+    back = document.activeElement;
+    const n = window.MAYBE_HOUR ? MAYBE_HOUR.calls().length : 0;
+    mapEl.innerHTML = `<div class="menu" role="dialog" aria-label="Presenter tools"><h2>Presenter tools</h2>
+      <p>${sample() ? 'A sample hour is loaded: three finished calls, so Results and the company’s view are full.' : n ? `This browser has ${n} finished ${n > 1 ? 'calls' : 'call'} of its own.` : 'No calls made in this browser yet. Results stay locked until the three calls are done.'}</p>
+      ${sample() ? '' : '<button class="menu-b" data-mapdo="fill">Load a sample hour<small>Three finished calls, to show Results without calling</small></button>'}
+      <button class="menu-b" data-mapdo="reset">Start over<small>Forget this hour and begin again</small></button>
+      <footer>Plotline, its people and all figures are made up. Candidates never see this menu. The keys [ and ] step through the screens.</footer></div>`;
+    mapEl.hidden = false; island(); mapEl.querySelector('button').focus({ preventScroll: true });
   }
   mapEl.addEventListener('click', e => { if (e.target === mapEl) map(false); });
   /* Presenter only. "Start over" forgets this browser's hour; "Load a sample hour" replaces it with three good example calls, so
      results and company are full. Both ask once when there is something to lose. A sample hour says so on every room. */
   function mapDo(b) {
     const a = b.dataset.mapdo;
-    if (a === 'close') { if (name() === 'start') location.hash = 'onboarding'; else map(false); return; }
     const fills = a === 'fill', real = window.MAYBE_HOUR && MAYBE_HOUR.calls().length;
     if (!b.dataset.sure && (real || !fills)) { b.dataset.sure = 1; b.textContent = fills ? 'Replace this hour?' : 'Forget this hour?'; return; }
     try { sessionStorage.setItem('maybe-reset', fills ? 'fill' : '1'); } catch { } // index.html clears on the next load: leaving the page still saves an open call
@@ -169,7 +171,6 @@ const ROOM = (() => {
   }, true);
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && isOpen()) map(false);
-    else if (e.key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,textarea,select')) map(!isOpen());
   });
 
   /* ---------- opening the next room ---------- */
