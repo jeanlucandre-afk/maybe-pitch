@@ -868,6 +868,7 @@
       link.micAnalyser = mic.analyser;
       link.micData = mic.data;
       link.probe = stream.clone ? stream.clone() : stream; // a copy that is never muted: the student can be heard over the buyer
+      if (link.probe !== stream) link.probe.getAudioTracks().forEach(t => { t.enabled = true; }); // a clone copies the muted state: the first v2 test heard nothing
       const voice = listen(link, link.probe, 4096); // about 85 ms per look, ten looks a second
       link.voiceAnalyser = voice.analyser;
       link.voiceData = voice.data;
@@ -1122,6 +1123,7 @@
       quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, phantoms: 0, bargeIns: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };
     call = c;
+    if (DEBUG) window.__voiceCall = c; // rehearsals only: the call's state, for the console
     openLink(c);
     return {
       hangUp: () => { if (c.phase === 'ending' || c.ended) return; c.hangingUp ? endCall(c, true, c.closer || 'prospect') : endCall(c, true, 'candidate'); },
