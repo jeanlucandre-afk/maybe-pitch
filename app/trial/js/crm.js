@@ -287,7 +287,9 @@
     QUEUE.forEach(([p, deal]) => {
       const r = recOf(p);
       if (!r || !r.date || !r.time || r.next === 'None') return;
-      const dd = /thu|17/i.test(r.date) ? 3 : /fri|18/i.test(r.date) ? 4 : /tue|15/i.test(r.date) ? 1 : /wed|16|today/i.test(r.date) ? 2 : /mon|14/i.test(r.date) ? 0 : -1;
+      const day = (r.date.match(/\b(\d{1,2})\b/) || [])[1];
+      if (day && (+day < 16 || +day > 18)) return; // another week: not on this week's grid
+      const dd = /thu|17/i.test(r.date) ? 3 : /fri|18/i.test(r.date) ? 4 : /wed|16|today/i.test(r.date) ? 2 : -1; // nothing is booked in the past
       const hm = (r.time.match(/(\d{1,2})[:.]?(\d{2})?/) || []);
       let h = +hm[1] + (+(hm[2] || 0)) / 60;
       if (h > 0 && h < 7) h += 12; // "2" or "2:00" means 14:00 in an office calendar

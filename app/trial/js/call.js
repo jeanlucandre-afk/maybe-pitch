@@ -12,12 +12,13 @@ IC.whisper = 'M4 5h16v11H9l-5 4zM9 10h6';
 (() => {
   if (window.MAYBE_VOICE || document.querySelector('script[data-voice]')) return;
   const s = document.createElement('script');
-  s.src = '../../assets/voice/buyer-call.js?v=1217a';
+  s.src = '/assets/voice/buyer-call.js?v=1217a'; // absolute: the trial may be served as /app/trial or /app/trial/
   s.dataset.voice = '';
   document.head.appendChild(s);
 })();
 
 const CALL_TICK = 250;
+const clNoServer = { voice: null, katrin: false }; // what this server can't do (no key, no api/), learnt once per visit
 const CL_PIDS = () => T.callOrder || ['jonas', 'aylin', 'tom'];
 const clVoiceWanted = () => { try { return new URLSearchParams(location.search).get('voice') !== 'off'; } catch { return true; } };
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -104,6 +105,9 @@ function statusText() {
   }
   return { candidate: 'Call ended · you hung up', prospect: `Call ended · ${first()} hung up`, timeout: 'Call ended · time', error: 'Call ended · line dropped' }[call.endedBy] || 'Call ended';
 }
+const lineDown = () => isLive() && call.linePhase && call.linePhase !== 'live';
+const dotLive = () => call.phase === 'live' && !call.held && !lineDown();
+const dotColor = () => call.phase === 'live' ? (call.held || lineDown() ? '#f59e0b' : 'var(--live)') : call.phase === 'ringing' ? 'var(--mut)' : 'var(--dim)';
 function clSignal() {
   if (call.phase !== 'live') return '';
   const dip = CD().dip || [0, 0];
@@ -140,7 +144,7 @@ function callPanel() {
   const ended = call.phase === 'wrap' || call.phase === 'logged';
   return `<section class="panel cl-call ${ended ? 'ended' : ''}">
     <header class="cl-head">
-      <span class="dot ${call.phase === 'live' && !call.held ? 'cl-live' : ''}" style="background:${call.phase === 'live' ? (call.held ? '#f59e0b' : 'var(--live)') : call.phase === 'ringing' ? 'var(--mut)' : 'var(--dim)'}"></span>
+      <span class="dot ${dotLive() ? 'cl-live' : ''}" id="cldot" style="background:${dotColor()}"></span>
       <span id="clst" class="cl-st">${statusText()}</span>
       <span class="mono cl-time" id="cltime">${call.phase === 'ringing' ? '0:00' : mmss(ended ? call.dur : call.sec)}</span>
       <span class="cl-hgap"></span>
@@ -229,6 +233,7 @@ function paintLive() {
   const st = $('#clst'); if (st) st.textContent = statusText();
   const tm = $('#cltime'); if (tm && call.phase !== 'ringing') tm.textContent = mmss(call.sec);
   const sg = $('#clsig'); if (sg) sg.innerHTML = clSignal();
+  const dot = $('#cldot'); if (dot) { dot.style.background = dotColor(); dot.classList.toggle('cl-live', dotLive()); }
   const box = $('#clorbbox');
   if (!box) return;
   let orb = 'idle';
@@ -280,6 +285,7 @@ function clDial() {
   track('call.dial', { to: call.pid, number: CD().number });
   const V = window.MAYBE_VOICE;
   if (!clVoiceWanted()) clFallback(call, 'off');
+  else if (clNoServer.voice) clFallback(call, clNoServer.voice); // asked once this visit: no key, no need to ask again
   else if (!V) clFallback(call, 'engine');
   else if (!V.supported()) clFallback(call, 'unsupported');
   else clStartVoice(call);
@@ -325,6 +331,7 @@ function clStartVoice(s) {
       },
       unavailable: reason => {
         if (!mine() || reason === 'cancelled') return;
+        if (reason === 'notConfigured' || reason === 'noServer') clNoServer.voice = reason;
         clFallback(s, reason);
         if (s.phase === 'ringing' && s === call && clOnScreen()) paintNotice();
       },
@@ -529,6 +536,7 @@ async function katrinLine(s, text) {
   const n = s.whispers.filter(w => w.me).length;
   const scripted = () => n > 4 ? CD().whisperBusy : (CD().whisper.find(w => s.sec < w.until) || CD().whisper[CD().whisper.length - 1]).x;
   if (n > WHISPER_AI_MAX) return { reply: CD().whisperBusy, source: 'scripted' };
+  if (clNoServer.katrin) return { reply: scripted(), source: 'scripted', why: 'not_configured' };
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), WHISPER_MS);
   try {
     const r = await fetch('/api/katrin-whisper', {
@@ -537,6 +545,7 @@ async function katrinLine(s, text) {
     });
     const body = await r.json().catch(() => ({}));
     if (r.ok && typeof body.reply === 'string' && body.reply.trim()) return { reply: body.reply.trim(), source: 'ai' };
+    if (r.status === 404 || body.code === 'not_configured') clNoServer.katrin = true;
     return { reply: scripted(), source: 'scripted', why: body.code || r.status };
   } catch (e) {
     return { reply: scripted(), source: 'scripted', why: e.name };
