@@ -36,13 +36,23 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
   sin voz, turnos fantasma con línea inventada, respuestas dobles), red de seguridad (guion si la línea no vuelve, botón
   Push to talk, avisos de micrófono). Informe y tabla: `CALIDAD-VOZ.md`.
 
+- Ronda definitiva de la barrera (6 llamadas reales, configuración real): 0 frases cortadas, 0 solapes, 0 atascos, hechos
+  correctos, IA cuando se pregunta, no ayuda, 6/6 terminan como su ficha. Latencia percibida mediana 1,29 s (objetivo < 1 s: no
+  se cumple; explicado en `CALIDAD-VOZ.md`). Gasto total ≈ 4,4 $ (55 llamadas reales). Katrin probada contra OpenAI (3–4 s).
+- Configuración final: `gpt-realtime-2.1`, `reasoning: low`, turnos decididos por el navegador (0,8 s sin voz; si no puede medir,
+  el servidor con `server_vad`), voces Jonas `cedar`, Aylin `marin`, Tom `ash`, transcripción `gpt-4o-transcribe`.
+- Error de método encontrado y corregido: el servidor local guardaba el código de `api/` en caché; ahora lo recarga en cada
+  petición. Las comparaciones `minimal`/`mini`/`1.5` de esa tarde no valen.
+
 ## Falta
 
-- La prueba hablando de verdad (Boris, con `PRUEBA-VOZ.md`) cuando ponga la clave en `.env.local`.
+- La prueba hablando de verdad (Boris, 18-dic 9:00–11:00, guion corto en `CALIDAD-VOZ.md` §8): naturalidad de las voces y
+  detector local de turnos con voz humana y micrófono real (las pruebas usaron voz sintética).
+- Variables en Vercel: solo `OPENAI_API_KEY`.
 
 ## Sin comprobar
 
-- Nada se ha probado contra OpenAI de verdad (no hay `.env.local` todavía).
+- Con voz humana real: nada (todo con estudiante sintético). Medido `reasoning: minimal`: no.
 
 ## Commits
 
