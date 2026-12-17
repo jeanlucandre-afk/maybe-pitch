@@ -5,7 +5,7 @@
      (buttons, selection, the student's own lines), and three colours that always mean the same thing:
      green = closed / met / good, amber = moved forward / partly, red = alert / missed. Navy ink instead of black. */
   color-scheme:light;
-  --bg:#f4f5fa;--bg2:#eceef5;--panel:#ffffff;--panel2:#f1f3f8;--line:#e2e5ee;--line2:#edeff5;--line-strong:#cbd0dd;
+  --bg:#f3f1fb;--bg2:#ebe8f7;--panel:#ffffff;--panel2:#f2f0fa;--line:#e3e0f0;--line2:#eeecf7;--line-strong:#ccc7e0;
   --ink:#151829;--ink2:#3b4056;--mut:#5d6379;--dim:#666c82;
   --brand:#5b3fe4;--brand-ink:#ffffff;
   --accent:#5b3fe4;--accent-ink:#4429c4;--accent-soft:#f1eeff;--accent-subtle:#e6e0ff;--accent-line:#d2c8ff;--accent-strong:#6447ee;
@@ -23,7 +23,8 @@
   --r:14px;--r-sm:10px;
   --px:clamp(16px,2.6vw,36px);
   --font:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Bricolage Grotesque",Figtree,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --pbar:#1d1838;--pbar-ink:#e9e6ff;--pbar-mut:#a7a1cc;--pbar-on:#3a3270;
+  --pbar:#3a27a8;--pbar-ink:#ffffff;--pbar-mut:#d4ccff;--pbar-on:#5640d6;
+  --band:#2f2190;--band2:#3d2bb0;--band-ink:#ffffff;--band-mut:#d9d2ff;--band-line:rgba(255,255,255,.18);--tint:#e9e4ff;--tint-ink:#2f2190;
 }
 :root[data-theme=dark]{
   color-scheme:dark;
@@ -39,7 +40,8 @@
   --btn:#6a52f2;--btn-ink:#ffffff;--btn-hover:#7c66ff;
   --shadow-xs:0 1px 2px rgba(0,0,0,.35);--shadow:0 10px 28px -14px rgba(0,0,0,.7);
   --stage:#1d2030;
-  --pbar:#0c0b18;--pbar-on:#2e2758;
+  --pbar:#2a1f78;--pbar-on:#4434a8;
+  --band:#231a63;--band2:#2e2280;--band-mut:#cfc7ff;--tint:#221e3d;--tint-ink:#d9d2ff;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -206,3 +208,34 @@ button.chip:hover,a.chip:hover{background:var(--panel2)}
   #vcard{display:none}
 }
 .tbl td:nth-child(2),.tbl td:first-child{white-space:nowrap}
+
+/* ===== v2 (17-dic): shared pieces. A brand band opens each screen; one main element; folded detail. ===== */
+.band{background:var(--band);color:var(--band-ink);position:relative}
+.band .mut,.band .dim{color:var(--band-mut)}
+.band a{color:var(--band-ink)}
+.band .h1,.band .h2{color:#fff}
+.btn.onband{background:#fff;color:var(--band);box-shadow:0 2px 10px -4px rgba(0,0,0,.4)}
+.btn.onband:hover{background:var(--tint)}
+.btn.ghostband{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);box-shadow:none;font-weight:500}
+.btn.ghostband:hover{background:rgba(255,255,255,.1)}
+.btn.ghostband:disabled{opacity:.6}
+.fold{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-xs);overflow:clip}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 22px;min-height:64px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:hover{background:var(--panel2)}
+.fold>summary .fold-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink);flex:none}
+.fold>summary .fold-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.fold>summary .fold-t b{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.01em}
+.fold>summary .fold-t span{font-size:13.5px;color:var(--mut)}
+.fold>summary .fold-r{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.fold>summary .fold-chev{color:var(--mut);transition:transform .2s}
+.fold[open]>summary .fold-chev{transform:rotate(90deg)}
+.fold[open]>summary{border-bottom:1px solid var(--line2)}
+.fold>.fold-body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.fold>.fold-body>.panel{box-shadow:none}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 11px;white-space:nowrap;color:var(--ink2);background:var(--panel2)}
+.tag.good{color:var(--good);background:var(--good-soft)}
+.tag.warn{color:var(--warn);background:var(--warn-soft)}
+.tag.bad{color:var(--bad);background:var(--bad-soft)}
+.tag.brand{color:var(--accent-ink);background:var(--accent-soft)}
+@media(max-width:600px){.fold>summary{padding:14px 16px;gap:10px}.fold>summary .fold-ic{display:none}.fold>.fold-body{padding:14px 14px 18px}.fold>summary .fold-r .tag{display:none}}

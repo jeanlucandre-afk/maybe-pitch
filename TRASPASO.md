@@ -3,6 +3,10 @@
 Encargo: cambio notable de UI y UX. Plazo: 08:30 del 18-dic. Sin push ni PR (la planificación junta).
 
 ## Estado
+- v2 (17-dic, tras «solo cambiaste los colores»): cambio de ESTRUCTURA en `#employer`, `#candidate-*`, `#results` y
+  `#crm` (portada). Capturas y lado a lado en `muestra-v2/` (`antes/` = 900c5bf). Espero el sí de Boris a la v2.
+  Piezas nuevas compartidas: `fold()`/`openFold()` en core.js (secciones plegables que recuerdan si están abiertas),
+  `.band`, `.fold`, `.tag`, botones `onband`/`ghostband` en trial.css. 404/404 pruebas en verde; prueba de clics sin errores.
 - PARADA DE MUESTRA hecha: dirección nueva aplicada a `#employer` y `#results`. Capturas en `muestra/` (1440 y 375 claro,
   1440 oscuro; `ANTES-*` = cómo estaba). Espero el sí de Boris antes de seguir con el resto de pantallas.
 - Dirección: modo claro por defecto (oscuro solo si se elige), fondo gris azulado claro con paneles blancos, tinta azul

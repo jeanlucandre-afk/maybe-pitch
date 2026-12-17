@@ -190,3 +190,50 @@
 .h-out.mid{color:var(--warn);background:var(--warn-soft)}
 @media(max-width:900px){.r-answer-grid{grid-template-columns:1fr}.r-answer-top .pv{margin-left:0}}
 @media(max-width:560px){.r-answer{padding:16px;border-radius:16px}.r-practise p{font-size:16.5px}.r-top{padding-top:20px}}
+
+/* ===== v2 (17-dic): the band, a report sheet that reads top to bottom, the calls beside it ===== */
+.r-hero{padding:26px var(--px) 84px}
+.r-hero-in{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.r2 .r-top{padding:0;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.r2 .r-crumb{color:var(--band-mut)}
+.r2 .r-hero .h1{font-size:clamp(32px,3.6vw,48px);letter-spacing:-.03em}
+.r2 .r-meta{color:var(--band-mut);font-size:15px}
+.r-hero-lead{margin:0;font-size:18px;line-height:1.5;color:#fff;max-width:64ch}
+.r-mine{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--band-mut);max-width:90ch}
+.r-mine b{color:#fff}
+.r-mine .ico{margin-top:3px;flex:none}
+.r2-body{max-width:1320px;margin:-56px auto 0;width:100%;padding:0 var(--px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:22px;align-items:start;position:relative}
+.r2-main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.r-report{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:30px 34px;display:flex;flex-direction:column;gap:30px}
+.r-sec .h2{margin-bottom:12px}
+.r-sech{display:flex;align-items:center;gap:10px}
+.r-sech::before{content:"";width:12px;height:12px;border-radius:99px;background:var(--good)}
+.r-sech.warn::before{background:var(--warn)}
+.r-secsub{margin:-6px 0 14px;font-size:14.5px}
+.r-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.r-item{display:flex;gap:14px;align-items:flex-start;font-size:16.5px;line-height:1.5;color:var(--ink)}
+.r-item>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.r-item-ic{width:28px;height:28px;border-radius:99px;display:grid;place-items:center;flex:none;background:var(--good-soft);color:var(--good);margin-top:1px}
+.r-item.miss .r-item-ic{background:var(--warn-soft);color:var(--warn)}
+.r-empty{font-size:15px;margin:0}
+.r-practise2{background:var(--band);color:#fff;border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 30px -16px rgba(47,33,144,.6)}
+.r-practise2-k{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--band-mut);letter-spacing:.01em}
+.r-practise2 p{margin:0;font-family:var(--display);font-size:clamp(22px,2.1vw,28px);font-weight:700;line-height:1.3;letter-spacing:-.015em;text-wrap:balance}
+.r-practise2-src{font-size:13.5px;color:var(--band-mut)}
+.r-prog{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.r-progc{padding:14px 16px;border-radius:14px;background:var(--bg)}
+.r-meet{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:14px;border:1px dashed var(--line-strong)}
+.r-meet .r-secsub{margin:2px 0 0;font-size:13.5px}
+.r-meettag{margin-left:auto;font-size:14px;padding:5px 14px}
+.r-report .r-source{border-top:1px solid var(--line2)}
+.r-statusbox{display:flex;flex-direction:column;gap:8px}
+.r-deeper{border-radius:20px;overflow:hidden}
+.r-deeper-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:22px 24px 6px}
+.r-deeper-h .mut{font-size:14px}
+.r-calls{position:sticky;top:60px;display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.r-calls .seg{background:var(--panel2)}
+.r-calls .r-player{box-shadow:none;background:var(--bg);border-color:transparent}
+.r-calls .r-tx{max-height:calc(100vh - 330px);min-height:240px;box-shadow:none;border-color:var(--line2)}
+.r2 .r-offline{margin:12px var(--px) 0}
+@media(max-width:1180px){.r2-body{grid-template-columns:1fr}.r-calls{position:static}.r-calls .r-tx{max-height:460px}}
+@media(max-width:600px){.r-hero{padding:18px var(--px) 70px}.r-hero-lead{font-size:16px}.r-report{padding:20px 18px;gap:24px;border-radius:16px}.r-item{font-size:15.5px;gap:10px}.r-practise2{padding:18px}.r-calls{padding:14px;border-radius:16px}.r-deeper-h{padding:16px 16px 4px}}

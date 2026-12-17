@@ -67,3 +67,13 @@ function bar(route) {
   return `${ROUTES.map(([r, l, grp]) => { const head = grp !== g ? `<span class="grp">${grp}</span>` : ''; g = grp; return head + `<a href="#${r}" class="${route.split('-')[0] === r.split('-')[0] ? 'on' : ''}">${l}</a>`; }).join('')}`;
 }
 
+
+/* ---------- v2 (17-dic): folded sections that remember being open across repaints ---------- */
+const FOLD_OPEN = {};
+function fold(key, icon, title, hint, right, body, openByDefault = false) {
+  const open = key in FOLD_OPEN ? FOLD_OPEN[key] : openByDefault;
+  return `<details class="fold" data-fold="${key}" ${open ? 'open' : ''}><summary><span class="fold-ic">${ic(icon, 18)}</span><span class="fold-t"><b>${title}</b>${hint ? `<span>${hint}</span>` : ''}</span><span class="fold-r">${right || ''}<span class="fold-chev">${ic('right', 18)}</span></span></summary><div class="fold-body">${body}</div></details>`;
+}
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.fold) { FOLD_OPEN[d.dataset.fold] = d.open; document.dispatchEvent(new CustomEvent('fold:toggle', { detail: { key: d.dataset.fold, open: d.open } })); } }, true);
+/* open the folded section around an element (before scrolling to it) */
+const openFold = el => { const d = el && el.closest && el.closest('details.fold'); if (d && !d.open) d.open = true; return el; };

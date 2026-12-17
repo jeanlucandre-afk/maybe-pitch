@@ -198,60 +198,61 @@ function eWhyLine(c) {
   ].filter(Boolean);
 }
 const eBar = (v, tone = '') => `<span class="e-bar ${tone}"><i style="width:${Math.max(0, Math.min(100, v || 0))}%"></i></span>`;
-function eTopPicks() {
-  const top = eRanked().slice(0, 3);
-  const [A, B] = top, coachOk = c => ['used', 'already'].includes(eCoachOf(c));
-  const nm = c => c.live ? 'this session\'s candidate' : esc(eFirst(c));
-  const lead = B ? `Start with ${nm(A)} and ${nm(B)}. They scored highest on the hour's checks${coachOk(A) && coachOk(B) ? ' and both asked before answering pushback' : ''}.` : `Start with ${nm(A)}.`;
-  return `<section class="e-answer in" aria-labelledby="e-answer-h">
-   <div class="e-answer-head"><h2 class="h2" id="e-answer-h">Who to look at first</h2><p class="e-lead">${lead}</p></div>
-   <ol class="e-picks">${top.map((c, i) => `<li class="e-pick ${i === 0 ? 'first' : ''}">
-     <a class="e-pick-link" href="#candidate-${c.id}" aria-label="Open ${esc(c.n)}'s evidence"></a>
-     <div class="row" style="gap:12px"><span class="e-rankno">${i + 1}</span>${eAv(c, i === 0 ? 52 : 44)}<div style="min-width:0"><b class="e-pick-name">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<div class="mut e-pick-sub">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</div></div>
-      <div class="e-pick-score"><b>${eHourScore(c) ?? '—'}</b><span>score</span></div></div>
-     <ul class="e-pick-why">${eWhyLine(c).map((t, k) => `<li class="${k === 1 ? (E_COACH_TONE[eCoachOf(c)] || '') : k === 2 ? (eBooked(c) ? 'good' : '') : k === 3 ? ((eMetrics(c).flags + eRedFlags(c)) ? 'bad' : '') : ''}">${esc(t)}</li>`).join('')}</ul>
-     <span class="e-pick-cta">Open the evidence ${ic('right', 14)}</span>
-    </li>`).join('')}</ol>
-  </section>`;
+/* v2: a ring for the hour's score */
+const eRing = (v, size = 64, stroke = 7) => { const r = (size - stroke) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(100, v || 0)) / 100; return `<svg class="e-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" style="fill:none;stroke:var(--panel2)" stroke-width="${stroke}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" style="fill:none;stroke:var(--accent-strong)" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="font-family:var(--display);font-weight:700;font-size:${Math.round(size * .32)}px;fill:var(--ink)">${v ?? '—'}</text></svg>`; };
+function eCard(c, i) {
+  const co = eCoachOf(c), fl = eMetrics(c).flags + eRedFlags(c), bk = eBooked(c), [st, sv] = eStrong(c), rk = eRank(c), on = emp.sel.has(c.id);
+  return `<article class="e-card ${rk <= 3 ? 'top' : ''} ${on ? 'sel' : ''} ${c.live ? 'live' : ''}">
+    <div class="e-card-top">${rk <= 3 ? `<span class="e-ribbon">${rk === 1 ? 'Look at first' : 'Recommended'}</span>` : `<span class="e-ribbon quiet">#${rk}</span>`}<button class="e-check ${on ? 'on' : ''}" data-esel="${c.id}" aria-label="Select ${esc(c.n)} to compare or invite" title="Select to compare or invite">${on ? ic('check', 12) : ''}</button></div>
+    <div class="e-card-who">${eAv(c, 60)}<div style="min-width:0;flex:1"><h3 class="e-card-name">${esc(c.n)}</h3><div class="mut e-card-sub">${esc(c.s)}${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ' · <span class="e-sample">sample</span>'}</div></div>${eRing(eHourScore(c))}</div>
+    <div class="e-card-tags"><span class="tag ${bk ? 'good' : ''}">${bk ? `${bk} meeting${bk > 1 ? 's' : ''} booked` : 'No meeting'}</span><span class="tag ${E_COACH_TONE[co] || ''}">${esc(E_COACH_LABEL[co])}</span><span class="tag ${fl ? 'bad' : ''}">${fl ? `${fl} flag${fl > 1 ? 's' : ''}` : 'No flags'}</span></div>
+    <div class="e-card-strong"><span class="mut">Strongest step</span><b>${esc(st)}</b>${eBar(sv, 'good')}<span class="e-card-pct">${sv}%</span></div>
+    <div class="e-card-foot">${eStatChip(c.id)}<a class="btn ${rk <= 3 ? '' : 'ghost'}" href="#candidate-${c.id}">Open the evidence ${ic('right', 14)}</a></div>
+  </article>`;
+}
+function eTable(list) {
+  const th = (k, l, cls = '') => `<th class="${cls}"><button data-esort="${k}" class="${emp.sort === k ? 'on' : ''}">${l}${emp.sort === k ? (emp.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`;
+  return `<div class="panel e-tblwrap">
+     <table class="tbl e-tbl"><thead><tr>${th('rank', 'Candidate')}${th('score', 'Score')}${th('coach', 'Used Katrin\'s feedback', 'e-hide-s')}${th('booked', 'Meetings')}${th('flags', 'Flags', 'e-hide-s')}<th class="e-hide-m">Status</th></tr></thead>
+     <tbody>${list.map(c => { const m = eMetrics(c), fl = m.flags + eRedFlags(c), co = eCoachOf(c), sc = eHourScore(c), bk = eBooked(c), rk = eRank(c); return `<tr class="click ${c.live ? 'e-live' : ''} ${emp.sel.has(c.id) ? 'sel' : ''}" data-cand="${c.id}">
+      <td><span class="row" style="gap:10px"><button class="e-check ${emp.sel.has(c.id) ? 'on' : ''}" data-esel="${c.id}" aria-label="Select ${esc(c.n)}">${emp.sel.has(c.id) ? ic('check', 12) : ''}</button><span class="e-rk">${rk}</span>${eAv(c, 34)}<span style="min-width:0"><b class="e-name">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<br><span class="mut e-sub">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</span></span></span></td>
+      <td><span class="row e-scorecell"><b>${sc ?? '—'}</b>${eBar(sc)}</span></td>
+      <td class="e-hide-s"><span class="tag ${E_COACH_TONE[co] || ''}">${esc(E_COACH_LABEL[co])}</span></td>
+      <td>${bk ? `<span class="tag good">${bk} booked</span>` : '<span class="tag">None</span>'}${/advanced|follow/.test(c.o) ? `<div class="mut e-sub e-hide-m">${esc(c.o)}</div>` : ''}</td>
+      <td class="e-hide-s">${fl ? `<span class="tag bad">${fl} to ask about</span>` : '<span class="mut">None</span>'}</td>
+      <td class="e-hide-m">${eStatChip(c.id)}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function employerScreen() {
   let list = eAll().filter(c => (!emp.f.has('booked') || c.demos > 0) && (!emp.f.has('applied') || ['used', 'already'].includes(eCoachOf(c))) && (!emp.f.has('short') || ['short', 'invited'].includes(eStat()[c.id])));
   const col = E_COLS.find(c => c[0] === emp.sort);
   const live = list.find(c => c.live); list = list.filter(c => !c.live).sort((a, b) => ((col[2](a) ?? -1) - (col[2](b) ?? -1)) * emp.dir); if (live) list.unshift(live);
+  if (emp.view !== 'table') list = list.slice().sort((a, b) => eRank(a) - eRank(b));
   const sel = eAll().filter(c => emp.sel.has(c.id)).slice(0, 3);
-  const th = (k, l, cls = '') => `<th class="${cls}"><button data-esort="${k}" class="${emp.sort === k ? 'on' : ''}">${l}${emp.sort === k ? (emp.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`;
   const invited = Object.values(eStat()).filter(x => x === 'invited').length;
-  return `<div class="screen">${empHead('Candidates')}${eSteps(1)}
-  <div class="e-wrap">
-   <header class="e-pagehead">
-    <div><h1 class="h1">December cohort</h1>
-     <p class="e-facts-line">${T.cohortSize} students finished the hour · 114 calls recorded · 41 meetings booked · median first dial 9:40 <span class="e-sample">sample data${live ? ' + this live session' : ''}</span></p></div>
-   </header>
-   ${eTopPicks()}
-   <section class="e-listsec">
-    <div class="row e-listhead"><h2 class="h3">All candidates</h2><span class="mut" style="font-size:13px">Showing ${list.length} of ${T.cohortSize}. Tick up to three to compare or invite.</span>
-     <div class="row" style="margin-left:auto;gap:6px;flex-wrap:wrap">${[['booked', 'Booked a meeting'], ['applied', 'Used Katrin\'s feedback'], ['short', 'Shortlist only']].map(([k, l]) => `<button class="chip ${emp.f.has(k) ? 'on' : ''}" data-efilt="${k}">${emp.f.has(k) ? ic('check', 12) : ''}${l}</button>`).join('')}</div></div>
-    <div class="panel e-tblwrap">
-     <table class="tbl e-tbl"><thead><tr>${th('rank', 'Candidate')}${th('score', 'Score')}${th('coach', 'Used Katrin\'s feedback', 'e-hide-s')}${th('booked', 'Meetings')}${th('flags', 'Flags', 'e-hide-s')}<th class="e-hide-m">Status</th></tr></thead>
-     <tbody>${list.map(c => { const m = eMetrics(c), fl = m.flags + eRedFlags(c), co = eCoachOf(c), sc = eHourScore(c), bk = eBooked(c), rk = eRank(c); return `<tr class="click ${c.live ? 'e-live' : ''} ${emp.sel.has(c.id) ? 'sel' : ''}" data-cand="${c.id}">
-      <td><span class="row" style="gap:10px"><button class="e-check ${emp.sel.has(c.id) ? 'on' : ''}" data-esel="${c.id}" aria-label="Select ${esc(c.n)}">${emp.sel.has(c.id) ? ic('check', 12) : ''}</button><span class="e-rk">${rk}</span>${eAv(c, 34)}<span style="min-width:0"><b class="e-name">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<br><span class="mut e-sub">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</span></span></span></td>
-      <td><span class="row e-scorecell"><b>${sc ?? '—'}</b>${eBar(sc)}</span></td>
-      <td class="e-hide-s"><span class="e-tag ${E_COACH_TONE[co] || ''}">${esc(E_COACH_LABEL[co])}</span></td>
-      <td>${bk ? `<span class="e-tag good">${bk} booked</span>` : '<span class="e-tag">None</span>'}${/advanced|follow/.test(c.o) ? `<div class="mut e-sub e-hide-m">${esc(c.o)}</div>` : ''}</td>
-      <td class="e-hide-s">${fl ? `<span class="e-tag bad">${fl} to ask about</span>` : '<span class="mut">None</span>'}</td>
-      <td class="e-hide-m">${eStatChip(c.id)}</td></tr>`; }).join('')}</tbody></table>
-     <p class="e-source"><span class="pv ai">AI review</span> Score: each call checked step by step, every check backed by a quote from the call. <span class="pv rule">Rule-based</span> Feedback used, meetings and flags: counted from the calls and the activity log. Meetings never add to the score.</p>
-    </div>
-    ${eBulk()}
-    ${sel.length >= 2 ? eCompare(sel) : ''}
-   </section>
-   <details class="e-fold"><summary><span class="h3">Stage by stage</span><span class="mut">Where each candidate is strong, step by step through the call</span>${ic('right', 16)}</summary>${eGrid()}</details>
-   <details class="e-fold"><summary><span class="h3">About this cohort</span><span class="mut">How many got how far, the typical shape and the best moment this week</span>${ic('right', 16)}</summary>
-    <div class="e-cohort">
-     <div class="panel e-pad"><b>How far they got</b>${T.cohortFunnel.map(([l, n], i) => { const v = l === 'Invited' ? invited : n; return `<div class="e-fun"><span>${l}</span><div><i style="width:${Math.max(2, v / 41 * 100)}%"></i></div><span class="mono">${v}</span></div>`; }).join('')}<p class="e-source" style="padding:10px 0 0"><span class="pv rule">Rule-based</span></p></div>
-     <div class="panel e-pad" style="text-align:center"><b>Typical sales skills in this cohort</b><div style="display:flex;justify-content:center">${hex(T.cohortMedian.h, T.hard, { size: 230, font: 10.5, num: false })}</div><p class="e-source" style="justify-content:center;padding:0"><span class="pv ai">AI review</span> median of ${T.cohortSize}</p></div>
+  const top = eRanked().slice(0, 3), coachOk = c => ['used', 'already'].includes(eCoachOf(c)), nm = c => c.live ? 'this session\'s candidate' : esc(eFirst(c));
+  const lead = `Start with ${nm(top[0])}${top[1] ? ` and ${nm(top[1])}` : ''}: the highest scores on the hour's checks${top[1] && coachOk(top[0]) && coachOk(top[1]) ? ', and both asked before answering pushback' : ''}.`;
+  return `<div class="screen e2">${empHead('Candidates')}
+  <section class="band e-hero"><div class="e-hero-in">
+    <div class="e-hero-crumb"><span class="e-sample onband">sample data${live ? ' + this live session' : ''}</span></div>
+    <h1 class="h1 e-hero-h">${top.length} candidates stand out</h1>
+    <p class="e-hero-lead">${lead}</p>
+    <div class="e-hero-stats">${[[T.cohortSize, 'finished the hour'], ['114', 'calls recorded'], ['41', 'meetings booked'], ['9:40', 'median time to first dial']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+    ${eSteps(1)}
+  </div></section>
+  <div class="e-wrap e2-body">
+   <div class="row e-listhead"><h2 class="h2">All candidates</h2><span class="mut" style="font-size:14px">${list.length} of ${T.cohortSize} shown · select up to three to compare or invite</span>
+    <div class="row" style="margin-left:auto;gap:8px;flex-wrap:wrap">${[['booked', 'Booked a meeting'], ['applied', 'Used Katrin\'s feedback'], ['short', 'Shortlist only']].map(([k, l]) => `<button class="chip ${emp.f.has(k) ? 'on' : ''}" data-efilt="${k}">${emp.f.has(k) ? ic('check', 12) : ''}${l}</button>`).join('')}
+     <div class="seg e-viewseg" role="group" aria-label="View">${[['cards', 'Cards'], ['table', 'Table']].map(([k, l]) => `<button class="${(emp.view || 'cards') === k ? 'on' : ''}" data-eview="${k}">${l}</button>`).join('')}</div></div></div>
+   ${eBulk()}
+   ${emp.view === 'table' ? eTable(list) : `<div class="e-cards">${list.map(eCard).join('')}</div>`}
+   <p class="e-source plain"><span class="pv ai">AI review</span> Score: each call checked step by step, every check backed by a quote from the call. <span class="pv rule">Rule-based</span> Meetings, feedback used and flags: counted from the calls and the activity log. Meetings never add to the score.</p>
+   ${sel.length >= 2 ? eCompare(sel) : ''}
+   ${fold('egrid', 'pipe', 'Stage by stage', 'Where each candidate is strong, step by step through the call', '', eGrid())}
+   ${fold('ecohort', 'users', 'About this cohort', 'How far they got, the typical skills and the best moment this week', '', `<div class="e-cohort">
+     <div class="panel e-pad"><b>How far they got</b>${T.cohortFunnel.map(([l, n]) => { const v = l === 'Invited' ? invited : n; return `<div class="e-fun"><span>${l}</span><div><i style="width:${Math.max(2, v / 41 * 100)}%"></i></div><span class="mono">${v}</span></div>`; }).join('')}<p class="e-source plain" style="padding:10px 0 0"><span class="pv rule">Rule-based</span></p></div>
+     <div class="panel e-pad" style="text-align:center"><b>Typical sales skills in this cohort</b><div style="display:flex;justify-content:center">${hex(T.cohortMedian.h, T.hard, { size: 230, font: 10.5, num: false })}</div><p class="e-source plain" style="justify-content:center;padding:0"><span class="pv ai">AI review</span> median of ${T.cohortSize}</p></div>
      <div class="panel e-pad"><b>Best moment this week</b><blockquote class="e-quote">"Fair. Who owned updating the old tool? If nobody did, maybe the tool wasn't the problem."</blockquote><a href="#candidate-yusuf" class="r-moment" style="text-decoration:none">${ic('play', 10)} Yusuf K. → Jonas · 13:34</a></div>
-    </div></details>
+    </div>`)}
   </div></div>`;
 }
 /* paquete 4, 2.1: candidate x stage, each cell clicks through to that stage's checks and quotes */
@@ -389,7 +390,7 @@ function eWantAudio(call) {
 function eAudioJump(v) {
   const [p, ms] = v.split('|'), c = eGet('live'); if (!c || !c.hour) return false;
   const G = c.hour.graded, i = G.findIndex(x => x.prospect === p); if (i < 0 || !G[i].detail.recording) return false;
-  const seek = () => { const a = eAudio(); a.currentTime = +ms / 1000; a.play().catch(() => { }); const pl = $('#e-player'); if (pl) pl.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const seek = () => { const a = eAudio(); a.currentTime = +ms / 1000; a.play().catch(() => { }); const pl = openFold($('#e-player')); if (pl) pl.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   if (ecand.call !== i) { ecand.call = i; const y = scrollY; render(); scrollTo(0, y); eMarketRun(); }
   if (eWantAudio(G[i]) === 'ready') seek(); else if (eA.url === 'loading') { const wait = () => eA.url === 'loading' ? setTimeout(wait, 100) : eA.url && seek(); wait(); } else return false;
   return true;
@@ -522,55 +523,60 @@ function candidateScreen(id) {
   const idx = all.findIndex(x => x.id === c.id), prev = all[(idx + all.length - 1) % all.length], next = all[(idx + 1) % all.length];
   const M = T.cohortMedian, st = eStat()[c.id];
   const y = v => 130 - v * 25, x = i => 70 + i * 150;
-  return `<div class="screen">${empHead('Candidates')}${eSteps(st === 'invited' || ecand.invite ? 3 : 2)}
-   <div class="row e-chead">
-    <a href="#employer" class="mut row" style="font-size:13px;text-decoration:none;gap:4px">${ic('left', 14)} Cohort</a>${eAv(c, 48)}
-    <div><h1 class="h2">${esc(c.n)} ${c.live ? '<span class="e-livechip"><i></i>Live</span>' : ''}</h1><div class="mut" style="font-size:13px">${esc(c.s)} · Plotline SDR trial · ${c.live ? new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }) : 'Dec 16 · <span class="e-sample">sample candidate</span>'}</div><div class="e-standing">${eRank(c) <= 2 ? '<span class="e-top">Top</span>' : ''}Ranks <b class="mono">#${eRank(c)}</b> of ${eAll().length} on this page · above the cohort median on <b class="mono">${eAbove(c)}</b> of ${c.so ? 12 : '6 sales-craft'} skills ${PV.rule}</div></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${c.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}${eStatChip(c.id)}</div>
-    <div class="row e-cact"><a class="chip" href="#candidate-${prev.id}" aria-label="Previous candidate">${ic('left', 14)}</a><a class="chip" href="#candidate-${next.id}" aria-label="Next candidate">${ic('right', 14)}</a>
-     <button class="btn ghost" data-estat="${st === 'short' ? '' : 'short'}"${st === 'invited' ? ' disabled' : ''}>${ic('estar', 14, st === 'short' || st === 'invited' ? 'fill:currentColor' : '')} ${st === 'short' || st === 'invited' ? 'Shortlisted' : 'Shortlist'}</button>
-     ${st === 'invited' ? '' : `<button class="btn ghost" data-estat="notnow">Not now</button><button class="btn" data-einv="1">Invite to next round</button>`}</div>
-   </div>
-   ${eInvite(c)}
-   <div class="e-body">
-    ${c.live && c.hour ? eRoundup(c) : ''}
-    ${c.live && c.hour ? eScorecard(c) : ''}
-    ${eTimeline(c)}
-    <div class="split e-cgrid" style="--cols:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr)">
-    <section class="e-col">
-     <div class="panel e-pad"><div class="row"><b style="font-size:14px">Skills</b><span class="dim" style="font-size:12px">dashed = cohort median</span><span style="margin-left:auto">${PV.ai}</span></div>
-      <div class="row" style="justify-content:space-around;flex-wrap:wrap">${[['Sales craft', T.hard, c.h, M.h], ['How they work', T.soft, c.so, M.so]].map(([t, a, v, m]) => !v ? `<div class="e-nomeasure-box"><b>${t}</b><span>Not scored for a live hour. Listening, composure and ownership need a person's look: use the timeline and the calls.</span></div>` : `<div style="text-align:center"><div class="mut" style="font-size:13px">${t} · <span class="mono acc">${avg(v)}</span> <span class="dim mono" style="font-size:11.5px">median ${avg(m)}</span></div>${hex(v, a, { size: 210, font: 9.5, compare: m })}</div>`).join('')}</div>
-      <div class="stats" style="--min:130px;margin-top:8px">${(c.live && c.hour ? [['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 60 && c.talk >= 40], ['Longest monologue', c.mono, eSec(c.mono) <= 45], ['Talk speed', c.wpm ? `${c.wpm} wpm` : '—', null], ['Questions asked', `${c.hour.questions}`, null]] : [['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 50 && c.talk >= 35], ['Talk speed', `${c.wpm} wpm`, c.wpm <= 160], ['Filler words', `${c.fill} / min`, c.fill < 2], ['Longest monologue', c.mono, eSec(c.mono) <= 45]]).map(([a, b, g]) => `<div style="padding:10px 12px"><div class="mut" style="font-size:12px">${a}</div><div class="mono" style="font-size:17px;font-weight:500;margin-top:2px">${b}</div><div class="row mut" style="font-size:11.5px;gap:6px;margin-top:2px">${g == null ? '<span class="dim">value only</span>' : `<span class="dot" style="background:${g ? 'var(--accent-strong)' : 'var(--bad)'}"></span>${g ? 'In range' : 'Watch'}`}</div></div>`).join('')}</div>
-      <div class="row dim" style="font-size:11.5px;gap:6px;margin-top:8px">Talk analytics${c.live && c.hour ? ', approx., from the transcripts · good: talk 40–60%, monologue under 0:45' : ''} ${PV.rule}</div></div>
-     ${eNotes(c)}
-    </section>
-    <section class="e-col">
-     ${c.live && c.hour ? eCoachLive(c) : `<div class="panel e-pad">
-      <div class="row"><b style="font-size:14px">Coachability: did they use Katrin's feedback?</b><span style="margin-left:auto">${PV.rule}</span></div>
-      <div class="mut" style="font-size:13px;margin:4px 0 6px">Feedback after call 1: "${esc(HOUR_FEEDBACK)}" Related habit below: questions before the first pitch.</div>
-      <svg viewBox="0 0 420 156" style="width:100%;height:auto;display:block" role="img" aria-label="Questions before first pitch: ${c.q.join(', ')}">
-       ${[0, 1, 2, 3, 4].map(v => `<line x1="40" x2="410" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="28" y="${y(v) + 4}" font-size="10" font-family="Geist Mono" text-anchor="end" style="fill:var(--dim)">${v}</text>`).join('')}
-       <rect x="120" y="8" width="100" height="127" style="fill:var(--accent-soft)"/><text x="170" y="21" font-size="10.5" text-anchor="middle" font-family="Geist" style="fill:var(--accent-ink)">Katrin's 1:1</text>
+  const LH = c.live && c.hour;
+  const sc = eHourScore(c), co = eCoachOf(c), fl = eMetrics(c).flags + eRedFlags(c), bk = eBooked(c);
+  /* v2: the verdict in one sentence, from the same facts as the tiles below */
+  const verdict = [bk ? `Booked ${bk} meeting${bk > 1 ? 's' : ''}` : 'Booked no meeting', sc != null ? `scored ${sc} on the hour's checks` : '', co === 'used' ? 'used Katrin\'s feedback on the next call' : co === 'already' ? 'already asked before answering pushback' : co === 'not_yet' ? 'didn\'t use Katrin\'s feedback yet' : ''].filter(Boolean).join(', ') + (fl ? `. ${fl} flag${fl > 1 ? 's' : ''} to ask about in the interview.` : '. No flags.');
+  const tiles = [
+    ['Meetings', bk ? `${bk} booked` : 'None', /advanced|follow/.test(c.o) ? c.o : 'from what was agreed on the calls', bk ? 'good' : '', PV.rule, 'flag'],
+    ['Score', sc ?? '—', sc != null ? `of 100 · ${LH ? 'average of the reviewed calls' : 'the hour\'s checks'}` : 'not reviewed yet', 'brand', PV.ai, 'chart'],
+    ['Katrin\'s feedback', E_COACH_LABEL[co], co === 'used' ? 'changed the next call after the 1:1' : co === 'already' ? 'asked first from call 1' : co === 'not_yet' ? 'still answered pushback straight away' : 'no pushback to check yet', E_COACH_TONE[co] || '', PV.rule, 'ear'],
+    ['Flags', fl ? `${fl} to ask about` : 'None', fl ? 'questions for the interview, not verdicts' : 'no tab switches, pastes or red flags', fl ? 'bad' : 'good', PV.rule, 'flag'],
+  ];
+  const skills = `<div class="panel e-pad"><div class="row" style="justify-content:space-around;flex-wrap:wrap">${[['Sales craft', T.hard, c.h, M.h], ['How they work', T.soft, c.so, M.so]].map(([t, a, v, m]) => !v ? `<div class="e-nomeasure-box"><b>${t}</b><span>Not scored for a live hour. Listening, composure and ownership need a person's look: use the timeline and the calls.</span></div>` : `<div style="text-align:center"><div class="mut" style="font-size:13.5px">${t} · <b class="acc">${avg(v)}</b> <span class="dim" style="font-size:12px">median ${avg(m)}</span></div>${hex(v, a, { size: 230, font: 10, compare: m })}</div>`).join('')}</div>
+      <div class="stats" style="--min:150px;margin-top:8px">${(LH ? [['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 60 && c.talk >= 40], ['Longest monologue', c.mono, eSec(c.mono) <= 45], ['Talk speed', c.wpm ? `${c.wpm} wpm` : '—', null], ['Questions asked', `${c.hour.questions}`, null]] : [['Talk / listen', `${c.talk} / ${100 - c.talk}%`, c.talk <= 50 && c.talk >= 35], ['Talk speed', `${c.wpm} wpm`, c.wpm <= 160], ['Filler words', `${c.fill} / min`, c.fill < 2], ['Longest monologue', c.mono, eSec(c.mono) <= 45]]).map(([a, b, g]) => `<div style="padding:12px 14px"><div class="mut" style="font-size:12.5px">${a}</div><div style="font-size:19px;font-weight:700;font-family:var(--display);margin-top:2px">${b}</div><div style="margin-top:4px">${g == null ? '<span class="dim" style="font-size:12px">value only</span>' : `<span class="tag ${g ? 'good' : 'warn'}">${g ? 'In range' : 'Watch'}</span>`}</div></div>`).join('')}</div>
+      <p class="e-source plain"><span class="pv ai">AI review</span> skills, dashed = cohort median · <span class="pv rule">Rule-based</span> talk numbers${LH ? ', approx., from the transcripts' : ''}</p></div>`;
+  const coachSample = `<div class="panel e-pad">
+      <div class="mut" style="font-size:14px;margin:0 0 6px">Feedback after call 1: "${esc(HOUR_FEEDBACK)}" Related habit below: questions before the first pitch.</div>
+      <svg viewBox="0 0 420 156" style="width:100%;max-width:640px;height:auto;display:block" role="img" aria-label="Questions before first pitch: ${c.q.join(', ')}">
+       ${[0, 1, 2, 3, 4].map(v => `<line x1="40" x2="410" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="28" y="${y(v) + 4}" font-size="10" text-anchor="end" style="fill:var(--dim);font-family:var(--font)">${v}</text>`).join('')}
+       <rect x="120" y="8" width="100" height="127" style="fill:var(--accent-soft)"/><text x="170" y="21" font-size="10.5" text-anchor="middle" style="fill:var(--accent-ink);font-family:var(--font)">Katrin's 1:1</text>
        <polyline points="${M.q.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" style="fill:none;stroke:var(--mut);stroke-dasharray:4 4" stroke-width="2"/>
        <polyline class="draw" points="${c.q.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" style="fill:none;stroke:var(--accent-strong)" stroke-width="2.5"/>
        ${c.q.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" style="fill:var(--accent-strong)"/>`).join('')}
-       ${['Call 1', 'Call 2', 'Call 3'].map((l, i) => `<text x="${x(i)}" y="152" font-size="11" text-anchor="middle" font-family="Geist" style="fill:var(--mut)">${l}</text>`).join('')}
+       ${['Call 1', 'Call 2', 'Call 3'].map((l, i) => `<text x="${x(i)}" y="152" font-size="11" text-anchor="middle" style="fill:var(--mut);font-family:var(--font)">${l}</text>`).join('')}
       </svg>
-      <div class="dim" style="font-size:12px">Questions before the first pitch · solid: ${esc(eFirst(c))} · dashed: cohort median</div>
-     </div>`}
-     ${eMarket(c)}
-    </section>
-    <aside class="e-col">
-     ${c.live && c.hour ? eStepIn(c) + eIntegrity(c) : ''}
-     <div class="panel e-pad e-katrin"><div class="row">${av('katrin', 36)}<div><b style="font-size:14px">Katrin's note</b><div class="acc" style="font-size:12px">${c.live && c.hour ? 'AI manager · summary of the hour, no verdict' : `AI manager · would hire: ${c.v}`}</div></div><span style="margin-left:auto">${PV[c.notePv || 'ai']}</span></div>
-      <div style="font-size:14.5px;line-height:1.55;margin-top:10px">"${esc(c.note)}"</div><div class="dim" style="font-size:11.5px;margin-top:8px">A suggestion for you, not a decision. ${esc(eFirst(c))} never sees this note.</div></div>
-     <div class="panel e-pad"><b style="font-size:14px">Evidence</b>
-      ${c.ev.map(([s, t, m], i) => `<div class="row in e-ev" style="animation-delay:${i * 80}ms"><span class="e-ev-ic">${ic('eclip', 12)}</span><div><b style="font-size:12.5px">${esc(s)}</b><div style="font-size:13.5px;color:var(--ink2);margin:2px 0 6px">${esc(t)}</div>${m ? `<button class="r-moment" data-ejump="${m}">${ic('play', 10)} ${m} in the hour</button>` : ''}</div></div>`).join('')}</div>
-     <div class="panel e-pad"><div class="row"><b style="font-size:14px">Objections</b><span style="margin-left:auto">${PV.ai}</span></div>
-      ${c.obj.map(([o, r, s, t], i) => `<div class="e-obj in" style="animation-delay:${i * 70}ms"><div>${esc(o)}<div class="mut" style="font-size:12.5px;margin-top:2px">${esc(r)}</div>${/^\d+:\d\d$/.test(t) ? `<button class="r-moment" data-ejump="${t}" style="margin-top:5px">${ic('play', 10)} ${t}</button>` : `<span class="mono dim" style="font-size:11px">${esc(t)}</span>`}</div><span class="r-res ${s === 'Handled' ? 'ok' : s === 'Missed' ? 'no' : 'pt'}">${s}</span></div>`).join('')}</div>
-     <div class="r-outcome"><span class="mut">Deal outcome, kept apart</span><b>${esc(c.o)}</b>${PV.rule}</div>
-    </aside>
-   </div></div></div>`;
+      <p class="e-source plain"><span class="pv rule">Rule-based</span> questions before the first pitch · solid: ${esc(eFirst(c))} · dashed: cohort median</p></div>`;
+  const evid = `<div class="e-evgrid"><div class="panel e-pad"><b>Evidence</b>
+      ${c.ev.map(([s, t, m]) => `<div class="row e-ev"><span class="e-ev-ic">${ic('eclip', 12)}</span><div><b style="font-size:13px">${esc(s)}</b><div style="font-size:14px;color:var(--ink2);margin:2px 0 6px">${esc(t)}</div>${m ? `<button class="r-moment" data-ejump="${m}">${ic('play', 10)} ${m} in the hour</button>` : ''}</div></div>`).join('')}</div>
+     <div class="panel e-pad"><div class="row"><b>Objections</b><span style="margin-left:auto">${PV.ai}</span></div>
+      ${c.obj.map(([o, r, s, t]) => `<div class="e-obj"><div>${esc(o)}<div class="mut" style="font-size:13px;margin-top:2px">${esc(r)}</div>${/^\d+:\d\d$/.test(t) ? `<button class="r-moment" data-ejump="${t}" style="margin-top:5px">${ic('play', 10)} ${t}</button>` : `<span class="dim" style="font-size:11.5px">${esc(t)}</span>`}</div><span class="r-res ${s === 'Handled' ? 'ok' : s === 'Missed' ? 'no' : 'pt'}">${s}</span></div>`).join('')}</div></div>`;
+  const nCalls = LH ? c.hour.calls.length : 3;
+  return `<div class="screen e2">${empHead('Candidates')}
+   <section class="band e-chero"><div class="e-hero-in">
+    <div class="row e-chero-nav"><a href="#employer" class="row e-back">${ic('left', 15)} All candidates</a><span class="e-chero-steps">${eSteps(st === 'invited' || ecand.invite ? 3 : 2)}</span><span class="row" style="margin-left:auto;gap:6px"><a class="btn ghostband e-navbtn" href="#candidate-${prev.id}" aria-label="Previous candidate">${ic('left', 15)}</a><a class="btn ghostband e-navbtn" href="#candidate-${next.id}" aria-label="Next candidate">${ic('right', 15)}</a></span></div>
+    <div class="e-chero-main">
+     ${eAv(c, 84)}
+     <div class="e-chero-txt"><div class="row" style="gap:8px;flex-wrap:wrap"><h1 class="h1">${esc(c.n)}</h1>${c.live ? '<span class="e-livechip"><i></i>Live</span>' : '<span class="e-sample onband">sample candidate</span>'}${eStatChip(c.id)}</div>
+      <div class="e-chero-sub">${esc(c.s)} · Plotline SDR trial · ${c.live ? new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' }) : 'Dec 16'} · ranks #${eRank(c)} of ${all.length} on this page</div>
+      <p class="e-verdict">${esc(verdict)}</p></div>
+     <div class="e-chero-act"><button class="btn ghostband" data-estat="${st === 'short' ? '' : 'short'}"${st === 'invited' ? ' disabled' : ''}>${ic('estar', 15, st === 'short' || st === 'invited' ? 'fill:currentColor' : '')} ${st === 'short' || st === 'invited' ? 'Shortlisted' : 'Shortlist'}</button>${st === 'invited' ? '' : `<button class="btn ghostband" data-estat="notnow">Not now</button><button class="btn onband" data-einv="1">${ic('send', 14)} Invite to next round</button>`}</div>
+    </div>
+   </div></section>
+   <div class="e-wrap e2-body e-cbody">
+    <div class="e-tiles">${tiles.map(([l, v, sub, tone, pv, i]) => `<div class="e-tile ${tone}"><div class="row e-tile-l"><span>${l}</span>${pv}</div><b class="e-tile-v">${esc(v)}</b><span class="e-tile-s">${esc(sub)}</span></div>`).join('')}</div>
+    ${eInvite(c)}
+    <div class="e-katrin2">${av('katrin', 44)}<div><div class="row" style="gap:8px;flex-wrap:wrap"><b>Katrin's note</b><span class="mut" style="font-size:13px">${LH ? 'AI manager · summary of the hour, no verdict' : `AI manager · would hire: ${c.v}`}</span><span style="margin-left:auto">${PV[c.notePv || 'ai']}</span></div><p>"${esc(c.note)}"</p><span class="dim" style="font-size:12.5px">A suggestion for you, not a decision. ${c.live ? 'The candidate' : esc(eFirst(c))} never sees this note.</span></div></div>
+    <h2 class="h2 e-evh">The evidence</h2>
+    ${LH ? fold('cround', 'phone', 'Call by call', 'Outcome, score, red flags and the feedback check for each call', `<span class="tag">${nCalls} call${nCalls > 1 ? 's' : ''}</span>`, eRoundup(c), true) : ''}
+    ${LH ? fold('cchecks', 'check', 'Every check, with the quote', 'Listen to the recording and read why each check was met or missed; change one with a reason', '', eScorecard(c)) : ''}
+    ${fold('ctimeline', 'clock', 'Replay the hour', 'The hidden activity log: prep, calls, Katrin, inbox, CRM and flags on one timeline', '<span class="tag">not shown to the candidate</span>', eTimeline(c), !LH)}
+    ${fold('ccoach', 'ear', 'Did they use Katrin\'s feedback?', 'Pushback before and after the 1:1, with the exact words', `<span class="tag ${E_COACH_TONE[co] || ''}">${esc(E_COACH_LABEL[co])}</span>`, LH ? eCoachLive(c) : coachSample)}
+    ${LH ? fold('cstep', 'flag', 'Where to step in', 'If you hire them: what to coach first, what to keep, and how the trial was taken', '', `<div class="e-evgrid">${eStepIn(c)}${eIntegrity(c)}</div>`) : fold('cev', 'flag', 'Evidence and objections', 'Key moments of the hour and how they handled pushback', '', evid)}
+    ${fold('cmarket', 'users', 'What simulated buyers thought', 'A synthetic market reads the calls: convinced, needs more proof, not convinced', '<span class="tag warn">synthetic estimate</span>', eMarket(c))}
+    ${fold('cnotes', 'note', 'Notes against what was said', 'What they wrote in the CRM next to the transcript', '', eNotes(c))}
+    ${fold('cskills', 'chart', 'Skills and talk numbers', 'Skill shapes against the cohort, talk share, speed and monologues', '', skills)}
+   </div></div>`;
 }
 
 /* ---------- behaviour ---------- */
@@ -602,6 +608,7 @@ SCREENS.employer = {
   click(t, ds) {
     if ('esort' in ds) { if (emp.sort === ds.esort) emp.dir *= -1; else { emp.sort = ds.esort; emp.dir = ['talk', 'flags', 'rank'].includes(ds.esort) ? 1 : -1; } render(); }
     else if ('efilt' in ds) { emp.f.has(ds.efilt) ? emp.f.delete(ds.efilt) : emp.f.add(ds.efilt); render(); }
+    else if ('eview' in ds) { emp.view = ds.eview; render(); }
     else if ('esel' in ds) { if (emp.sel.has(ds.esel)) emp.sel.delete(ds.esel); else { if (emp.sel.size >= 3) emp.sel.delete([...emp.sel][0]); emp.sel.add(ds.esel); } render(); }
     else if ('eclear' in ds) { emp.sel.clear(); emp.bulk = false; render(); }
     else if ('ebulk' in ds) { emp.bulk = ds.ebulk === '1'; render(); }
@@ -625,14 +632,14 @@ SCREENS.candidate = {
     eMarketRun();
     /* arriving from a cell of the grid: show that stage's checks (live) or the skill shapes (sample) */
     const f = ecand.focus; ecand.focus = '';
-    if (f) setTimeout(() => { const el = $(arg === 'live' ? (['coach', 'crm'].includes(f) ? (f === 'coach' ? '.e-cverdict' : '.e-round') : `#e-sc-${f}`) : '.e-cgrid'); if (el) { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('e-flash'); setTimeout(() => el.classList.remove('e-flash'), 2000); } }, 60);
+    if (f) setTimeout(() => { const el = $(arg === 'live' ? (['coach', 'crm'].includes(f) ? (f === 'coach' ? '.e-cverdict' : '.e-round') : `#e-sc-${f}`) : '[data-fold=cskills]'); if (el) { openFold(el); if (el.matches('details')) el.open = true; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('e-flash'); setTimeout(() => el.classList.remove('e-flash'), 2000); } }, 60);
   },
   click(t, ds) {
     if (!location.hash.startsWith('#candidate')) return false;
     if ('ept' in ds) { const ev = eEvents(eGet(ecand.id)); ecand.pick = +ds.ept; ecand.t = ev[ecand.pick].at; ecand.playing = false; eTlPaint(); }
     else if ('etplay' in ds) { ecand.playing = !ecand.playing; if (ecand.playing) { const end = +$('#e-scrub').max; if (ecand.t >= end) ecand.t = 0; eTlTick(); } else eTlPaint(); }
     else if ('eaudio' in ds && eAudioJump(ds.eaudio)) { /* played from the recording */ }
-    else if ('ejump' in ds) { ecand.t = eSec(ds.ejump); ecand.pick = -1; ecand.playing = false; eTlPaint(); const tl = $('#e-tl'); if (tl) tl.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    else if ('ejump' in ds) { ecand.t = eSec(ds.ejump); ecand.pick = -1; ecand.playing = false; eTlPaint(); const tl = openFold($('#e-tl')); if (tl) tl.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     else if ('ecall' in ds) { ecand.call = +ds.ecall; ecand.edit = ''; if (eA.el) eA.el.pause(); const y = scrollY; render(); scrollTo(0, y); eMarketRun(); }
     else if ('eplay' in ds) { const a = eAudio(); if (a.paused) { if (a.currentTime >= (+($('#e-player') || {}).dataset.len || 0) - 0.2) a.currentTime = 0; a.play().catch(() => { }); } else a.pause(); }
     else if ('eseek' in ds) { const a = eAudio(); a.currentTime = +ds.eseek / 1000; a.play().catch(() => { }); }
@@ -683,3 +690,6 @@ document.addEventListener('click', e => {
   eAudio().currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (+box.dataset.len || 0);
 });
 addEventListener('hashchange', () => { if (location.hash !== '#candidate-live' && eA.el && !eA.el.paused) eA.el.pause(); });
+
+/* v2: opening the market section replays its animation */
+document.addEventListener('fold:toggle', e => { if (e.detail.key === 'cmarket' && e.detail.open) eMarketRun(); });

@@ -167,3 +167,45 @@ section.panel .cx-task{padding-left:16px;padding-right:16px}
 .side .nav{position:relative}
 @media(max-width:1024px){.side .cx-badge{position:absolute;top:2px;right:2px;margin:0;font-size:9.5px;line-height:14px;min-width:15px;padding:0 3px;text-align:center}}
 @media(max-width:760px){.crm{grid-template-rows:auto 1fr;align-content:start}}
+
+/* ===== v2 (17-dic, chat D): a tinted sidebar that says where you are, the next call as the main element ===== */
+.side{background:var(--tint);border-right:1px solid var(--accent-line)}
+.side .nav{color:var(--ink2);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.side .nav:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+.side .nav.on{background:var(--panel);color:var(--accent-ink);font-weight:600;box-shadow:0 1px 3px rgba(47,33,144,.12)}
+.side .nav.on .ico{color:var(--brand)}
+.side .badge,.side .cx-badge{background:var(--brand)!important;color:#fff!important;border-color:var(--brand)!important;font-family:var(--font);font-weight:700}
+.side .cx-hour{border-top:1px solid var(--accent-line);background:rgba(255,255,255,.5);border-radius:12px;margin:12px 0 0;padding:12px}
+.side .cx-bar{background:var(--accent-subtle)}
+.topb{background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.cx-home{gap:24px;padding-top:24px;max-width:1280px}
+.cx-hero{border-radius:22px;padding:30px 34px;display:flex;align-items:center;gap:30px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(47,33,144,.7)}
+.cx-hero-txt{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cx-hero-k{font-size:14px;color:var(--band-mut);font-weight:500}
+.cx-hero .h1{font-size:clamp(30px,3.2vw,44px);letter-spacing:-.03em}
+.cx-hero-sub{font-size:17px;color:var(--band-mut)}
+.cx-hero-facts{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:620px}
+.cx-hero-facts li{display:flex;gap:12px;justify-content:space-between;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid var(--band-line);font-size:14px}
+.cx-hero-when{color:var(--band-mut);white-space:nowrap;font-size:13px}
+.cx-hero-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cx-hero-act .btn{height:44px;padding:0 20px;font-size:15px}
+.cx-hero-av{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cx-hero-av .av{background:rgba(255,255,255,.14)!important;box-shadow:0 0 0 6px rgba(255,255,255,.1)}
+.cx-hero-av .ai-tag{background:rgba(255,255,255,.16);color:#fff;font-size:12px;padding:2px 10px;border-radius:999px}
+.cx-qhead{gap:6px 12px;flex-wrap:wrap;margin-bottom:12px}
+.cx-queue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cx-qcard{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow-xs);text-align:left;color:inherit;transition:border-color .15s,box-shadow .15s}
+.cx-qcard:hover{border-color:var(--accent-line);box-shadow:var(--shadow)}
+.cx-qcard.next{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),var(--shadow)}
+.cx-qcard.done{background:color-mix(in srgb,var(--good-soft) 45%,var(--panel))}
+.cx-qn{font-family:var(--display);font-weight:700;width:30px;height:30px;border-radius:99px;display:grid;place-items:center;background:var(--panel2);color:var(--ink2)}
+.cx-qcard.next .cx-qn{background:var(--brand);color:#fff}
+.cx-qcard.done .cx-qn{background:var(--good);color:#fff}
+.cx-qname{font-size:16px;font-weight:600}
+.cx-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.cx-home .panel{border-radius:16px}
+.cx-home .cx-ph{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:14px 16px}
+.cx-li.cx-isnow{background:var(--accent-soft)}
+@media(max-width:1280px){.cx-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.cx-queue,.cx-g3{grid-template-columns:1fr}.cx-hero{padding:22px;gap:16px}.cx-hero-av{display:none}}
+@media(max-width:760px){.side{background:var(--tint)}.cx-hero .h1{font-size:28px}.cx-hero-sub{font-size:15px}.cx-hero-act .btn{flex:1 1 auto}}

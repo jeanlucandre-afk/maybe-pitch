@@ -183,25 +183,36 @@
     ];
     const today = W.cal.filter(e => e.d === 2).sort((a, b) => a.h - b.h);
     const ts = tasks().filter(t => t.today);
-    return page(`${head('Good morning', `${W.day} · Agencies DACH`)}
-     <div class="cx-g2">
-      <div class="cx-col">
-       <section class="panel"><div class="cx-ph">Your call queue · today</div>
-        ${QUEUE.map(([p, d, due], i) => `<button class="cx-li" data-view="deal" data-deal="${d}"><span class="mono dim" style="width:16px">${i + 1}</span>${av(p, 34)}<span style="flex:1;text-align:left"><b style="font-weight:500">${pname(p)}</b> ${AI}<br><span class="mut" style="font-size:12.5px">${T.prospects[p].role} · ${W.deals[d].name}</span></span><span class="mono" style="font-size:12px;color:${nextCall() === p ? 'var(--bad)' : 'var(--mut)'}">${doneOf(p) ? 'called' : 'due ' + due}</span></button>`).join('')}
+    /* v2 (17-dic, chat D): the next call is the main thing on the page; the queue, the day and the tasks follow */
+    const nx = nextCall(), nd = nx ? DEAL_OF[nx] : null, nq = nx ? QUEUE.find(q => q[0] === nx) : null;
+    const nfeed = nx ? feed.filter(f => f[0] === nx).slice(0, 2) : [];
+    const heroAct = nx ? `${openCallBtn(nx) ? openCallBtn(nx).replace('class="btn"', 'class="btn onband"') : canDial(nx) ? dialBtn(nx).replace('class="btn"', 'class="btn onband"') : ''}<button class="btn ghostband" data-view="deal" data-deal="${nd}">${ic('bld', 15)} Open the deal</button>` : `<button class="btn onband" data-view="tasks">${ic('task', 15)} See your tasks</button>`;
+    return page(`<section class="band cx-hero">
+       <div class="cx-hero-txt">
+        <div class="cx-hero-k">Good morning · ${W.day} · Agencies DACH</div>
+        <h1 class="h1">${nx ? `Next call: ${pname(nx)}` : 'All three calls are done'}</h1>
+        <div class="cx-hero-sub">${nx ? `${T.prospects[nx].role} · ${W.deals[nd].name} · due ${nq[2]}` : 'Check that each call is logged, then get ready for your 1:1 with Katrin.'}</div>
+        ${nfeed.length ? `<ul class="cx-hero-facts">${nfeed.map(([, t, when]) => `<li><span>${t}</span><span class="cx-hero-when">${when}</span></li>`).join('')}</ul>` : ''}
+        <div class="cx-hero-act">${heroAct}</div>
+       </div>
+       ${nx ? `<div class="cx-hero-av">${av(nx, 148)}<span class="ai-tag">AI buyer</span></div>` : ''}
+      </section>
+      <section class="cx-qsec"><div class="row cx-qhead"><h2 class="h2">Your call queue</h2><span class="mut">today · in this order</span><button class="chip" data-view="calls" style="margin-left:auto">${ic('phone', 13)} Dialer</button></div>
+       <div class="cx-queue">${QUEUE.map(([p, d, due], i) => { const done = doneOf(p), isNext = nx === p; return `<button class="cx-qcard ${done ? 'done' : ''} ${isNext ? 'next' : ''}" data-view="deal" data-deal="${d}">
+         <span class="row" style="justify-content:space-between;width:100%"><span class="cx-qn">${i + 1}</span><span class="tag ${done ? 'good' : isNext ? 'brand' : ''}">${done ? `${ic('check', 12)} Called · ${durOf(p)}` : isNext ? 'Next' : `Due ${due}`}</span></span>
+         <span class="row" style="gap:12px;width:100%">${av(p, 48)}<span style="text-align:left;min-width:0"><b class="cx-qname">${pname(p)}</b> ${AI}<br><span class="mut" style="font-size:13px">${T.prospects[p].role} · ${W.deals[d].name}</span></span></span>
+        </button>`; }).join('')}</div></section>
+      <div class="cx-g3">
+       <section class="panel"><div class="cx-ph row">${ic('cal', 15)} Today<button class="chip" data-view="cal" style="margin-left:auto">Calendar</button></div>
+        ${today.map(e => { const st = `${two(Math.floor(e.h))}:${two(Math.round(e.h % 1 * 60))}`, now = wmin() >= e.h * 60 && wmin() < (e.h + e.len) * 60; return `<div class="cx-li ${now ? "cx-isnow" : ""}" style="${e.done ? 'opacity:.55' : ''}"><span class="mono" style="font-size:12.5px;width:44px">${st}</span><span class="cx-evbar ${now ? 'now' : ''}"></span><span style="flex:1;font-size:14px">${e.t}<br><span class="mut" style="font-size:12.5px">${e.who}</span></span>${now ? '<span class="tag brand" style="font-size:11px">now</span>' : ''}</div>`; }).join('')}
        </section>
-       <section class="panel"><div class="cx-ph">Recent activity on your deals</div>
-        ${feed.map(([p, a, t, v, at], i) => `<button class="cx-li in" style="animation-delay:${i * 50}ms" data-view="${v}" ${at}>${av(p, 28)}<span style="flex:1;text-align:left;font-size:13.5px">${a}</span><span class="mono dim" style="font-size:11.5px">${t}</span></button>`).join('')}
-       </section>
-      </div>
-      <div class="cx-col">
-       <section class="panel"><div class="cx-ph row">Today<button class="chip" data-view="cal" style="margin-left:auto">Calendar</button></div>
-        ${today.map(e => { const s = `${two(Math.floor(e.h))}:${two(Math.round(e.h % 1 * 60))}`, now = wmin() >= e.h * 60 && wmin() < (e.h + e.len) * 60; return `<div class="cx-li" style="${e.done ? 'opacity:.55' : ''}"><span class="mono" style="font-size:12px;width:44px">${s}</span><span class="cx-evbar ${now ? 'now' : ''}"></span><span style="flex:1;font-size:13.5px">${e.t}<br><span class="mut" style="font-size:12px">${e.who}</span></span>${now ? '<span class="chip" style="font-size:11px">now</span>' : ''}</div>`; }).join('')}
-       </section>
-       <section class="panel"><div class="cx-ph row">Tasks<button class="chip" data-view="tasks" style="margin-left:auto">All tasks</button></div>
+       <section class="panel"><div class="cx-ph row">${ic('task', 15)} Tasks<button class="chip" data-view="tasks" style="margin-left:auto">All tasks</button></div>
         ${ts.map(t => taskRow(t, true)).join('')}
        </section>
-      </div>
-     </div>`);
+       <section class="panel"><div class="cx-ph row">${ic('bolt', 15)} Recent activity on your deals</div>
+        ${feed.map(([p, a, t, v, at], i) => `<button class="cx-li in" style="animation-delay:${i * 50}ms" data-view="${v}" ${at}>${av(p, 28)}<span style="flex:1;text-align:left;font-size:13.5px">${a}</span><span class="mono dim" style="font-size:11.5px">${t}</span></button>`).join('')}
+       </section>
+      </div>`, 'cx-home');
   }
 
   function taskRow(t, compact) {
