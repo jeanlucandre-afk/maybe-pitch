@@ -24,9 +24,9 @@
   // 3 of 7 turns on server_vad in the real test calls). When this computer's microphone has heard no voice for this long,
   // the turn is closed here, and the server's detection pauses until the buyer has answered (no second reply can cut in).
   // Checked ten times a second on a short window, so the end of a turn is never later than about a second.
-  // 650 ms: measured in the real calls, the reply then sounds about 1.7 s after the student's last word. A longer pause
-  // is not lost: if they go on before the buyer makes a sound, the reply is cancelled and the two parts become one turn.
-  const STALL_MS = Number(new URLSearchParams(location.search).get('endms')) || 650, STALL_MIN_TURN_MS = 700, VOICE_TICK_MS = 100;
+  // 800 ms: pauses inside a sentence run up to about 0.8 s (measured), and 650 ms let the buyer talk into them.
+  // A longer pause is not lost: if they go on before the buyer makes a sound, the reply is cancelled and the parts merge.
+  const STALL_MS = Number(new URLSearchParams(location.search).get('endms')) || 800, STALL_MIN_TURN_MS = 700, VOICE_TICK_MS = 100;
   // Who decides that the student has finished: this computer ('local', the default) or the server ('server', ?turns=server).
   // Local: one judge, no races. The server's turn detection is off; the page sends the turn when the microphone has carried
   // no voice for END_MS, and falls back to the server's detection by itself when it cannot measure the microphone.

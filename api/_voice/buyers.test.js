@@ -459,10 +459,10 @@ describe('the buyer call engine', () => {
     await p.clock.advance(3000);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not while they talk');
     p.state.micLevel = 0.002; // stopped; no speech_stopped from the server
-    await p.clock.advance(450);
+    await p.clock.advance(650);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'a short pause is not the end');
-    await p.clock.advance(350);
-    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'closed about 0.65 s after the voice stopped');
+    await p.clock.advance(300);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'closed about 0.8 s after the voice stopped');
     assert.equal(p.sentOf('response.create').length, 2, 'the opening, then this reply');
     const updates = () => p.sentOf('session.update').map((e) => e.session.audio.input.turn_detection);
     assert.deepEqual(updates(), [null], 'the server stops judging turns until the buyer has answered');
@@ -488,10 +488,10 @@ describe('the buyer call engine', () => {
     await p.clock.advance(2500);
     assert.equal(p.of('mode').at(-1)[0], 'you');
     p.state.micLevel = 0.002;
-    await p.clock.advance(450);
+    await p.clock.advance(650);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'a short pause is not the end');
-    await p.clock.advance(350);
-    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'sent about 0.65 s after the voice stopped');
+    await p.clock.advance(300);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'sent about 0.8 s after the voice stopped');
     assert.equal(p.sentOf('response.create').length, 2);
     await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_l' });
     await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_l', transcript: 'How do you plan who works on what?' });
@@ -501,7 +501,7 @@ describe('the buyer call engine', () => {
     const [ended] = p.of('ended').at(-1);
     const rep = ended.turns.find((t) => t.speaker === 'candidate');
     assert.ok(rep.endMs - rep.atMs >= 2300 && rep.endMs - rep.atMs <= 2800, `the turn lasts as long as the voice (${rep.endMs - rep.atMs})`);
-    assert.ok(ended.turns.at(-1).latencyMs >= 1200 && ended.turns.at(-1).latencyMs < 1800, `latency from the end of the voice (${ended.turns.at(-1).latencyMs})`);
+    assert.ok(ended.turns.at(-1).latencyMs >= 1300 && ended.turns.at(-1).latencyMs < 1900, `latency from the end of the voice (${ended.turns.at(-1).latencyMs})`);
     assert.equal(ended.quality.phantoms, 0, 'its own turn is never a phantom');
   });
 
@@ -513,7 +513,7 @@ describe('the buyer call engine', () => {
     p.state.micLevel = 0.06;
     await p.clock.advance(1500);
     p.state.micLevel = 0.002;
-    await p.clock.advance(800); // sent
+    await p.clock.advance(950); // sent
     await p.server({ type: 'response.created', response: { id: 'r_early' } });
     p.state.micLevel = 0.06; // ...and they go on
     await p.clock.advance(300);
@@ -748,7 +748,7 @@ describe('server', () => {
         assert.equal(session.audio.input.transcription.model, 'gpt-4o-transcribe', 'works with semantic_vad');
         assert.equal(session.audio.input.transcription.prompt, BUYERS[prospect].context);
         assert.equal(session.model, 'gpt-realtime-2.1');
-        assert.deepEqual(session.reasoning, { effort: 'low' });
+        assert.deepEqual(session.reasoning, { effort: 'minimal' });
         assert.deepEqual(session.audio.input.turn_detection, { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 650, create_response: true, interrupt_response: true });
         assert.match(res.body.buyerVersion, /^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$/);
       });

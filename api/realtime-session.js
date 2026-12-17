@@ -95,7 +95,8 @@ function personaFor(prospect, effortOverride = null) {
     instructions: buyerInstructions(prospect),
     voice: process.env[`OPENAI_VOICE_${prospect.toUpperCase()}`] || buyer.voice,
     turnDetection: buyerTurnDetection(buyer), context: buyer.context, keywords: buyer.keywords, tools: buyerTools, model,
-    effort: reasons(model) ? effortOverride || process.env.OPENAI_BUYER_EFFORT || 'low' : null,
+    // minimal: with low, some replies took 5.4-5.6 s to start in the real test calls; minimal stayed at 0.8-1.6 s.
+    effort: reasons(model) ? effortOverride || process.env.OPENAI_BUYER_EFFORT || 'minimal' : null,
     // semantic_vad: the docs ask for no turn detection with gpt-live-transcribe, so the buyers start with gpt-4o-transcribe.
     transcribe: process.env.OPENAI_BUYER_TRANSCRIBE_MODEL || FALLBACK_TRANSCRIBE_MODEL,
   };
