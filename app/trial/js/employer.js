@@ -202,7 +202,7 @@ const eName = c => c.live ? 'You, this session' : c.n;
 const eThis = c => c.live ? 'this candidate' : eFirst(c);
 const ePl = s => String(s == null ? '' : s).replace(/ · /g, ', ');
 const eUnq = s => String(s || '').trim().replace(/^["“]+|["”]+$/g, '');
-const eQt = s => `“${esc(eUnq(s))}”`;
+const eQt = s => `“${eTy(eUnq(s))}”`;
 /* straight quotes in the data become proper ones on screen */
 const eTy = s => esc(ePl(s).replace(/"([^"]*)"/g, '“$1”').replace(/(\w)'(\w)/g, '$1’$2'));
 /* a word with a hyphen never breaks in two lines */
@@ -217,6 +217,7 @@ const eRes = r => `<b class="e-res ${r === 'Handled' ? 'ok' : r === 'Missed' ? '
 const eFace = (id, cls = '') => `<span class="e-face ${cls}"><img src="img/peeps/${id}.svg" alt=""></span>`;
 const eSampleTag = c => c.live ? '<i class="e-live">live</i>' : '<i class="e-smp">sample</i>';
 const eByAi = c => !c.live || !!c.hour && c.hour.graded.every(x => x.grade.provenance.grade === 'AI review');
+const eNoAi = L => L.some(c => !eOpen(c) && !eByAi(c)) ? ` ${PV.rule} this session’s score and steps, because the AI review wasn’t available.` : '';
 const ePvG = c => eByAi(c) ? PV.ai : PV.rule;
 const eGradePv = g => g.provenance.grade === 'AI review' ? '<span class="pv ai">AI review</span>' : '<span class="pv rule">Rule-based estimate</span>';
 IC.ex = 'M6 6l12 12M18 6L6 18';
@@ -319,10 +320,10 @@ function eTable(all) {
    <div class="e-scroll"><table class="e-tbl"><thead><tr><th>Candidate</th>${th('score', 'Score', PV.ai)}${th('booked', 'Meetings', PV.rule)}${th('coach', 'Katrin’s advice', PV.rule)}${th('flags', 'To ask about', PV.rule)}<th class="e-opt">Strongest step ${PV.ai}</th><th>Your decision</th></tr></thead>
     <tbody>${list.map(c => { const ask = eAskAbout(c), co = eCoachOf(c), sc = eHourScore(c), [st, sv] = eStrong(c), on = emp.sel.has(c.id); return `<tr class="click ${on ? 'sel' : ''}" data-cand="${c.id}">
      <td><span class="e-cellwho"><button class="e-check ${on ? 'on' : ''}" data-esel="${c.id}" aria-pressed="${on}" aria-label="Pick ${esc(eName(c))}">${on ? ic('check', 15) : ''}</button>${eFace(c.live ? 'you' : c.id, 'm')}<span><a href="#candidate-${c.id}">${esc(eName(c))}</a> ${eSampleTag(c)}<small>${esc(ePl(c.s))}</small></span></span></td>
-     <td class="e-num">${sc ?? '–'}</td><td>${eOpen(c) ? '–' : eMeet(c)}</td>
+     <td class="e-num">${sc ?? '–'}${sc != null && !eByAi(c) ? PV.rule : ''}</td><td>${eOpen(c) ? '–' : eMeet(c)}</td>
      <td><b class="e-res ${E_COACH_TONE[co] || 'none'}">${esc(E_COACH_LABEL[co])}</b></td>
      <td class="e-asktd">${ask.length ? esc(eCap(eAnd(ask))) : 'Nothing'}</td><td class="e-opt">${eOpen(c) ? '–' : `${st}, ${sv}%`}</td><td>${eStatWord(c.id)}</td></tr>`; }).join('') || '<tr><td colspan="7" class="e-empty">Nobody matches these filters. Turn one off to see people again.</td></tr>'}</tbody></table></div>
-   <p class="e-src">The list is sorted by score. Meetings are shown next to it and never added. Ties go to whoever used the advice.</p>
+   <p class="e-src">The list is sorted by score. Meetings are shown next to it and never added. Ties go to whoever used the advice.${eNoAi(all)}</p>
    ${sel.length >= 2 ? eCompare(sel) : ''}`;
 }
 const eStatWord = id => ({ invited: 'Next round', short: 'Shortlisted', notnow: 'Not now' })[eStat()[id]] || 'To review';
@@ -341,7 +342,7 @@ function eGrid(L) {
   return `<p class="e-lead">Where each person is strong, from hello to next step. Press a cell to read the quotes behind it.</p>
    <div class="e-scroll"><table class="e-tbl"><thead><tr><th>Candidate</th>${E_SECS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Used the advice</th><th>CRM matches</th></tr></thead>
    <tbody>${rows}<tr class="e-med"><td>The middle of the group <i class="e-smp">sample</i></td>${M.map(v => `<td><span class="e-cell ${band(v)}">${v}%</span></td>`).join('')}<td>–</td><td>–</td></tr></tbody></table></div>
-   <p class="e-src">${PV.ai} share of each step’s checks met across the hour. ${PV.rule} advice used and CRM. Green from 75%, red under 45%. Sample people are illustrative. This session is real.</p>`;
+   <p class="e-src">${PV.ai} share of each step’s checks met across the hour. ${PV.rule} advice used and CRM. Green from 75%, red under 45%. Sample people are illustrative. This session is real.${eNoAi(L)}</p>`;
 }
 function eGroup(invited) {
   const top = Math.max(...T.cohortFunnel.map(x => x[1]));
@@ -369,7 +370,7 @@ function eCompare(sel) {
   const rows = [['Sales craft', c => avg(c.h), 'ai'], ['How they work', c => c.so ? avg(c.so) : 'Not scored', 'ai'], ['Questions before the pitch, call 1 to 3', c => { const q = c.qReal || c.q; return q.join(', '); }, 'rule'], ['First call after', c => eMetrics(c).dial, 'rule'], ['Answered Tom’s email in', c => eMetrics(c).reply, 'rule'], ['Facts caught in the notes', c => eMetrics(c).notes.replace('/', ' of '), 'rule'], ['Things to ask about', c => eMetrics(c).flags + eRedFlags(c), 'rule'], ['Simulated buyers convinced', c => `${c.mk.c} of ${c.mk.c + c.mk.p + c.mk.n}${c.mkSample && c.live ? ', sample' : ''}`, 'syn'], ['What came of the calls', c => ePl(c.o), 'rule']];
   return `<section class="e-cmp"><h3>${eAnd(sel.map(c => esc(c.live ? 'This session' : eFirst(c))))}</h3>
    <div class="e-scroll"><table class="e-tbl e-cmp-t"><thead><tr><th></th>${sel.map(c => `<th>${eFace(c.live ? 'you' : c.id, 'm')}<a href="#candidate-${c.id}">${esc(eName(c))}</a>${hex(c.h, T.hard, { size: 170, labels: false, compare: M.h })}</th>`).join('')}</tr></thead>
-   <tbody>${rows.map(([l, f, p]) => `<tr><th scope="row">${l} ${PV[p]}</th>${sel.map(c => `<td>${esc(f(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="e-src">The dashed shape is the middle of the group.</p></section>`;
+   <tbody>${rows.map(([l, f, p]) => `<tr><th scope="row">${l} ${PV[p]}</th>${sel.map(c => `<td>${esc(f(c))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="e-src">The dashed shape is the middle of the group.${eNoAi(sel)}</p></section>`;
 }
 
 /* ---------- inviting: from either room, always with a reason ---------- */
@@ -495,7 +496,7 @@ function eAfter(c) {
   const A = [], LH = c.live && c.hour, mk = c.mk, N = mk.c + mk.p + mk.n, waiting = LH && ['pending', 'idle'].includes(c.mkStatus);
   A.push({ kind: 'after', first: true, face: 'katrin', title: LH ? 'Katrin sums it up' : { Yes: 'Katrin would hire', Maybe: 'Katrin says maybe', 'Not yet': 'Katrin says not yet' }[c.v] || 'Katrin’s note', lines: [['them', c.note], ['src', `${PV[c.notePv || 'ai']} A suggestion from an AI manager, not a decision. ${LH ? 'The candidate' : esc(eFirst(c))} never sees it.`]] });
   const si = LH ? eStepPick(c) : null;
-  if (LH && si.miss.length) A.push({ kind: 'after', title: 'If you hire them, start here', lines: [['plain', si.miss.map(x => x.ch.label).join(', then ').replace(/, then (.)/, (_, l) => ', then ' + l.toLowerCase())], ['src', PV.rule + ' the missed checks that weigh most']], sheet: 'coach' });
+  if (LH && si.miss.length) A.push({ kind: 'after', title: 'If you hire them, start here', lines: [['plain', si.miss.map(x => x.ch.tip || x.ch.label).join(' ')], ['src', PV.rule + ' the missed checks that weigh most']], sheet: 'coach' });
   if (!LH) A.push({ kind: 'after', title: 'What stands out', lines: [['plain', c.tags.map((t, i) => i ? t.charAt(0).toLowerCase() + t.slice(1) : t).join(', ')]], sheet: 'coach' });
   A.push({ kind: 'after', title: waiting ? 'Simulated buyers are reading the calls' : `${mk.c} of ${N} simulated buyers would take the meeting`, lines: [['src', `${PV.syn} ${PV.ai} Not real customers.${LH && c.mkSample && !waiting ? ' Sample: the review is not available right now.' : ''}`]], sheet: 'market' });
   const [st, sv] = eStrong(c);
@@ -544,7 +545,7 @@ function eLineHtml(c, [k, text, res, play, plain]) {
   const b = play && play[0] ? eMomentBtn(play[0], play[1], play[2]) : '';
   if (k === 'src') return `<p class="e-l src">${text}</p>`;
   if (k === 'res') return `<p class="e-l res ${res === 'used' || res === 'already' ? 'ok' : res === 'not_yet' ? 'no' : ''}">${esc(text)}</p>`;
-  if (k === 'flag') return `<p class="e-l flag">${esc(text)} ${b}</p>`;
+  if (k === 'flag') return `<p class="e-l flag">${eTy(text)} ${b}</p>`;
   if (k === 'them') return `<p class="e-l them">${eQt(eCut(text, 60))} ${b}</p>`;
   if (k === 'you') return `<p class="e-l you">${plain ? esc(text) : eQt(eCut(text, 34))} ${res ? eRes(res) : ''} ${b}</p>`;
   return `<p class="e-l ${k}">${eTy(text)}</p>`;
@@ -803,12 +804,13 @@ function eMarket(c) {
 /* paquete 4, 2.2: the two heaviest missed checks and the two heaviest met ones */
 function eStepPick(c) {
   const all = c.hour.graded.flatMap(call => call.grade.sections.flatMap(s => s.checks.map(ch => ({ ch, call, w: s.points / s.checks.length }))));
-  const pick = st => { const seen = new Set(); return all.filter(x => x.ch.status === st).sort((a, b) => b.w - a.w).filter(x => !seen.has(x.ch.id) && seen.add(x.ch.id)).slice(0, 2); };
-  return { miss: pick('missed'), keep: pick('met') };
+  const seen = new Set(), pick = st => all.filter(x => x.ch.status === st).sort((a, b) => b.w - a.w).filter(x => !seen.has(x.ch.id) && seen.add(x.ch.id)).slice(0, 2);
+  const miss = pick('missed'); seen.clear(); miss.forEach(x => seen.add(x.ch.id));   /* never ask to fix and to keep the same thing */
+  return { miss, keep: pick('met') };
 }
 function eStepIn(c) {
   const { miss, keep } = eStepPick(c);
-  const item = ({ ch, call }, bad) => `<section class="e-turn"><header><h3>${esc(ch.label)}</h3><span>with ${hFirst(call.prospect)}</span></header>${ch.quote ? `<p class="${ch.speaker === 'prospect' ? 'them' : 'you'}">${eQt(ch.quote)} ${ch.atMs != null ? eMomentBtn(call, ch.atMs) : ''}</p>` : ''}${bad && ch.tip ? `<p>${esc(ch.tip)}</p>` : ''}</section>`;
+  const item = ({ ch, call }, bad) => `<section class="e-turn"><header><h3>${esc(ch.label)}</h3><span><b class="e-res ${bad ? 'no' : 'ok'}">${bad ? 'Missed' : 'Met'}</b> with ${hFirst(call.prospect)}</span></header>${ch.quote ? `<p class="${ch.speaker === 'prospect' ? 'them' : 'you'}">${eQt(ch.quote)} ${ch.atMs != null ? eMomentBtn(call, ch.atMs) : ''}</p>` : ''}${bad && ch.tip ? `<p>${esc(ch.tip)}</p>` : ''}</section>`;
   return `${eShHead('If you hire them, start here', 'The two checks that weigh most among the missed ones, and two to keep.')}
    ${eShBody('coach', `${miss.map(x => item(x, true)).join('') || '<p class="e-lead">Nothing missed among the checks that weigh most.</p>'}<h3 class="e-keep">Keep this</h3>${keep.map(x => item(x)).join('') || '<p>Nothing met yet.</p>'}<p class="e-src">${PV.rule} picked by weight, from the reviewed calls.</p>`)}`;
 }
@@ -893,7 +895,7 @@ function eOpenSheet(s) {
   else if (!s) { const b = $(`.e-mo[data-i="${ecand.mo}"] h3 button`); if (b) b.focus({ preventScroll: true }); }
 }
 /* scroll inside the sheet only: scrollIntoView would also move the room behind it */
-const eShow = el => { const box = el && [el.closest('.e-sh-b'), el.closest('.e-sh')].find(b => b && b.scrollHeight > b.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(b).overflowY)); if (!el) return; if (box) box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 14, behavior: eStill() ? 'auto' : 'smooth' }); el.classList.add('e-flash'); setTimeout(() => el.classList.remove('e-flash'), 2000); };
+const eShow = (el, flash = true) => { const box = el && [el.closest('.e-sh-b'), el.closest('.e-sh')].find(b => b && b.scrollHeight > b.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(b).overflowY)); if (!el) return; if (box) box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 14, behavior: eStill() ? 'auto' : 'smooth' }); if (!flash) return; el.classList.add('e-flash'); setTimeout(() => el.classList.remove('e-flash'), 2000); };
 
 SCREENS.employer = {
   render: employerScreen, tone: 'night', voice: eVoice,
@@ -901,7 +903,7 @@ SCREENS.employer = {
     const L = eLineup(), c = eSel(L), inv = eStat()[c.id] === 'invited', name = esc(eFirst(c));
     if (emp.sheet === 'compare') return ISL.home + ISL.btn('left', 'Back to the room', 'data-esheet=""') + ISL.text('<span class="e-isl-t wide">Everyone, side by side</span>') + ISL.act(c.live ? 'Open this session' : `Open ${name}`, `href="#candidate-${c.id}"`);
     return ISL.home + ISL.btn('left', 'Previous person', 'data-estep="-1"', { cls: 'solid' }) + ISL.btn('right', 'Next person', 'data-estep="1"', { cls: 'solid' }) + ISL.btn('table', 'Compare everyone', 'data-esheet="compare"', { cls: 'solid' })
-      + ISL.act(c.live ? 'The whole hour' : `${name}’s whole hour`, `href="#candidate-${c.id}"`, { sec: true }) + (inv ? ISL.act('Invited', 'data-einv="1"', { sec: true, icon: 'check' }) : ISL.act(c.live ? 'Invite' : `Invite ${name}`, 'data-einv="1"', { off: eOpen(c) }));
+      + ISL.act(c.live ? 'The whole hour' : `${name}’s whole hour`, `href="#candidate-${c.id}"`, { sec: true }) + (inv ? ISL.act('Invited', 'data-einv="1"', { sec: true, icon: 'check' }) : ISL.act(c.live ? 'Invite' : `Invite ${name}`, 'data-einv="1"', { off: eOpen(c), sec: emp.sheet === 'invite' }));
   },
   enter() { emp.sheet = ''; },
   click(t, ds) {
@@ -937,7 +939,7 @@ SCREENS.candidate = {
   island(arg) {
     const c = eGet(arg) || T.cands[0], L = eLineup(), i = L.findIndex(x => x.id === c.id), n = L.length, prev = L[(Math.max(i, 0) + n - 1) % n], next = L[(i + 1) % n], inv = eStat()[c.id] === 'invited';
     return ISL.home + ISL.btn('left', `Previous: ${esc(eName(prev))}`, `href="#candidate-${prev.id}"`, { cls: 'solid' }) + (i < 0 ? '' : ISL.text(`<span class="e-isl-t">${i + 1} of ${n}</span>`)) + ISL.btn('right', `Next: ${esc(eName(next))}`, `href="#candidate-${next.id}"`, { cls: 'solid' })
-      + (inv ? ISL.act('Invited', 'data-einv="1"', { sec: true, icon: 'check' }) : ISL.act(c.live ? 'Invite' : `Invite ${esc(eFirst(c))}`, 'data-einv="1"', { off: eOpen(c) }));
+      + (inv ? ISL.act('Invited', 'data-einv="1"', { sec: true, icon: 'check' }) : ISL.act(c.live ? 'Invite' : `Invite ${esc(eFirst(c))}`, 'data-einv="1"', { off: eOpen(c), sec: ecand.sheet === 'invite' }));
   },
   enter(arg) {
     Object.keys(eRec).forEach(k => { if (!eRec[k]) delete eRec[k]; });
@@ -973,7 +975,7 @@ SCREENS.candidate = {
     else if ('ejump' in ds) { const c = eGet(ecand.id), s = eSec(ds.ejump), M = eMoments(c); let k = 0; M.forEach((m, i) => { if (m.at != null && m.at <= s) k = i; }); ecand.mo = k; eOpenSheet(''); eGoTo(k, { focus: true }); }
     else if ('eplay' in ds) { const a = eAudio(); if (a.paused) { eA.until = 0; if (a.currentTime >= (+($('#e-player') || {}).dataset.len || 0) - 0.2) a.currentTime = 0; a.play().catch(() => { }); } else a.pause(); }
     else if ('eseek' in ds) { const a = eAudio(); eA.until = 0; a.currentTime = +ds.eseek / 1000; a.play().catch(() => { }); }
-    else if ('eedit' in ds) { ecand.edit = ecand.edit === ds.eedit ? '' : ds.eedit; ePaint(); const f = $('#e-editf [name=to]'); if (f) f.focus({ preventScroll: true }); }
+    else if ('eedit' in ds) { ecand.edit = ecand.edit === ds.eedit ? '' : ds.eedit; ePaint(); const f = $('#e-editf [name=to]'); if (f) { eShow($('#e-ch-' + ds.eedit.split('|')[1]), false); f.focus({ preventScroll: true }); } }
     else if ('estat' in ds) { eSetStat(ecand.id, ds.estat); if (!ds.estat) { ecand.sent = ''; eSetWhy(ecand.id, ''); } ePaint(); }
     else if ('einv' in ds) { ecand.invite = ds.einv === '1'; ecand.sheet = ecand.invite ? 'invite' : ''; ePaint(); const f = $('#e-invite-form [name=why]') || $('.e-sh .e-x'); if (f) f.focus({ preventScroll: true }); }
     else return false;
