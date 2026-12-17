@@ -186,11 +186,11 @@
     /* v2 (17-dic, chat D): the next call is the main thing on the page; the queue, the day and the tasks follow */
     const nx = nextCall(), nd = nx ? DEAL_OF[nx] : null, nq = nx ? QUEUE.find(q => q[0] === nx) : null;
     const nfeed = nx ? feed.filter(f => f[0] === nx).slice(0, 2) : [];
-    const heroAct = nx ? `${openCallBtn(nx) ? openCallBtn(nx).replace('class="btn"', 'class="btn onband"') : canDial(nx) ? dialBtn(nx).replace('class="btn"', 'class="btn onband"') : ''}<button class="btn ghostband" data-view="deal" data-deal="${nd}">${ic('bld', 15)} Open the deal</button>` : `<button class="btn onband" data-view="tasks">${ic('task', 15)} See your tasks</button>`;
+    const heroAct = nx ? `${openCallBtn(nx) ? openCallBtn(nx).replace('class="btn"', 'class="btn limeband"') : canDial(nx) ? dialBtn(nx).replace('class="btn"', 'class="btn limeband"') : ''}<button class="btn ghostband" data-view="deal" data-deal="${nd}">${ic('bld', 15)} Open the deal</button>` : `<button class="btn onband" data-view="tasks">${ic('task', 15)} See your tasks</button>`;
     return page(`<section class="band cx-hero">
        <div class="cx-hero-txt">
         <div class="cx-hero-k">Good morning · ${W.day} · Agencies DACH</div>
-        <h1 class="h1">${nx ? `Next call: ${pname(nx)}` : 'All three calls are done'}</h1>
+        <h1 class="h1">${nx ? `Next call: <span class="mark">${pname(nx)}</span>` : 'All three calls are done'}</h1>
         <div class="cx-hero-sub">${nx ? `${T.prospects[nx].role} · ${W.deals[nd].name} · due ${nq[2]}` : 'Check that each call is logged, then get ready for your 1:1 with Katrin.'}</div>
         ${nfeed.length ? `<ul class="cx-hero-facts">${nfeed.map(([, t, when]) => `<li><span>${t}</span><span class="cx-hero-when">${when}</span></li>`).join('')}</ul>` : ''}
         <div class="cx-hero-act">${heroAct}</div>
@@ -199,7 +199,7 @@
       </section>
       <section class="cx-qsec"><div class="row cx-qhead"><h2 class="h2">Your call queue</h2><span class="mut">today · in this order</span><button class="chip" data-view="calls" style="margin-left:auto">${ic('phone', 13)} Dialer</button></div>
        <div class="cx-queue">${QUEUE.map(([p, d, due], i) => { const done = doneOf(p), isNext = nx === p; return `<button class="cx-qcard ${done ? 'done' : ''} ${isNext ? 'next' : ''}" data-view="deal" data-deal="${d}">
-         <span class="row" style="justify-content:space-between;width:100%"><span class="cx-qn">${i + 1}</span><span class="tag ${done ? 'good' : isNext ? 'brand' : ''}">${done ? `${ic('check', 12)} Called · ${durOf(p)}` : isNext ? 'Next' : `Due ${due}`}</span></span>
+         <span class="row" style="justify-content:space-between;width:100%"><span class="cx-qn">${i + 1}</span><span class="tag ${done ? 'good' : isNext ? 'lime' : ''}">${done ? `${ic('check', 12)} Called · ${durOf(p)}` : isNext ? 'Next' : `Due ${due}`}</span></span>
          <span class="row" style="gap:12px;width:100%">${av(p, 48)}<span style="text-align:left;min-width:0"><b class="cx-qname">${pname(p)}</b> ${AI}<br><span class="mut" style="font-size:13px">${T.prospects[p].role} · ${W.deals[d].name}</span></span></span>
         </button>`; }).join('')}</div></section>
       <div class="cx-g3">

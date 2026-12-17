@@ -444,3 +444,53 @@ button.e-gcell:hover{border-color:var(--ink2)}
 @media(max-width:1100px){.e-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.e-chero{padding:16px var(--px) 84px}.e-chero-steps{display:none}.e-chero-main{gap:14px}.e-chero-main>.av{width:60px!important;height:60px!important}.e-chero-act{width:100%}.e-chero-act .btn{flex:1 1 auto}.e-tile-v{font-size:22px}.e-tiles{gap:10px}.e-tile{padding:14px}.e-katrin2{padding:16px}.e-katrin2>.av{display:none}}
 .e-tile-l{flex-wrap:wrap;gap:2px 8px}
+/* v3: the hero is the website's violet stage, inside the page margins; no overlap */
+.e-hero,.e-chero{margin:24px max(var(--px),calc((100% - 1240px) / 2 + var(--px))) 0;padding:34px 40px 30px}
+.e2-body{margin-top:0;padding-top:24px}
+.e2-body>.e-listhead{box-shadow:var(--shadow-xs);border-radius:20px}
+.e-hero-lead{color:#f5f3ff}
+.e-hero-stats>div{background:rgba(255,255,255,.12)}
+.e-sample.onband{background:#fff;color:var(--warn)}
+.e-ribbon{background:var(--accent-soft);color:var(--accent-ink)}
+.e-ribbon.lime{background:var(--lime);color:#0b0b0f}
+.e-card.top{border-color:var(--line-strong)}
+.e-card.top:first-child{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--shadow)}
+.e-rankno,.e-pick.first .e-rankno{background:var(--ink);border-color:var(--ink);color:#fff}
+.e-card-strong{background:var(--bg)}
+.e-check.on{background:var(--ink);border-color:var(--ink)}
+.e-tbl th{background:var(--bg2)}
+.band .e-steps li.on span{background:var(--lime);border-color:var(--lime);color:#0b0b0f}
+.e-katrin2{background:var(--accent-soft)}
+.e-livechip{color:var(--good);background:var(--good-soft)}
+@media(max-width:700px){.e-hero,.e-chero{margin:14px var(--px) 0;padding:22px 20px;border-radius:22px}}
+/* v3 candidate: score ring in the stage, the calls as cards, a decision panel that stays */
+.e-chero-score{display:flex;flex-direction:column;align-items:center;gap:6px;align-self:center;background:#fff;border-radius:22px;padding:14px 18px 12px;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.e-chero-score span{font-size:12px;color:var(--mut);text-align:center;max-width:150px}
+.e-chero-main{align-items:center}
+.e-cgrid3{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.e-cmain{display:flex;flex-direction:column;gap:18px;min-width:0}
+.e-caside{position:sticky;top:60px;display:flex;flex-direction:column;gap:14px}
+.e-decide{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.e-decide-h{font-size:17px;letter-spacing:-.02em}
+.e-decide p{margin:0;font-size:13px}
+.e-full{width:100%;height:44px;font-size:15px}
+.e-half{flex:1}
+.e-caside .e-katrin2{padding:16px;border-radius:20px;gap:12px}
+.e-caside .e-katrin2 p{font-size:14.5px;margin:6px 0}
+.e-caside .panel{border-radius:20px}
+.e-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.e-tile-v{font-size:24px}
+.e-secrow{gap:6px 12px;flex-wrap:wrap;align-items:baseline;margin-top:6px}
+.e-secrow .mut{font-size:14px}
+.e-callgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:12px}
+.e-callcard{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-xs)}
+.e-callname{font-size:15.5px}
+.e-callsec{display:flex;flex-wrap:wrap;gap:5px}
+.e-secpill{font-size:12px;border-radius:8px;padding:3px 8px;background:var(--panel2);color:var(--ink2)}
+.e-secpill b{font-weight:700}
+.e-secpill.good{background:var(--good-soft);color:var(--good)}.e-secpill.warn{background:var(--warn-soft);color:var(--warn)}.e-secpill.bad{background:var(--bad-soft);color:var(--bad)}
+.e-callbtn{height:34px;padding:0 14px;font-size:13px}
+.e-calls .e-source{margin-top:10px}
+.h-out{font-size:12.5px;font-weight:600;padding:3px 11px}
+@media(max-width:1180px){.e-cgrid3{grid-template-columns:1fr}.e-caside{position:static;order:-1}.e-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.e-chero-score{flex-direction:row;padding:10px 14px;align-self:flex-start}.e-chero-score svg{width:72px;height:72px}}

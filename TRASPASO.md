@@ -3,6 +3,11 @@
 Encargo: cambio notable de UI y UX. Plazo: 08:30 del 18-dic. Sin push ni PR (la planificación junta).
 
 ## Estado
+- v3 (17-dic, tras «los colores no son de MAYBE»): colores de la web de MAYBE (papel #fbfaf6, tinta #0b0b0f, violeta
+  #7c3aed, lima #d4f53c como rotulador, panel violeta con degradado y puntos), Geist como en la web. Empresa y CRM con la
+  estructura v2; candidato con tarjetas por llamada y panel de decisión fijo; resultados rehechos como revisión de llamada
+  (resumen en 3 tarjetas, llamada elegida, pasos, reproductor, transcripción | pestañas). Capturas y lado a lado en
+  `muestra-v3/`. 404/404 pruebas; prueba de clics sin errores. Espero el sí de Boris a la v3.
 - v2 (17-dic, tras «solo cambiaste los colores»): cambio de ESTRUCTURA en `#employer`, `#candidate-*`, `#results` y
   `#crm` (portada). Capturas y lado a lado en `muestra-v2/` (`antes/` = 900c5bf). Espero el sí de Boris a la v2.
   Piezas nuevas compartidas: `fold()`/`openFold()` en core.js (secciones plegables que recuerdan si están abiertas),

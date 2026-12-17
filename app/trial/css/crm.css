@@ -209,3 +209,15 @@ section.panel .cx-task{padding-left:16px;padding-right:16px}
 @media(max-width:1280px){.cx-g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.cx-queue,.cx-g3{grid-template-columns:1fr}.cx-hero{padding:22px;gap:16px}.cx-hero-av{display:none}}
 @media(max-width:760px){.side{background:var(--tint)}.cx-hero .h1{font-size:28px}.cx-hero-sub{font-size:15px}.cx-hero-act .btn{flex:1 1 auto}}
+/* v3: website palette. Sidebar = the website's sidebar paper; current page = white pill; next call = lime */
+.side{background:var(--bg2);border-right:1px solid var(--line)}
+.side .nav.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(11,11,15,.08)}
+.side .nav.on .ico{color:var(--brand)}
+.side .badge,.side .cx-badge{background:var(--brand)!important}
+.side .cx-hour{background:var(--panel);border:1px solid var(--line)}
+.cx-hero{border-radius:28px;box-shadow:0 40px 80px -40px rgba(76,29,149,.55)}
+.cx-hero-facts li{background:rgba(255,255,255,.12)}
+.cx-qcard.next{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--shadow)}
+.cx-qcard.next .cx-qn{background:var(--lime);color:#0b0b0f}
+.cx-li.cx-isnow{background:var(--lime-soft)}
+.cx-evbar.now{background:var(--lime-deep)}

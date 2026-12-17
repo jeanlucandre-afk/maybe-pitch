@@ -286,42 +286,55 @@ function resReport(R) {
   </article>`;
 }
 
+/* v3 (17-dic, chat D): a call-review page, laid out like the call reviews sales teams know (Hyperbound and others):
+   the hour in three cards first, then one call at a time: pick the call, its steps at a glance, the recording across the
+   page, the transcript on the left and the tabs (feedback, steps, numbers, pushback, skills) on the right. MAYBE's own
+   rules stay: no total score for the student, a source on every section, the meetings kept apart. */
+function resStages(R, C) {
+  if (!C) return '';
+  if (C.coaching) return `<div class="r3-stages"><span class="mut">1:1s with Katrin aren't scored. They're coaching.</span></div>`;
+  let st = [], pv = '';
+  if (R.live) { const g = C.grade; if (!g) return `<div class="r3-stages"><span class="mut">Reviewing this call…</span></div>`; if (g.tooShort) return `<div class="r3-stages"><span class="mut">Too short to review.</span></div>`; st = g.sections.map(x => [x.label, x.applicable ? `${x.met}/${x.applicable}` : '–', x.share]); pv = g.provenance.grade === 'AI review' ? PV.ai : PV.rule; }
+  else { const S = R.scorecard[res.call]; if (!S) return ''; st = S.map(([l, p, m]) => [l, `${p}/${m}`, p / m]); pv = PV.ai; }
+  return `<div class="r3-stages"><span class="r3-stages-l">Steps of this call</span>${st.map(([l, v, sh]) => `<button class="r3-stage ${sh == null ? '' : sh >= .75 ? 'good' : sh >= .45 ? 'warn' : 'bad'}" data-rtab="Scorecard" title="Open the steps">${esc(l)} <b>${v}</b></button>`).join('')}<span class="r3-stages-pv">${pv}</span></div>`;
+}
 function resultsScreen() {
   const R = resR();
   if (!R.calls[res.call]) res.call = Object.keys(R.calls)[0];
-  if (res.tab === 'Feedback') res.tab = 'Scorecard';
   const C = R.calls[res.call];
   const lv = R.live, nCalls = lv ? R.S.calls.length : 3;
   const mins = lv ? Math.max(1, Math.round((Date.now() - trialStart) / 60000)) : 58;
   const day = new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
-  const n = lv ? R.S.graded.length : 3;
-  return `<div class="screen r2">
-   <section class="band r-hero"><div class="r-hero-in">
-    <div class="row r-top">
-     <div><div class="row r-crumb">${logo('currentColor', 12)} My trials › Plotline · SDR</div><h1 class="h1">Your hour at Plotline</h1>
-      <div class="r-meta">${nCalls} call${nCalls === 1 ? '' : 's'} · ${lv ? (R.calls['1:1 · Katrin'] ? 'one 1:1 with Katrin' : 'no 1:1 yet') : 'two 1:1s with Katrin'} · ${lv ? day : 'Dec 16'} · ${mins} min ${lv ? '' : '<span class="e-sample onband" title="No call from this session yet: this is the sample hour">Sample hour</span>'}</div></div>
-     <div class="row" style="margin-left:auto;gap:8px;flex-wrap:wrap"><button class="btn ghostband" data-rdl>${ic('rdl', 14)} ${lv ? 'Download transcripts' : 'Download recordings'}</button><a class="btn onband" href="#onboarding">Try another trial</a></div>
-    </div>
-    <p class="r-hero-lead">${lv && !n ? 'Your calls are being reviewed. This page fills in as each review arrives.' : `${n === 1 ? 'Your call is' : `All ${n} calls are`} reviewed. Start with what you did well and the one thing to practise; your calls and transcripts are on the right.`}</p>
-    <div class="r-mine">${ic('rlock', 14)}<span><b>This page is yours.</b> Plotline's hiring team sees the same ${lv ? 'transcripts' : 'recordings'} and notes, and a person there decides whether to invite you. They don't see this coaching page.</span></div>
-   </div></section>
+  const booked = lv ? R.S.outcomes.booked : (String(R.outcome).match(/(\d+)\s*(booked|demo)/) || [])[1];
+  const best = R.well[0];
+  return `<div class="screen r3"><div class="r3-wrap r-split">
+   <div class="row r-top r3-head">
+    <div><div class="mut row r-crumb">${logo('currentColor', 12)} My trials › Plotline · SDR</div><h1 class="h1">Your hour at Plotline</h1>
+     <div class="r-meta">${nCalls} call${nCalls === 1 ? '' : 's'} · ${lv ? (R.calls['1:1 · Katrin'] ? 'one 1:1 with Katrin' : 'no 1:1 yet') : 'two 1:1s with Katrin'} · ${lv ? day : 'Dec 16'} · ${mins} min ${lv ? '' : '<span class="r-sample" title="No call from this session yet: this is the sample hour">Sample hour</span>'}</div></div>
+    <div class="row" style="margin-left:auto;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-rdl>${ic('rdl', 14)} ${lv ? 'Download transcripts' : 'Download recordings'}</button><a class="btn" href="#onboarding">Try another trial</a></div>
+   </div>
    ${!lv && window.MAYBE_HOUR && MAYBE_HOUR.calls().length ? `<div class="r-who-sees r-offline">${ic('flag', 14)}<span>Your calls are saved, but their review can't load right now (no connection). Below is the sample hour; your own review appears here when it's back.</span><button class="chip" data-rretry="all">Try again</button></div>` : ''}
-   <div class="r2-body r-split">
-    <div class="r2-main">
-     ${resReport(R)}
-     <section class="panel r-right r-deeper">
-      <div class="r-deeper-h"><h2 class="h2">Go deeper</h2><span class="mut">${esc(res.call)}: every step, your talk numbers, the pushback and your skill shape</span></div>
-      <div class="tabs">${['Scorecard', 'Analytics', 'Objections', 'Skills'].map(x => `<button class="${x === res.tab ? 'on' : ''}" data-rtab="${x}">${R_TABS[x]}</button>`).join('')}</div>
+   <section class="r3-sum">
+    <div class="band r3-practise"><div class="r3-k">${ic('flag', 15)} One thing to practise next time</div><p>${esc(R.practise)}</p><div class="r3-src">${lv ? `From your scorecards${R.practiseFrom ? `: "${esc(R.practiseFrom)}" weighs most` : ''}` : 'Katrin\'s one piece of feedback from your 1:1'}</div></div>
+    <div class="r3-card"><div class="r3-k good">${ic('check', 15)} What you did best</div>${best ? `<p>${esc(best[0])}</p>${best[3] !== false ? resMoment(best[1], best[2]) : ''}<span class="r3-more">${R.well.length > 1 ? `${R.well.length - 1} more in Feedback, below` : ''}</span>` : `<p class="mut">${lv ? 'Appears when a call is reviewed.' : ''}</p>`}</div>
+    <div class="r3-card"><div class="r3-k">${ic('cal', 15)} Meetings</div><b class="r3-big ${booked ? 'good' : ''}">${esc(R.outcome)}</b><span class="mut" style="font-size:13px">Kept apart from your feedback: a booking never changes it.</span><span style="margin-top:auto">${PV.rule}</span></div>
+   </section>
+   <div class="r-mine3">${ic('rlock', 14)}<span><b>This page is yours.</b> Plotline's hiring team sees the same ${lv ? 'transcripts' : 'recordings'} and notes, and a person there decides whether to invite you. They don't see this coaching page.</span></div>
+   ${resStatus(R) ? `<div class="r-statusbox">${resStatus(R)}</div>` : ''}
+   <section class="r3-review">
+    <div class="row r3-reviewh"><h2 class="h2">Call review</h2><span class="mut">Pick a call. Click a line or a moment to hear it.</span></div>
+    <div class="r3-calls">${Object.entries(R.calls).map(([k, X], i) => { const g = X.grade, p = people()[X.buyer] || {}; return `<button class="r3-call ${k === res.call ? 'on' : ''}" data-rcall="${esc(k)}">${av(X.buyer, 40)}<span class="r3-call-t"><b>${esc(k)}</b><span>${X.coaching ? 'Your manager · AI' : esc(p.co || '')} · ${esc(X.len || '')}</span></span>${g ? hOutcomeChip(g) : X.coaching ? '<span class="tag">coaching</span>' : ''}</button>`; }).join('')}</div>
+    <div class="r3-stage-row">${resStages(R, C)}</div>
+    ${C.live ? resLivePlayer(C) : resPlayer(C)}
+    <div class="r3-grid">
+     ${resTranscript(C)}
+     <section class="panel r-right r3-panel">
+      <div class="tabs">${['Feedback', 'Scorecard', 'Analytics', 'Objections', 'Skills'].map(x => `<button class="${x === res.tab ? 'on' : ''}" data-rtab="${x}">${R_TABS[x]}</button>`).join('')}</div>
       ${resPanel()}
      </section>
     </div>
-    <aside class="r-left r-calls">
-     <div class="row" style="justify-content:space-between"><h2 class="h3">Your calls</h2><span class="mut" style="font-size:13px">${Object.keys(R.calls).length} recorded</span></div>
-     <div class="seg">${Object.keys(R.calls).map(c => `<button class="${c === res.call ? 'on' : ''}" data-rcall="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-     ${C.live ? resLivePlayer(C) : resPlayer(C)}
-     ${resTranscript(C)}
-    </aside>
-   </div></div>`;
+   </section>
+  </div></div>`;
 }
 
 /* playback: advances a simulated clock (x8 speed) and lights up the transcript; no audio file in the mockup */
