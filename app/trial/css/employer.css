@@ -1,8 +1,9 @@
 /* MAYBE trial · the company's room (#employer) and the candidate's (#candidate-<id>). Direction E, chat H, 18-dic.
    Night violet, people instead of cards, and one white sheet at a time for the evidence. Base: css/rooms.css. Prefix e-.
-   .r-res.pt and the size of .h-out stay here because js/results.js uses them too. */
+   .r-res.pt, the size of .h-out and the plain panel inside a fold stay here because js/results.js uses them too. */
 .r-res.pt{color:var(--ink2);background:var(--panel2)}
 .h-out{font-size:12.5px;font-weight:600;padding:3px 11px}
+.fold>.fold-body>.panel,.fold>.fold-body>section.panel{border:0;border-radius:0;background:transparent;box-shadow:none;padding-left:0;padding-right:0}
 
 .screen.e-room{--ok-d:#86efac;--mid-d:#fde68a;--no-d:#fda4af;--lil:#d6ccff;--pr-ai:#c4b5fd;--pr-rule:#7dd3e8;--pr-syn:#fcd34d;display:block;overflow:clip}
 .e-room h1,.e-room h2,.e-room h3,.e-room h4{letter-spacing:-.03em}
@@ -34,7 +35,8 @@
 .e-room .e-line{position:absolute;inset:0;z-index:2;pointer-events:none}
 .e-room .e-p{position:absolute;top:0;bottom:0;left:var(--l);width:var(--wd);color:#0b0b0f;text-align:center}.e-room .e-p::before{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;pointer-events:auto;cursor:pointer}
 .e-room .e-p:focus-visible{outline:none}.e-room .e-p:focus-visible .e-tag{outline:3px solid var(--lime);outline-offset:3px}
-.e-room .e-fig{position:absolute;left:50%;bottom:-9%;height:min(56%,41vw);aspect-ratio:1010/1260;transform:translateX(-50%);transform-origin:50% 100%;transition:transform .45s var(--out)}
+/* the chin always clears the name tag, whatever the window */
+.e-room .e-fig{--fh:min(56vh,41vw);position:absolute;left:50%;bottom:min(0px,calc(var(--isl) + 106px - .55*var(--fh)));height:var(--fh);aspect-ratio:1010/1260;transform:translateX(-50%);transform-origin:50% 100%;transition:transform .45s var(--out)}
 .e-room .e-p.on{z-index:4}.e-room .e-p.on .e-fig{transform:translateX(-50%) scale(1.3)}.e-room .e-p:first-child .e-fig{transform-origin:18% 100%}.e-room .e-p:last-child .e-fig{transform-origin:82% 100%}
 .e-room .e-p:not(.on):hover .dusk path[fill=white]{fill:#b7a3ee}
 .e-room .e-tag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--isl) + 22px);z-index:5;background:#1d0845;color:#fff;border-radius:18px;padding:9px 15px 10px;font-size:15px;line-height:1.3;white-space:nowrap;display:flex;flex-direction:column;pointer-events:auto;cursor:pointer;transition:background .2s}
@@ -42,7 +44,8 @@
 .e-room .e-p.on .e-tag{background:#fff;color:#0b0b0f;box-shadow:0 0 0 3px #0b0b0f}
 .e-room .e-said{position:absolute;left:50%;transform:translateX(-50%);top:-17px;font-style:normal;font-size:13px;font-weight:600;background:#ede9fe;color:#4c1d95;border-radius:11px;padding:2px 10px}.e-room .e-said.notnow{background:#4b2f86;color:#fff}
 
-.e-room .e-ans{position:absolute;z-index:7;top:31vh;width:min(360px,27vw);background:#fff;color:#0b0b0f;border-radius:26px;padding:20px 24px;text-align:left;animation:rm-arrive .35s var(--out) both;box-shadow:0 40px 70px -40px rgba(20,5,60,.6);pointer-events:auto}
+.e-room .e-ans{position:absolute;z-index:7;top:31vh;width:min(360px,27vw);background:#fff;color:#0b0b0f;border-radius:26px;padding:20px 24px;text-align:left;box-shadow:0 40px 70px -40px rgba(20,5,60,.6);pointer-events:auto}
+.e-room .e-ans.in{animation:rm-arrive .35s var(--out) both}
 .e-room .e-ans.r{left:calc(var(--x) + var(--w)*.5 + 2.4%);border-bottom-left-radius:6px}.e-room .e-ans.r.edge{left:calc(var(--x) + var(--w)*.5 + 5%)}.e-room .e-ans.l.edge{right:calc(100% - var(--x) + var(--w)*.5 + 5%)}.e-room .e-ans.l{right:calc(100% - var(--x) + var(--w)*.5 + 2.4%);border-bottom-right-radius:6px}
 .e-room .e-ans p{font-size:clamp(18px,1.45vw,22px);font-weight:600;letter-spacing:-.03em;line-height:1.22}
 .e-room .e-ans small{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;font-size:15px;color:var(--mut);margin-top:11px}.e-room .e-ans .pv,.e-room .e-sh .pv{--pr-ai:#7c3aed;--pr-rule:#0e6680;--pr-syn:#a16207;color:var(--mut)}
@@ -92,7 +95,7 @@
 .e-room .e-mo.on .e-l.them{color:var(--lil)}.e-room .e-l.you .e-res{font-size:17px;letter-spacing:-.01em}
 .e-room .e-l.facts{display:flex;flex-wrap:wrap;gap:2px 0}.e-room .e-l.facts span+span{border-left:2px solid rgba(255,255,255,.28);margin-left:12px;padding-left:12px}
 .e-room .e-l.flag{color:var(--no-d);font-weight:600}.e-room .e-l.res{font-weight:620;color:var(--lil)}.e-room .e-l.res.ok{color:var(--ok-d)}.e-room .e-l.res.no{color:var(--no-d)}
-.e-room .e-l.src{font-size:15px;color:var(--lil)}
+.e-room .e-l.src{font-size:15px;color:var(--lil)}.e-room .e-l.src .pv{margin-right:7px}
 .e-room .e-at{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 11px 0 8px;border:0;border-radius:14px;background:rgba(255,255,255,.16);font-size:14px;font-weight:600;letter-spacing:0;position:relative;z-index:1;vertical-align:2px;white-space:nowrap}.e-room .e-at:hover{background:var(--lime);color:#0b0b0f}
 .e-room .e-at .ico,.e-room .e-mark .ico{fill:none}
 .e-room .e-div{grid-column:1/-1;font-size:17px;font-weight:600;letter-spacing:-.02em;color:#fff;margin:14px 0 22px 122px;padding-top:18px;border-top:2px solid rgba(255,255,255,.22)}
@@ -120,6 +123,9 @@
 .e-room .e-rows{margin:16px 0 0}.e-room .e-rows>div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:2px solid var(--line2)}.e-room .e-rows dt small{display:block;color:var(--mut);font-size:14.5px}.e-room .e-rows dd{margin:0;text-align:right;font-weight:620;flex:none}.e-room .e-rows dd .e-res{margin-left:10px;font-weight:600}
 .e-room .e-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px 44px}.e-room .e-two h3 small{font-size:16px;font-weight:500;letter-spacing:-.01em;color:var(--mut);margin-left:6px}
 .e-room .e-sh-b>h3{margin:26px 0 4px}
+.e-room .e-tabrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-right:28px}
+.e-room .e-hops{display:flex;gap:6px;margin:18px 0 0 28px}.e-room .e-hops button{border:0;background:none;padding:3px;border-radius:50%}.e-room .e-hops .on{box-shadow:0 0 0 3px #0b0b0f}.e-room .e-hops button:not(.on):hover{box-shadow:0 0 0 3px var(--lilac)}
+.e-room .e-go{margin-top:18px}
 .e-room .e-hexbox{display:flex;justify-content:center;padding:6px 0}
 
 /* forms: the invite and the correction, always with a reason */
@@ -204,10 +210,11 @@
   .e-room .e-tag{font-size:14px;padding:8px 10px}.e-room .e-tag>b:first-of-type{font-size:15.5px}.e-room .e-tag .e-smp{font-size:12.5px}
   .e-room .e-left{width:36%}.e-room .e-track,.e-room .e-hour{left:41%}.e-room .e-pair{gap:16px}.e-room .e-pair>div+div{padding-left:16px}.e-room .e-pair dt{flex-direction:column;gap:0}
   .e-room .e-mo{grid-template-columns:46px 50px minmax(0,1fr);column-gap:11px}.e-room .e-mo::before{left:81px}.e-room .e-div{margin-left:118px}
-  .e-room .e-sh-h,.e-room .e-outs,.e-room .e-sh-b{padding-left:22px;padding-right:22px}.e-room .e-tabs,.e-room .e-player,.e-room .e-flags{margin-left:22px;margin-right:22px}.e-room .e-chk,.e-room .e-nts>div{grid-template-columns:96px minmax(0,1fr) auto}.e-room .e-nts>div{grid-template-columns:96px minmax(0,1fr)}
+  .e-room .e-sh-h,.e-room .e-outs,.e-room .e-sh-b{padding-left:22px;padding-right:22px}.e-room .e-tabrow{padding-right:22px}.e-room .e-tabs,.e-room .e-player,.e-room .e-flags{margin-left:22px;margin-right:22px}.e-room .e-chk,.e-room .e-nts>div{grid-template-columns:96px minmax(0,1fr) auto}.e-room .e-nts>div{grid-template-columns:96px minmax(0,1fr)}
   .e-room .e-scroll{margin:0 -22px;padding:0 22px}.e-room .e-choice>span{display:none}.e-room .e-choice{padding-left:6px}
 }
-@media(max-width:760px){
+@media(max-height:760px) and (min-width:901px){.e-room .e-p.on .e-fig{transform:translateX(-50%) scale(1.16)}.e-room .e-tag{bottom:calc(var(--isl) + 12px)}.e-room .e-ask{top:20px;gap:9px}}
+@media(max-width:900px){
   .e-room{display:flex;flex-direction:column}
   /* the company: one person at a time */
   .e-room .e-ask{position:relative;left:auto;transform:none;top:auto;width:auto;margin:calc(14px + env(safe-area-inset-top)) 16px 0;gap:9px}.e-room .e-ask h1,.e-room .e-ask h1.long{font-size:clamp(27px,8.2vw,36px)}.e-room .e-ask p{font-size:15.5px}
@@ -231,7 +238,7 @@
   .e-room .e-sh,.e-room .e-sh-side,.e-room .e-sh-side.l,.e-room .e-sh-side.r{position:fixed;left:8px;right:8px;top:8px;bottom:auto;width:auto;max-height:calc(100dvh - var(--isl) - 10px);display:block;overflow:auto;overscroll-behavior:contain;border-radius:22px}
   .e-room .e-sh-h{padding:18px 16px 0;gap:12px}.e-room .e-sh-h h2{font-size:27px}.e-room .e-sh-h .e-face.xl{width:52px;height:52px}.e-room .e-x{position:fixed;top:20px;right:22px;z-index:3;background:#fff;box-shadow:0 4px 16px rgba(30,10,80,.18)}.e-room .e-sh-t{padding-right:56px}
   .e-room .e-sh-b{overflow:visible;padding:16px 16px 26px}.e-room .e-outs{grid-template-columns:1fr;padding:14px 16px 0;gap:12px}.e-room .e-outs>div+div{border-left:0;padding-left:0;border-top:2px solid var(--line);padding-top:12px}
-  .e-room .e-tabs{margin:16px 16px 0;align-self:auto}.night .e-sh .rm-tabs button{flex:1 1 auto;padding:0 6px;font-size:14.5px}.e-room .e-player{margin:16px 16px 0;gap:12px}.e-room .e-flags{margin:14px 16px 0;max-height:none}
+  .e-room .e-tabrow{padding-right:0;display:flex;flex-direction:column-reverse;align-items:stretch;gap:0}.e-room .e-hops{margin:16px 16px 0}.e-room .e-tabs{margin:12px 16px 0;align-self:auto}.night .e-sh .rm-tabs button{flex:1 1 auto;padding:0 6px;font-size:14.5px}.e-room .e-player{margin:16px 16px 0;gap:12px}.e-room .e-flags{margin:14px 16px 0;max-height:none}
   .e-room .e-talk li{grid-template-columns:1fr;gap:4px;padding:8px 0}.e-room .e-when{display:flex;gap:8px;padding:0 4px}.e-room .e-words{font-size:16.5px}
   .e-room .e-chk{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.e-room .e-chk>.e-res{grid-column:1}.e-room .e-chk>div{grid-column:1/-1;grid-row:2}.e-room .e-chk>.e-link{grid-column:2;grid-row:1}.e-room .e-nts>div{grid-template-columns:1fr;gap:2px}.e-room .e-formrow{grid-template-columns:1fr}
   .e-room .e-sec>header,.e-room .e-turn>header{flex-wrap:wrap;gap:2px 14px}.e-room .e-rows>div{gap:14px}.e-room .e-rows dd{flex:0 1 auto}

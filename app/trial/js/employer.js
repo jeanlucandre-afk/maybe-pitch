@@ -23,7 +23,6 @@ const eCrmOf = c => c.live ? (c.hour && c.hour.graded.length ? c.hour.crmMatches
 const eRedFlags = c => c.live ? (c.hour ? c.hour.flags.length : 0) : c.id === 'noah' ? 1 : 0;
 const eBooked = c => c.live ? (c.hour ? c.hour.outcomes.booked : 0) : c.demos;
 const eRanked = () => eAll().slice().sort((a, b) => ((eHourScore(b) ?? -1) - (eHourScore(a) ?? -1)) || (E_COACH_RANK[eCoachOf(b)] - E_COACH_RANK[eCoachOf(a)]));
-const eRank = c => eRanked().findIndex(x => x.id === c.id) + 1;
 const ecand = { id: '', t: 0, pick: -1, playing: false, invite: false, sent: '', call: 0, edit: '', focus: '', sheet: '', tab: '', mo: -1 };
 const E_LANES = ['Prep', 'Calls', 'Katrin', 'Inbox', 'CRM', 'Flags'];
 const eSec = s => { if (typeof s === 'number') return s; const [m, x] = String(s).split(':').map(Number); return m * 60 + (x || 0); };
@@ -67,6 +66,15 @@ function eLiveLog() {
   const log = (window.TRIAL_LOG ? TRIAL_LOG.read() : []).filter(e => /^call\.(ended|graded)$/.test(e.type) || (!/^(results|employer|candidate)/.test(e.route || '') && !(e.type === 'route' && /^(results|employer|candidate)/.test(e.to || ''))));
   return log.filter(e => e.type !== 'route').length ? log : null;
 }
+/* the log's own names, in words a manager reads. '' = nothing worth a line (it is said by another event) */
+const E_DID = {
+  'crm.dial': '', 'crm.log': '', 'call.recording': '', 'crm.task': 'Ticked off a task', 'crm.task_created': 'Added a task', 'crm.notifications': 'Looked at the notifications', 'notes.own': 'Wrote their own call notes', 'notes.saved': 'Saved the call notes', 'chat.message': 'Wrote in the team chat',
+  'call.voice': 'The call started', 'call.voice_drop': 'The voice connection dropped', 'call.to_demo': 'Switched to the scripted call', 'call.push_to_talk': 'Used push to talk', 'call.muted_on_turn': 'Stayed on mute when it was their turn', 'call.whisper_reply': 'Katrin whispered back', 'call.end': 'The call ended',
+  'video.play': 'Started Katrin’s welcome', 'video.watch': 'Watched Katrin’s welcome', 'video.end': 'Finished Katrin’s welcome', 'video.ended': 'Finished Katrin’s welcome', 'video.skip': 'Skipped Katrin’s welcome', 'video.cc': 'Switched the captions',
+};
+const E_PLACE = { home: 'the start page', inbox: 'the inbox', mail: 'an email', pipe: 'the pipeline', pipeline: 'the pipeline', deal: 'a deal', deals: 'the pipeline', seq: 'an email sequence', sequences: 'the email sequences', chat: 'the team chat', contacts: 'the contacts', companies: 'the companies', tasks: 'the tasks', people: 'the contacts', reports: 'the reports' };
+const eCrmPlace = v => { const [a, b] = String(v || '').split(':'); return a === 'deal' && b ? `the ${eCapWord(b)} deal` : E_PLACE[a] || 'the CRM'; };
+const eCapWord = s => s.charAt(0).toUpperCase() + s.slice(1);
 function eFromLog(log) {
   if (!log || !log.length) return [];
   const ev = [], t0 = log[0].at; let away = null, dialed = false;
@@ -74,22 +82,22 @@ function eFromLog(log) {
   const skip = /^(route|mic\.|doc\.step|quiz\.shown|call\.whisper_open|call\.summary|call\.connected|manager\.toast|manager\.feedback|debrief\.(mic|camera|captions|probe|end))/;
   for (const e of log) {
     const s = Math.max(0, e.at - t0), ty = e.type || '', sub = ty.split('.').slice(1).join(' ') || ty;
-    if (skip.test(ty)) continue;
+    if (skip.test(ty) || E_DID[ty] === '') continue;
     const P = (k, lane, label, detail = '', dur) => ev.push({ at: s, k, lane, label, detail, dur, ty, who: e.prospect });
     if (ty === 'hour.start') P('end', 'Calls', 'Hour clock started', e.onboardingSecs != null ? `after ${eMm(e.onboardingSecs)} of onboarding` : '');
     else if (ty === 'call.ended') { const d = Math.max(1, Math.round((e.durationMs || 0) / 1000)), sa = typeof e.startedAt === 'string' ? Date.parse(e.startedAt) : +e.startedAt, st = sa ? Math.max(0, Math.round((sa - trialStart) / 1000) - t0) : Math.max(0, s - d); ev.push({ at: st, dur: d, k: 'call', ty, who: e.prospect, lane: 'Calls', label: `Call with ${((T.prospects[e.prospect] || {}).name || 'a buyer').split(' ')[0]}`, detail: `${eMm(d)} long · ${e.mode === 'scripted' ? 'scripted' : 'live voice'}${e.endedBy ? ` · ended by ${e.endedBy}` : ''}` }); }
     else if (ty === 'call.graded') { if ((e.flags || []).length) P('paste', 'Flags', `Red flag on the call with ${((T.prospects[e.prospect] || {}).name || '').split(' ')[0]}`, (e.flags || []).map(f => (E_FLAG[f] || f).toLowerCase()).join(', ')); }
     else if (ty === 'call.grading' || ty === 'results.download') continue;
-    else if (ty.startsWith('video.')) P('video', 'Prep', `Welcome video: ${sub}`, e.watched != null ? `watched ${eMm(e.watched)}${e.of ? ' of ' + eMm(e.of) : ''}${e.pauses ? ` · ${e.pauses} pauses` : ''}` : '');
+    else if (ty.startsWith('video.')) P('video', 'Prep', E_DID[ty] || 'Katrin’s welcome', e.watched != null ? `watched ${eMm(e.watched)}${e.of ? ' of ' + eMm(e.of) : ''}${e.pauses ? ` · ${e.pauses} pauses` : ''}` : '');
     else if (ty.startsWith('quiz.')) P('quiz', 'Prep', ty === 'quiz.skipped' ? 'Skipped the onboarding check' : 'Answered the onboarding check', e.secs != null ? `after ${e.secs} s` : '');
     else if (/^doc\.handoff/.test(ty)) P('note', 'Prep', ty.endsWith('open') ? `Opened Sam's handover: ${e.account || ''}` : 'Read Sam\'s handover notes', e.secs != null ? `${e.secs} s` : '');
     else if (ty === 'doc.consent') P('sheet', 'Prep', 'Agreed to recording and review', e.secs != null ? `after ${e.secs} s` : '');
     else if (/^(doc|sheet|product)\./.test(ty)) P('sheet', 'Prep', 'Read the product sheet', [e.secs != null ? `${e.secs} s` : '', e.depth != null ? `scrolled ${e.depth}%` : ''].filter(Boolean).join(' · '));
-    else if (ty === 'crm.view') { const v = String(e.view || ''); if (/note|sam|hand|activ/i.test(v)) P('note', 'Prep', 'Opened prior notes', v); else if (/pric|visit/i.test(v)) P('visit', 'Prep', 'Saw the pricing visit', v); else P('log', 'CRM', `Opened ${v || 'a CRM page'}`); }
+    else if (ty === 'crm.view') { const v = String(e.view || ''); if (/note|sam|hand|activ/i.test(v)) P('note', 'Prep', 'Opened prior notes', v); else if (/pric|visit/i.test(v)) P('visit', 'Prep', 'Saw the pricing visit', v); else P('log', 'CRM', `Opened ${eCrmPlace(v)}`); }
     else if (ty === 'call.whisper') P('help', 'Katrin', 'Whispered to Katrin mid-call', q(e.text));
     else if (ty === 'call.disposition') P('log', 'CRM', 'Logged the call outcome', [e.outcome, e.notesCoverage ? `notes cover ${e.notesCoverage.covered.length}/${e.notesCoverage.of} facts` : ''].filter(Boolean).join(' · '));
     else if (ty === 'call.log_attempt') { if (!e.ok) P('log', 'CRM', 'Tried to log with missing fields', (e.errors || []).join(', ')); }
-    else if (ty.startsWith('call.')) { const first = !dialed && /dial|start/.test(ty); if (first) dialed = true; P(first ? 'dial' : 'call', 'Calls', first ? 'First dial' : `Call: ${sub.replace('_', ' ')}${e.on != null ? (e.on ? ' on' : ' off') : ''}`, first ? `${eMm(s)} into the session` : e.by ? `ended by ${e.by}` : ''); }
+    else if (ty.startsWith('call.')) { const first = !dialed && /dial|start/.test(ty); if (first) dialed = true; P(first ? 'dial' : 'call', 'Calls', first ? 'First dial' : E_DID[ty] || { 'call.mute': e.on ? 'Went on mute' : 'Came off mute', 'call.hold': e.on ? 'Put the buyer on hold' : 'Took the buyer off hold' }[ty] || `Call: ${sub.replace('_', ' ')}${e.on != null ? (e.on ? ' on' : ' off') : ''}`, first ? `${eMm(s)} into the session` : e.by ? `ended by ${e.by}` : ''); }
     else if (ty.startsWith('debrief.')) P(ty === 'debrief.left_early' ? 'away' : 'help', ty === 'debrief.left_early' ? 'Flags' : 'Katrin', ty === 'debrief.join' ? 'Joined the 1:1 with Katrin' : ty === 'debrief.left_early' ? 'Left the 1:1 early' : 'Answered Katrin in the 1:1', q(e.text));
     else if (ty === 'manager.nudge') P('nudge', 'Katrin', 'Katrin checked in', ''); else if (ty === 'manager.crm_check') continue;
     else if (ty.startsWith('manager.')) P('help', 'Katrin', 'Message to Katrin', q(e.text));
@@ -99,12 +107,12 @@ function eFromLog(log) {
       const [k, l] = { 'curveball.replied': ['reply', 'Replied to Tom'], 'curveball.opened_during_call': ['mailnote', 'Opened Tom\'s email during a call'], 'curveball.prospect_replied': ['mailnote', 'Tom wrote back'], 'email.sent': ['mailnote', 'Sent an email'] }[ty] || ['curve', 'Tom\'s price email arrived'];
       P(k, 'Inbox', l, q(e.text));
     }
-    else if (/^(notes\.|crm\.)/.test(ty)) P('log', 'CRM', ty === 'notes.own' ? 'Wrote own call notes' : `CRM: ${sub}`, e.field || e.stage || '');
+    else if (/^(notes\.|crm\.)/.test(ty)) P('log', 'CRM', E_DID[ty] || 'Worked in the CRM', e.field || e.stage || '');
     else if (ty === 'tab.hidden') away = s;
     else if (ty === 'tab.visible' && away != null) { ev.push({ at: away, dur: Math.max(1, s - away), k: 'away', lane: 'Flags', label: 'Left the trial tab', detail: `${Math.max(1, s - away)} s away` }); away = null; }
     else if (/paste/.test(ty)) P('paste', 'Flags', 'Pasted text', e.into || e.where ? `into ${e.into || e.where}` : '');
     else if (/^clipboard/.test(ty)) P('paste', 'Flags', 'Copied text');
-    else P('log', 'CRM', ty);
+    else P('log', 'CRM', E_DID[ty] || eCapWord(ty.replace(/[._]/g, ' ')));
   }
   return ev;
 }
@@ -169,7 +177,7 @@ const eEvents = c => c.live ? eFromLog(c.log) : eFromSample(c);
 /* derived, rule-based numbers from the log */
 function eMetrics(c) {
   const ev = eEvents(c), f = k => ev.filter(e => e.k === k), M = T.cohortMedian;
-  const dial = f('dial')[0], note = f('note')[0], curve = f('curve')[0], reply = f('reply')[0], away = f('away'), paste = f('paste'), help = f('help');
+  const dial = f('dial')[0], note = f('note')[0], curve = f('curve')[0], reply = f('reply')[0], away = f('away'), paste = f('paste'), help = f('help').filter(e => !/^debrief/.test(e.ty || ''));
   let nc = c.nc ? c.nc.filter(x => x === 2).length : null;
   if (c.live) { const d = c.log.filter(e => e.type === 'call.disposition' && e.notesCoverage).pop(); if (d) nc = `${d.notesCoverage.covered.length}/${d.notesCoverage.of}`; }
   if (c.live && c.hour) { let cap = 0, of = 0; c.hour.graded.forEach(x => { cap += x.grade.notes.captured; of += x.grade.notes.of; }); nc = of ? `${cap}/${of}` : null; }
@@ -211,12 +219,11 @@ const eSampleTag = c => c.live ? '<i class="e-live">live</i>' : '<i class="e-smp
 const eByAi = c => !c.live || !!c.hour && c.hour.graded.every(x => x.grade.provenance.grade === 'AI review');
 const ePvG = c => eByAi(c) ? PV.ai : PV.rule;
 const eGradePv = g => g.provenance.grade === 'AI review' ? '<span class="pv ai">AI review</span>' : '<span class="pv rule">Rule-based estimate</span>';
-const E_TO = { Handled: 'handled', Partly: 'partly', Missed: 'missed' };
 IC.ex = 'M6 6l12 12M18 6L6 18';
 IC.table = 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9';
 
 /* ---------- painting: a repaint keeps the scroll, the keyboard focus and the open sheet where they were ---------- */
-const eUi = { sheet: '', fresh: false };
+const eUi = { sheet: '', fresh: false, ans: '' };
 function ePaint() {
   const mark = n => n && n.nodeType === 1 && app.contains(n) ? n.tagName + '|' + n.id + '|' + (n.getAttribute('href') || '') + '|' + JSON.stringify(n.dataset) : '';
   const was = mark(document.activeElement);
@@ -254,11 +261,11 @@ function eAnswer(c, i) {
   const p = E_ASK[i], who = hFirst(p);
   if (!c.live) { const [said, did, res, at] = c.obj[i]; return { said: eUnq(said), did, res, meta: `${at} into the hour`, pv: PV.ai }; }
   const call = (c.hour ? c.hour.calls : MAYBE_HOUR.calls()).find(x => x.prospect === p);
-  if (!call) return { none: `No call with ${who} in this session yet.` };
+  if (!call) return { none: `No call with ${who} in this session yet.`, tag: 'No call' };
   const g = call.grade;
-  if (!g) return { none: call.status === 'error' ? 'The review of this call is not available right now.' : 'This call is being reviewed…' };
+  if (!g) return { none: call.status === 'error' ? 'The review of this call is not available right now.' : 'This call is being reviewed…', tag: call.status === 'error' ? 'Not reviewed' : 'In review' };
   const o = (g.objections || [])[0];
-  if (!o) return { none: 'No pushback in this call.', call };
+  if (!o) return { none: 'No pushback in this call.', tag: 'No pushback', call };
   const turns = call.detail.turns, r = turns.find(t => t.id === o.replyTurnId), next = r ? turns[turns.indexOf(r) + 1] : null;
   return { said: o.objection, saidAt: o.atMs, words: r ? r.text : '', did: o.response, res: eCap(o.handled), meta: `${hMs(r ? r.atMs : o.atMs)} into the call`, pv: eGradePv(g), call, replyAt: r ? r.atMs : o.atMs, from: o.atMs, until: r ? r.endMs || (next ? next.atMs : 0) : 0 };
 }
@@ -277,10 +284,10 @@ function employerScreen() {
     const on = k === c, r = eAnswer(k, i), st = eStat()[k.id], sc = eHourScore(k);
     return `<button class="rm-press e-p ${on ? 'on' : ''}" style="--l:${(j * w).toFixed(3)}%;--wd:${w.toFixed(3)}%" data-epick="${k.id}" aria-pressed="${on}" aria-label="${esc(eName(k))}">
       <i data-peep="${k.live ? 'you' : k.id}" data-key="employer" data-cls="e-fig ${on ? '' : 'dusk'}" data-role="${on ? 'them' : 'ear'}" data-smile=".85"></i>
-      <span class="e-tag">${st ? `<em class="e-said ${st}">${st === 'invited' ? 'Next round' : st === 'short' ? 'Shortlisted' : 'Not now'}</em>` : ''}<b>${k.live ? 'You<span class="e-xw">, this session</span>' : esc(k.n)} ${eSampleTag(k)}</b><span>${sc == null ? 'No score yet' : `${eMeet(k)}, score ${sc}`}</span>${r.res ? eRes(r.res) : '<b class="e-res none">No answer</b>'}</span></button>`;
+      <span class="e-tag">${st ? `<em class="e-said ${st}">${st === 'invited' ? 'Next round' : st === 'short' ? 'Shortlisted' : 'Not now'}</em>` : ''}<b>${k.live ? 'You<span class="e-xw">, this session</span>' : esc(k.n)} ${eSampleTag(k)}</b><span>${sc == null ? 'No score yet' : `${eMeet(k)}, score ${sc}`}</span>${r.res ? eRes(r.res) : `<b class="e-res none">${r.tag}</b>`}</span></button>`;
   }).join('');
-  const left = at >= n / 2;
-  const bubble = `<div class="e-ans ${left ? 'l' : 'r'} ${!at || at === n - 1 ? 'edge' : ''}" style="--x:${(x * 100).toFixed(2)}%;--w:${w.toFixed(2)}%" aria-live="polite" data-quiet>
+  const left = at >= n / 2, key = c.id + i, fresh = eUi.ans !== key; eUi.ans = key;   /* the answer arrives once, not on every repaint */
+  const bubble = `<div class="e-ans ${left ? 'l' : 'r'} ${!at || at === n - 1 ? 'edge' : ''} ${fresh ? 'in' : ''}" style="--x:${(x * 100).toFixed(2)}%;--w:${w.toFixed(2)}%" aria-live="polite" data-quiet>
      ${a.none ? `<p>${a.none}</p>` : `<p>${a.words ? eQt(eCut(a.words, 30)) : eNb(a.did)}</p><small>${eRes(a.res)}<span>${a.meta}</span>${a.pv}</small>`}
      <div class="e-ans-a">${a.call && !a.none ? eHearBtn(a.call, a.from, a.until, 'Hear it') : ''}<a class="e-more" href="#candidate-${c.id}">See the whole hour</a></div></div>`;
   const sheet = emp.sheet === 'compare' ? eCompareSheet(L) : emp.sheet === 'invite' ? eSheetBox('invite:' + c.id, `Invite ${eThis(c)}`, `e-sh-side ${left ? 'l' : 'r'}`, eInviteSheet(c)) : (eUi.sheet = '', eUi.fresh = false, '');
@@ -332,7 +339,7 @@ function eGrid(L) {
   }).join('');
   const M = T.cohortMedian.h.slice(0, 5);
   return `<p class="e-lead">Where each person is strong, from hello to next step. Press a cell to read the quotes behind it.</p>
-   <div class="e-scroll"><table class="e-tbl e-steps-t"><thead><tr><th>Candidate</th>${E_SECS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Used the advice</th><th>CRM matches</th></tr></thead>
+   <div class="e-scroll"><table class="e-tbl"><thead><tr><th>Candidate</th>${E_SECS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Used the advice</th><th>CRM matches</th></tr></thead>
    <tbody>${rows}<tr class="e-med"><td>The middle of the group <i class="e-smp">sample</i></td>${M.map(v => `<td><span class="e-cell ${band(v)}">${v}%</span></td>`).join('')}<td>–</td><td>–</td></tr></tbody></table></div>
    <p class="e-src">${PV.ai} share of each step’s checks met across the hour. ${PV.rule} advice used and CRM. Green from 75%, red under 45%. Sample people are illustrative. This session is real.</p>`;
 }
@@ -432,7 +439,7 @@ function eTell(c, m) {
     Object.assign(m, { who: e.who, face: e.who, big: true, title: `Called ${who}`, sheet: 'call:' + e.who });
     const told = [];
     if (c.live) {
-      const call = c.hour && c.hour.calls.find(x => x.prospect === e.who), g = call && call.grade, a = i >= 0 && call ? eAnswer(c, i) : { none: 'No review yet.' };
+      const call = c.hour && c.hour.calls.find(x => x.prospect === e.who), g = call && call.grade, a = i >= 0 ? eAnswer(c, i) : { none: 'No review yet.' };
       if (g) m.facts = [g.outcome.text.replace(' · ', ', '), g.score == null ? 'Too short to score' : `Score ${g.score}`];
       if (a.none) told.push(['plain', a.none]);
       else { told.push(['them', a.said, '', [call, a.saidAt]]); told.push(['you', a.words || a.did, a.res, [call, a.replyAt, a.until], !a.words]); }
@@ -451,7 +458,7 @@ function eTell(c, m) {
   if (m.kind === 'prep') {
     const first = c.live ? 0 : (c.tl.find(x => x[1] === 'dial') || [0])[0], mins = first ? Math.round(eSec(first) / 60) : 0;
     const say = x => ({ sheet: () => `read the product page for ${eMm(x.dur)}`, video: () => `Katrin’s message ${ePl(x.detail)}`, quiz: () => ePl(x.detail).replace(/^Right answer after/, 'got the check right in').replace(/^Wrong answer after/, 'got the check wrong in'), note: () => `${x.dur} s on Sam’s notes`, visit: () => 'saw that Tom had looked at the prices' })[x.k];
-    const list = c.live ? [...new Set(m.ev.map(x => x.k === 'video' ? 'watched Katrin’s welcome' : x.label.charAt(0).toLowerCase() + x.label.slice(1).replace(/'/g, '’')))] : m.ev.map(x => say(x) ? say(x)() : x.label);
+    const list = c.live ? [...new Set(m.ev.map(x => x.k === 'video' ? (m.ev.some(v => v.ty === 'video.skip') ? 'skipped' : 'watched') + ' Katrin’s welcome' : x.label.charAt(0).toLowerCase() + x.label.slice(1).replace(/'/g, '’')))] : m.ev.map(x => say(x) ? say(x)() : x.label);
     m.title = mins ? `Got ready for ${mins} minute${mins > 1 ? 's' : ''}` : 'Got ready';
     m.lines = [['note', eCap(list.slice(0, 5).join(', ')) + (list.length > 5 ? `, and ${list.length - 5} more` : '')]];
     m.sheet = 'taken';
@@ -479,12 +486,12 @@ function eTell(c, m) {
     if (!c.live && who !== 'Jonas') m.sheet = '';
     m.lines = m.lines.concat(L);
   } else if (m.kind === 'end') { m.title = 'Finished the hour'; m.lines = L; }
-  else { const list = [...new Set(m.ev.map(x => x.label))]; m.title = 'Worked in the CRM'; m.lines = [['note', list.slice(0, 4).join(', ') + (list.length > 4 ? `, and ${list.length - 4} more` : '')]]; m.sheet = 'taken'; }
+  else { const list = [...new Set(m.ev.map(x => x.label))].map((l, i) => i && !/^Katrin|^Tom/.test(l) ? l.charAt(0).toLowerCase() + l.slice(1) : l); m.title = 'Worked in the CRM'; m.lines = [['note', list.slice(0, 4).join(', ') + (list.length > 4 ? `, and ${list.length - 4} more` : '')]]; m.sheet = 'taken'; }
   return m;
 }
 /* what comes after the hour: Katrin's note, the simulated market, what to coach, the shapes, how it was taken */
 function eAfter(c) {
-  if (eOpen(c)) return [{ kind: 'after', first: true, title: 'How the hour was taken', lines: [['note', 'Every event in this browser, one by one']], sheet: 'taken' }];
+  if (eOpen(c)) return [{ kind: 'after', title: 'How the hour was taken', lines: [['note', 'Every event in this browser, one by one']], sheet: 'taken' }];
   const A = [], LH = c.live && c.hour, mk = c.mk, N = mk.c + mk.p + mk.n, waiting = LH && ['pending', 'idle'].includes(c.mkStatus);
   A.push({ kind: 'after', first: true, face: 'katrin', title: LH ? 'Katrin sums it up' : { Yes: 'Katrin would hire', Maybe: 'Katrin says maybe', 'Not yet': 'Katrin says not yet' }[c.v] || 'Katrin’s note', lines: [['them', c.note], ['src', `${PV[c.notePv || 'ai']} A suggestion from an AI manager, not a decision. ${LH ? 'The candidate' : esc(eFirst(c))} never sees it.`]] });
   const si = LH ? eStepPick(c) : null;
@@ -503,7 +510,7 @@ function eAskAbout(c) {
   const ev = eEvents(c), out = [], away = ev.filter(e => e.k === 'away'), paste = ev.filter(e => e.k === 'paste' && e.ty !== 'call.graded');
   if (c.live && c.hour) { const seen = new Set(); c.hour.flags.forEach(f => { if (!seen.has(f.kind + f.prospect)) { seen.add(f.kind + f.prospect); out.push(({ discount: 'a discount offered to ', wrong_price: 'a wrong price given to ', false_capability: 'a claim Plotline can’t keep, made to ', pressure_or_rude: 'pressure on ' })[f.kind] + hFirst(f.prospect)); } }); }
   else if (eRedFlags(c)) out.push('a discount nobody allowed');
-  if (away.length) out.push(`${away.reduce((a, e) => a + (e.dur || 0), 0)} seconds outside the tab`);
+  if (away.length) out.push((n => `${n} second${n === 1 ? '' : 's'} outside the tab`)(away.reduce((a, e) => a + (e.dur || 0), 0)));
   if (paste.length) out.push(paste.every(e => /^Copied/.test(e.label)) ? 'copied text' : 'pasted text');
   return out;
 }
@@ -512,7 +519,7 @@ const eAnd = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and 
 /* ---------- the room ---------- */
 function candidateScreen(id) {
   const c = eGet(id) || T.cands[0], all = eLineup(), L = all.some(x => x.id === c.id) ? all : [c, ...all];
-  if (ecand.id !== c.id) Object.assign(ecand, { id: c.id, t: 0, pick: -1, playing: false, invite: false, sent: '', call: 0, edit: '', sheet: '', tab: '', mo: -1 });
+  if (ecand.id !== c.id) Object.assign(ecand, { id: c.id, t: 0, pick: -1, playing: false, invite: false, sent: '', call: 0, edit: '', sheet: ecand.sheet === 'invite' ? '' : ecand.sheet, mo: -1 });
   if (L.includes(c)) emp.who = c.id;
   const at = L.findIndex(x => x.id === c.id), st = eStat()[c.id], sc = eHourScore(c), LH = c.live && c.hour, co = eCoachOf(c), ask = eAskAbout(c);
   const M = eMoments(c); if (ecand.mo < 0 || ecand.mo >= M.length) ecand.mo = Math.max(0, M.findIndex(m => m.kind === 'call'));
@@ -543,9 +550,11 @@ function eLineHtml(c, [k, text, res, play, plain]) {
   return `<p class="e-l ${k}">${eTy(text)}</p>`;
 }
 function eMoment(c, m, i) {
+  /* before any review there is only the log to open */
+  const sheet = !eOpen(c) || m.sheet === 'taken' ? m.sheet : '';
   return `<li class="e-mo ${m.kind} ${m.big ? 'big' : ''} ${m.ask ? 'ask' : ''} ${i === ecand.mo ? 'on' : ''}" data-i="${i}">${m.first ? '<h2 class="e-div">After the hour</h2>' : ''}
     <span class="e-time">${m.at == null ? '' : eMm(m.at)}</span><span class="e-node">${m.face ? eFace(m.face) : ''}</span>
-    <div class="e-mo-b"><h3>${m.sheet ? `<button data-esheet="${m.sheet}" data-mo="${i}">${esc(m.title)}${ic('right', 20)}</button>` : esc(m.title)}</h3>${m.facts ? `<p class="e-l facts">${m.facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}${m.lines.map(l => eLineHtml(c, l)).join('')}</div></li>`;
+    <div><h3>${sheet ? `<button data-esheet="${sheet}" data-mo="${i}">${esc(m.title)}${ic('right', 20)}</button>` : esc(m.title)}</h3>${m.facts ? `<p class="e-l facts">${m.facts.map(f => `<span>${esc(f)}</span>`).join('')}</p>` : ''}${m.lines.map(l => eLineHtml(c, l)).join('')}</div></li>`;
 }
 /* play this second of the call, or open the words when there is no recording */
 const eCanHear = call => { const u = eRecOf(call); return !!u && u !== 'loading'; };
@@ -554,7 +563,7 @@ const eMomentBtn = (call, ms, until) => `<button class="e-at" data-eaudio="${cal
 /* the whole hour in one line: calls and talks with Katrin as long as they were, everything else a mark */
 function eTrack(c, M) {
   const T_ = M.filter(m => m.at != null), end = Math.max(c.live ? 120 : 3600, ...T_.map(m => m.at + m.dur + 10)), P = s => Math.min(100, s / end * 100);
-  const step = c.live ? [30, 60, 120, 300, 600, 900].find(s => end / s <= 6) || 900 : 900, lab = s => end > 600 ? `${Math.round(s / 60)}${s ? '' : ''}` : eMm(s);
+  const step = c.live ? [30, 60, 120, 300, 600, 900].find(s => end / s <= 6) || 900 : 900, lab = s => end > 600 ? String(Math.round(s / 60)) : eMm(s);
   let x0 = 0; /* test calls can overlap: never draw one on top of the other */
   const marks = M.map((m, i) => {
     if (m.at == null) return '';
@@ -562,7 +571,7 @@ function eTrack(c, M) {
     if (long) x0 = l + w + .4;
     return long ? `<button class="e-seg ${m.kind} ${m.who || ''}" tabindex="-1" data-mo="${i}" style="left:${Math.min(l, 100 - w)}%;width:${w}%">${eFace(m.face)}</button>` : `<button class="e-tick ${m.kind}" tabindex="-1" data-mo="${i}" style="left:${l}%"></button>`;
   }).join('');
-  return `<div class="e-track" aria-hidden="true" data-end="${end}"><div class="e-rail">${marks}<i class="e-now"></i></div><div class="e-scale">${Array.from({ length: Math.floor(end / step) + 1 }, (_, k) => `<span style="left:${P(k * step)}%">${lab(k * step)}${end > 600 && k === Math.floor(end / step) ? ' min' : ''}</span>`).join('')}</div></div>`;
+  return `<div class="e-track" aria-hidden="true" data-end="${end}"><div class="e-rail">${marks}</div><div class="e-scale">${Array.from({ length: Math.floor(end / step) + 1 }, (_, k) => `<span style="left:${P(k * step)}%">${lab(k * step)}${end > 600 && k === Math.floor(end / step) ? ' min' : ''}</span>`).join('')}</div></div>`;
 }
 /* what scrolls: the story on a wide screen, the whole page on a phone */
 const eScroller = () => { const h = $('#e-hour'); return h && (/auto|scroll/.test(getComputedStyle(h).overflowY) ? h : h.closest('.e-ca')); };
@@ -573,8 +582,6 @@ function eHourSync(scroll) {
   if (scroll) { let k = 0; items.forEach((n, i) => { if (n.getBoundingClientRect().top <= line) k = i; }); if (box.scrollTop + box.clientHeight >= box.scrollHeight - 4) k = items.length - 1; ecand.mo = k; }
   items.forEach((n, i) => n.classList.toggle('on', i === ecand.mo));
   app.querySelectorAll('.e-track [data-mo]').forEach(n => n.classList.toggle('on', +n.dataset.mo === ecand.mo));
-  const seg = $(`.e-track [data-mo="${ecand.mo}"]`), now = $('.e-track .e-now');
-  if (now) { now.hidden = !seg; if (seg) now.style.left = seg.style.left; }
 }
 const eStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function eGoTo(i, { focus = false, jump = false } = {}) {
@@ -593,7 +600,10 @@ function eSheetFor(c, M) {
   let s = ecand.sheet;
   if (ecand.invite && s !== 'invite') s = ecand.sheet = 'invite';
   if (!s) { eUi.sheet = ''; eUi.fresh = false; return ''; }
-  const [k, who] = s.split(':'), LH = c.live && c.hour;
+  const LH = c.live && c.hour;
+  if (eOpen(c) && s !== 'taken') { ecand.sheet = eUi.sheet = ''; return ''; }
+  if (LH && s === 'notes') { s = ecand.sheet = 'call:' + c.hour.calls[0].prospect; ecand.tab = 'notes'; }
+  const [k, who] = s.split(':');
   const box = (label, inner) => eSheetBox(c.id + ':' + k + (who ? ':' + who : ''), label, 'e-sh-right', inner);
   if (k === 'invite') return box(`Invite ${eThis(c)}`, eInviteSheet(c));
   if (k === 'call') return box(`The call with ${hFirst(who)}`, LH ? eCallSheet(c, who) : eCallSample(c, who, M));
@@ -690,11 +700,12 @@ function eCallSheet(c, who) {
   if (!g) return head + eShBody('call', `<p class="e-lead">${call.status === 'error' ? 'The review of this call is not available right now.' : 'This call is being reviewed. It takes a few seconds.'}</p>${eTalk(c, call)}`);
   const gi = H.graded.findIndex(x => x.prospect === who); ecand.call = Math.max(0, gi);
   const tab = ecand.tab || 'said';
-  const facts = `<div class="e-outs"><div><b>${esc(g.outcome.text.replace(' · ', ', '))}</b><p>${PV.rule} from what was agreed on the call. ${g.crm && g.crm.logged ? `<span class="${g.crm.matches ? '' : 'e-no'}">${esc(g.crm.text)}.</span>` : 'Not logged in the CRM.'}</p></div>
+  const facts = `<div class="e-outs"><div><b>${eTy(g.outcome.text)}</b><p>${PV.rule} from what was agreed on the call. ${g.crm && g.crm.logged ? `<span class="${g.crm.matches ? '' : 'e-no'}">${eTy(g.crm.text)}.</span>` : 'Not logged in the CRM.'}</p></div>
     <div><b>${g.score == null ? 'Too short to score' : `${g.score}<small> of 100</small>`}</b><p>${eGradePv(g)} ${g.provenance.grade === 'AI review' ? '18 checks, each with its quote.' : 'Simple rules, because the AI review wasn’t available.'}${g.edited ? ' You changed at least one.' : ''}</p></div></div>`;
   const flags = g.flags.length ? `<div class="e-flags">${g.flags.map(f => `<div><b>Needs review: ${esc((E_FLAG[f.kind] || f.label).toLowerCase())}</b><p>${eQt(f.quote)} ${eMomentBtn(call, f.atMs)}</p>${f.reason ? `<small>${esc(f.reason)}</small>` : ''}</div>`).join('')}</div>` : '';
   const tabs = `<div class="rm-tabs e-tabs" role="group" aria-label="View">${[['said', 'What was said'], ['checks', 'Every check'], ['notes', 'Their notes']].map(([id, l]) => `<button class="${id === tab ? 'on' : ''}" data-etab="${id}" aria-pressed="${id === tab}">${l}</button>`).join('')}</div>`;
-  return `${head}${facts}${flags}${ePlayer(call)}${tabs}${eShBody('call:' + tab, tab === 'checks' ? eScorecard(c, call) : tab === 'notes' ? eNotesLive(call) : eTalk(c, call))}`;
+  const others = H.calls.length > 1 ? `<div class="e-hops" role="group" aria-label="Calls">${H.calls.map(x => `<button class="${x === call ? 'on' : ''}" data-ecall="${x.prospect}" aria-pressed="${x === call}" aria-label="The call with ${hFirst(x.prospect)}">${eFace(x.prospect, 'm')}</button>`).join('')}</div>` : '';
+  return `${head}${facts}${flags}${ePlayer(call)}<div class="e-tabrow">${tabs}${others}</div>${eShBody('call:' + tab, tab === 'checks' ? eScorecard(c, call) : tab === 'notes' ? eNotesLive(call) : eTalk(c, call))}`;
 }
 /* the conversation, with the checks on the line that proves them */
 function eTalk(c, call) {
@@ -707,10 +718,16 @@ function eTalk(c, call) {
       ${fl.length || ch.length ? `<div class="e-marks">${fl.map(f => `<span class="e-mark no">${ic('flag', 14)}${esc(E_FLAG[f.kind] || f.label)}</span>`).join('')}${ch.map(x => `<button class="e-mark ${x.status === 'met' ? 'ok' : x.status === 'partial' ? 'mid' : 'no'}" data-echeck="${x.id}">${ic(x.status === 'met' ? 'check' : x.status === 'partial' ? 'right' : 'ex', 14)}${esc(x.label)}</button>`).join('')}</div>` : ''}</div></li>`;
   }).join('')}</ol>`;
 }
+/* the four milestones of a call, as a sentence */
+function eMiles(m) {
+  const W = { permission: ['got permission to talk', 'didn’t ask for their time'], pain: ['found the problem', 'didn’t find the problem'], objection: ['handled the pushback', 'didn’t handle the pushback'], nextStep: ['left with a next step', 'left without a next step'] }, ks = Object.keys(W);
+  const yes = ks.filter(k => m[k]).map(k => W[k][0]), no = ks.filter(k => !m[k]).map(k => W[k][1]);
+  return [yes, no].filter(l => l.length).map(l => eCap(eAnd(l)) + '.').join(' ');
+}
 /* paquete 1, 3.8 + paquete 4, 2.1: every check with its quote; the employer can change one, with a reason */
 function eScorecard(c, call) {
   const g = call.grade, STATUS = ['met', 'partial', 'missed', 'not_applicable'];
-  return `<div id="e-score">${g.sections.map(s => `<section class="e-sec" id="e-sc-${s.id}"><header><h3>${esc(s.label)}</h3><span>${s.applicable ? `${s.met} of ${s.applicable} met` : 'Didn’t come up'}, worth ${s.points}</span></header>
+  return `<div id="e-score">${g.milestones ? `<p class="e-lead">${eMiles(g.milestones)}</p>` : ''}${g.sections.map(s => `<section class="e-sec" id="e-sc-${s.id}"><header><h3>${esc(s.label)}</h3><span>${s.applicable ? `${s.met} of ${s.applicable} met` : 'Didn’t come up'}, worth ${s.points}</span></header>
     ${s.checks.map(ch => { const key = `${call.prospect}|${ch.id}`, open = ecand.edit === key; return `<div class="e-chk ${ch.status}" id="e-ch-${ch.id}"><b class="e-res ${ch.status === 'met' ? 'ok' : ch.status === 'partial' ? 'mid' : ch.status === 'missed' ? 'no' : 'none'}">${esc(H_STATUS[ch.status])}</b>
       <div><h4>${esc(ch.label)}</h4>${ch.quote && ch.status !== 'not_applicable' ? `<p>${eQt(ch.quote)} ${ch.atMs != null ? eMomentBtn(call, ch.atMs) : ''}</p>` : ''}${ch.edited ? `<p class="e-edited">You changed this. The ${g.provenance.grade === 'AI review' ? 'AI review' : 'rule'} said ${esc(H_STATUS[ch.aiStatus].toLowerCase())}. Your reason: ${esc(ch.editNote)}</p>` : ''}</div>
       <button class="e-link" data-eedit="${key}" aria-expanded="${open}" aria-label="Change ${esc(ch.label)}">${open ? 'Close' : 'Change'}</button></div>
@@ -730,6 +747,7 @@ function eCallSample(c, who, M) {
   return `${eShHead(`The call with ${first}`, `${ms.map(m => eMm(m.dur)).join(' and ')} long. ${esc(P.name)} is an AI buyer.`, face)}
    ${eShBody('call', `<div class="e-moment"><p class="them">${eQt(said)}</p><p class="you">${esc(did)}</p><small>${eRes(res)} <span>${at} into the hour</span> ${PV.ai}</small></div>
     ${notes.length ? `<h3>Also in this call</h3><ul class="e-ul">${notes.map(l => `<li class="${l[0]}">${eTy(l[1])}</li>`).join('')}</ul>` : ''}
+    ${who === 'jonas' && c.nc ? `<button class="e-link e-go" data-esheet="notes">What ${esc(eFirst(c))} wrote down, next to what Jonas said ${ic('right', 17)}</button>` : ''}
     <p class="e-src"><i class="e-smp">sample</i> ${esc(eFirst(c))} is an example, so there is no recording or transcript to open. This session’s calls have both.</p>`)}`;
 }
 
@@ -742,8 +760,8 @@ function eCoachLive(c) {
     return `<section class="e-turn"><header><h3>${call.afterFeedback ? 'After the advice' : 'Before the advice'}, with ${who}</h3><b class="e-res ${co.status === 'met' ? 'ok' : co.status === 'not_applicable' ? 'none' : 'no'}">${co.status === 'met' ? 'Asked first' : co.status === 'not_applicable' ? 'No pushback' : 'Answered straight away'}</b></header>
       ${co.buyerQuote ? `<p class="them">${eQt(co.buyerQuote)} ${co.buyerAtMs != null ? eMomentBtn(call, co.buyerAtMs) : ''}</p>` : ''}${co.quote ? `<p class="you">${eQt(co.quote)} ${co.atMs != null ? eMomentBtn(call, co.atMs) : ''}</p>` : ''}</section>`;
   };
-  return `${eShHead(`<span class="e-cverdict">${title}</span>`, `“${esc(HOUR_FEEDBACK)}”`, eFace('katrin', 'xl'))}
-   ${eShBody('katrin', `${H.calls.map(row).join('')}<p class="e-src">${ePvG(c)} finds the buyer’s first pushback in each call and what was said next. ${PV.rule} compares the calls before and after Katrin.</p>`)}`;
+  return `${eShHead(`${title}`, `“${esc(HOUR_FEEDBACK)}”`, eFace('katrin', 'xl'))}
+   ${eShBody('katrin', `${H.calls.map(row).join('')}<p class="e-src">${eByAi(c) ? `${PV.ai} finds the buyer’s first pushback in each call and what was said next. ${PV.rule} compares the calls before and after Katrin.` : `${PV.rule} finds the buyer’s first pushback in each call and what was said next, and compares the calls before and after Katrin.`}</p>`)}`;
 }
 function eCoachSample(c) {
   const M = T.cohortMedian, q = c.q, co = eCoachOf(c), x = i => 70 + i * 190, y = v => 186 - v * 38, name = esc(eFirst(c));
@@ -807,13 +825,13 @@ function eSkills(c) {
   return `${eShHead('Skills against the group', 'The dashed shape is the middle of the group.')}
    ${eShBody('skills', `<div class="e-two">${shape('Sales craft', T.hard, c.h, M.h)}${shape('How they work', T.soft, c.so, M.so)}</div>
     <dl class="e-rows">${nums.map(([a, b, ok, r]) => `<div><dt>${a}${r ? `<small>good is ${r}</small>` : ''}</dt><dd>${b}${ok == null ? '' : ` <b class="e-res ${ok ? 'ok' : 'mid'}">${ok ? 'In range' : 'Watch'}</b>`}</dd></div>`).join('')}</dl>
-    <p class="e-src">${ePvG(c)} the shapes. ${PV.rule} the talk numbers${LH ? ', approximate, from the transcripts' : ''}. Talk numbers never change the score.</p>`)}`;
+    <p class="e-src">${ePvG(c)} the shapes. ${PV.rule} the talk numbers${LH ? ', approximate, from the transcripts' : ''}. Talk numbers never change the score.${LH ? ' The score is the average of the calls, and each call counts the same.' : ''}</p>`)}`;
 }
 
 /* ---------- how the hour was taken: facts about the trial, then the full log ---------- */
 function eTaken(c) {
   const m = eMetrics(c), LH = c.live && c.hour;
-  const facts = [['First call after', m.dial, c.live ? '' : `the group ${m.medDial}`], ['Read Sam’s notes', /^Yes/.test(m.note) ? m.note.replace('Yes · ', '').replace('opened', 'Opened them') : 'No'], ['Saw the visit to the pricing page', m.visit], ['Asked Katrin for help', m.help ? `${m.help} time${m.help > 1 ? 's' : ''}` : 'No', 'asking shows ownership'], ['Answered Tom’s email in', m.reply, c.live ? '' : `the group ${m.medReply}`], ['Facts caught in the notes', m.notes.replace('/', ' of ')], ['Logged in the CRM', m.logs ? `${m.logs} time${m.logs === 1 ? '' : 's'}` : 'Never'], ['Left the trial tab', m.away === 'None' ? 'Never' : m.away.replace(/^1× · /, 'Once, for ').replace(/× · (.*)/, ' times, $1 in all')], ['Copied or pasted', m.paste ? `${m.paste} time${m.paste > 1 ? 's' : ''}` : 'Never']];
+  const facts = [['First call after', m.dial, c.live ? '' : `the group ${m.medDial}`], ['Read Sam’s notes', /^Yes/.test(m.note) ? m.note.replace('Yes · ', '').replace('opened', 'Opened them') : 'No'], ['Saw the visit to the pricing page', m.visit], ['Asked Katrin for help', m.help ? `${m.help} time${m.help > 1 ? 's' : ''}` : 'No', 'asking shows ownership'], ['Answered Tom’s email in', m.reply, c.live ? '' : `the group ${m.medReply}`], ['Facts caught in the notes', m.notes.replace('/', ' of ')], LH ? ['Calls logged in the CRM', `${c.hour.crmLogged} of ${c.hour.graded.length}`] : ['Logged in the CRM', (n => n ? `${n} time${n === 1 ? '' : 's'}` : 'Never')(c.live ? eEvents(c).filter(e => e.ty === 'call.disposition').length : m.logs)], ['Left the trial tab', m.away === 'None' ? 'Never' : m.away.replace(/^1× · /, 'Once, for ').replace(/× · (.*)/, ' times, $1 in all')], ['Copied or pasted', m.paste ? `${m.paste} time${m.paste > 1 ? 's' : ''}` : 'Never']];
   return `${eShHead('How the hour was taken', c.live ? 'Real events from this browser. The candidate never sees this page.' : `Logged during ${esc(eFirst(c))}’s hour. The candidate never sees this page.`)}
    ${eShBody('taken', `${LH ? eIntegrity(c, m) : ''}<dl class="e-rows">${facts.map(([a, b, n]) => `<div><dt>${a}${n ? `<small>${n}</small>` : ''}</dt><dd>${esc(b === '—' ? '–' : b)}</dd></div>`).join('')}</dl>${eTimeline(c)}
     <p class="e-src">${PV.rule} Candidates are told at the start that the hour is recorded and reviewed. These are questions for the interview, not verdicts: a tab switch can be a doorbell.${c.live ? '' : ' <i class="e-smp">sample</i>'}</p>`)}`;
@@ -918,14 +936,14 @@ SCREENS.candidate = {
   render: arg => candidateScreen(arg), tone: 'night', voice: eVoice,
   island(arg) {
     const c = eGet(arg) || T.cands[0], L = eLineup(), i = L.findIndex(x => x.id === c.id), n = L.length, prev = L[(Math.max(i, 0) + n - 1) % n], next = L[(i + 1) % n], inv = eStat()[c.id] === 'invited';
-    return ISL.home + ISL.btn('left', `Previous: ${esc(eName(prev))}`, `href="#candidate-${prev.id}"`, { cls: 'solid' }) + ISL.text(`<span class="e-isl-t">${i < 0 ? '' : `${i + 1} of ${n}`}</span>`) + ISL.btn('right', `Next: ${esc(eName(next))}`, `href="#candidate-${next.id}"`, { cls: 'solid' })
+    return ISL.home + ISL.btn('left', `Previous: ${esc(eName(prev))}`, `href="#candidate-${prev.id}"`, { cls: 'solid' }) + (i < 0 ? '' : ISL.text(`<span class="e-isl-t">${i + 1} of ${n}</span>`)) + ISL.btn('right', `Next: ${esc(eName(next))}`, `href="#candidate-${next.id}"`, { cls: 'solid' })
       + (inv ? ISL.act('Invited', 'data-einv="1"', { sec: true, icon: 'check' }) : ISL.act(c.live ? 'Invite' : `Invite ${esc(eFirst(c))}`, 'data-einv="1"', { off: eOpen(c) }));
   },
   enter(arg) {
     Object.keys(eRec).forEach(k => { if (!eRec[k]) delete eRec[k]; });
     if (arg === 'live' && window.MAYBE_HOUR) { MAYBE_HOUR.refresh(); MAYBE_HOUR.market(); }
     /* arriving from a cell of the grid: that step's checks (live) or the skill shapes (sample) */
-    const f = ecand.focus; ecand.focus = ''; ecand.invite = false; ecand.sheet = '';
+    const f = ecand.focus; ecand.focus = ''; ecand.invite = false;
     if (f) {
       const c = eGet(arg), LH = c && c.live && c.hour;
       if (f === 'coach') ecand.sheet = 'katrin';
@@ -940,6 +958,7 @@ SCREENS.candidate = {
     if (!location.hash.startsWith('#candidate')) return false;
     if ('mo' in ds && !('esheet' in ds)) eGoTo(+ds.mo);
     else if ('esheet' in ds) { if ('mo' in ds) ecand.mo = +ds.mo; eOpenSheet(ds.esheet); }
+    else if ('ecall' in ds) { ecand.sheet = 'call:' + ds.ecall; ecand.edit = ''; if (eA.el) eA.el.pause(); ePaint(); }
     else if ('etab' in ds) { ecand.tab = ds.etab; ecand.edit = ''; ePaint(); }
     else if ('echeck' in ds) { ecand.tab = 'checks'; ePaint(); eShow($('#e-ch-' + ds.echeck)); }
     else if ('ept' in ds) { const ev = eEvents(eGet(ecand.id)); ecand.pick = +ds.ept; ecand.t = ev[ecand.pick].at; ecand.playing = false; eTlPaint(); }
@@ -987,10 +1006,10 @@ addEventListener('keydown', e => {
   if (!emr && !can || e.ctrlKey || e.metaKey || e.altKey || map && !map.hidden) return;
   const sheet = emr ? emp.sheet : ecand.sheet || ecand.invite;
   if (e.key === 'Escape' && sheet) { e.preventDefault(); if (emr) { emp.sheet = ''; ePaint(); } else eOpenSheet(''); return; }
-  if (e.target.matches('input,textarea,select') || sheet) return;
+  if (e.target.matches('input,textarea,select') || emr && sheet || can && ecand.invite) return;
   const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], v = { ArrowUp: -1, ArrowDown: 1 }[e.key];
   if (d) { e.preventDefault(); if (emr) eStepTo(d); else { const L = eLineup(), i = L.findIndex(x => x.id === ecand.id); location.hash = 'candidate-' + L[(i + d + L.length) % L.length].id; } }
-  else if (v) { e.preventDefault(); if (emr) { emp.q = ((emp.q || 0) + v + 3) % 3; ePick(emp.who); } else { const n = document.querySelectorAll('.e-mo').length; eGoTo(Math.max(0, Math.min(n - 1, ecand.mo + v)), { focus: true }); } }
+  else if (v && !sheet) { e.preventDefault(); if (emr) { emp.q = ((emp.q || 0) + v + 3) % 3; ePick(emp.who); } else { const n = document.querySelectorAll('.e-mo').length; eGoTo(Math.max(0, Math.min(n - 1, ecand.mo + v)), { focus: true }); } }
 });
 /* the live hour changed (a review or the market arrived): repaint where you are */
 document.addEventListener('hour:update', () => {
@@ -1004,5 +1023,6 @@ document.addEventListener('click', e => {
   const box = $('#e-player'), r = w.getBoundingClientRect(); if (!box) return;
   eA.until = 0; eAudio().currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (+box.dataset.len || 0);
 });
-addEventListener('hashchange', () => { if (eA.el && !eA.el.paused) eA.el.pause(); });
+/* leaving a page stops the recording; a sheet stays open only from one person to the next */
+addEventListener('hashchange', e => { if (eA.el && !eA.el.paused) eA.el.pause(); if (!/#candidate/.test(e.oldURL || '')) ecand.sheet = ''; });
 addEventListener('resize', () => { if (location.hash.startsWith('#candidate')) eHourSync(); });
