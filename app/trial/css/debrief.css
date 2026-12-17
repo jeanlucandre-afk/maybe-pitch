@@ -83,3 +83,11 @@
   .db-title{border-left:0;padding-left:0;flex-basis:100%;order:5}
 }
 @media (prefers-reduced-motion:reduce){.db-w{opacity:1}}
+
+/* Katrin thinking (live 1:1, chat B): three dots while her AI reply or the call review arrives */
+.db-dots { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: middle; }
+.db-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; animation: db-dot 1s infinite ease-in-out; }
+.db-dots i:nth-child(2) { animation-delay: .15s; }
+.db-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes db-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: .9; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .db-dots i { animation: none; opacity: .6; } }

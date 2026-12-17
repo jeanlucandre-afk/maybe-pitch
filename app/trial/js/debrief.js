@@ -6,7 +6,80 @@ IC.cam = 'M3 7h12v10H3zM15 10l6-3v10l-6-3';
 IC.camoff = 'M3 3l18 18M15 10l6-3v10l-6-3M13 17H3V7h2';
 IC.cc = 'M3 5h18v14H3zM10 10a2 2 0 1 0 0 4M17 10a2 2 0 1 0 0 4';
 
-const deb = { phase: 'idle', step: 0, start: 0, mic: true, cam: true, cc: true, talking: false, line: '', who: 'k', waiting: null, followed: {}, answers: {}, noteTyped: '', fbGiven: false };
+const deb = { phase: 'idle', step: 0, start: 0, mic: true, cam: true, cc: true, talking: false, thinking: false, line: '', who: 'k', waiting: null, followed: {}, answers: {}, noteTyped: '', fbGiven: false, ai: {}, lastAsk: '' };
+
+/* ---------- live 1:1 (chat B): Katrin reads the real grade of call 1 and answers with AI ----------
+   Her one piece of feedback and the CRM check come from the grade (code); the AI only writes her replies
+   to the student's answers (api/katrin.js). Without a grade or the AI she says her scripted lines. */
+const DB_FB = 'When a buyer pushes back, ask one question before you answer it.';
+const DB_WAIT_MS = 7000;
+const dbGrade = () => { const c = window.MAYBE_HOUR && MAYBE_HOUR.state.calls.jonas; return c && c.grade ? c.grade : null; };
+const dbGrading = () => { const c = window.MAYBE_HOUR && MAYBE_HOUR.state.calls.jonas; return !!(c && c.status === 'grading'); };
+const dbShort = (q, n = 14) => { const w = String(q || '').split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : String(q || ''); };
+function dbLogged() { if (T.call1) return T.call1; try { return JSON.parse(sessionStorage.getItem('maybe-trial-call1') || 'null'); } catch { return null; } }
+function dbCrmLine(g) {
+  const c = dbLogged(), d = T.debriefCrm;
+  if (!c) return d.notLogged;
+  if (!g) return d.logged.replace('{outcome}', `"${c.outcome}"`).replace('{next}', c.next && c.next !== 'None' ? `, next step ${c.next}${c.date ? ' ' + c.date : ''}${c.time ? ' at ' + c.time : ''}` : ', no next step');
+  const booked = g.outcome.label === 'booked', f = g.facts || {};
+  let line;
+  if (c.outcome === 'Meeting booked' && !booked) line = `You logged "Meeting booked", but I didn't hear Jonas agree a day and a time. Log what actually happened.`;
+  else if (c.outcome !== 'Meeting booked' && booked) line = `You logged "${c.outcome}", but Jonas agreed ${f.day} at ${f.time}. Change it to "Meeting booked".`;
+  else line = `I saw the call in the CRM: "${c.outcome}"${c.next && c.next !== 'None' ? `, ${c.next.toLowerCase()}${c.date ? ' ' + c.date : ''}${c.time ? ' at ' + c.time : ''}` : ''}. That matches what I heard.`;
+  const n = g.notes;
+  if (n && n.of) {
+    const miss = n.items.find(i => i.inCall && i.inNotes !== 'captured');
+    line += !n.written ? ' I don\'t see any notes yet, though.' : miss ? ` Your notes don't say much about the ${miss.label.toLowerCase()}.` : ' Your notes cover what he told you.';
+  }
+  return line;
+}
+function dbLikedLine(g) {
+  const w = g && g.wentWell && g.wentWell[0];
+  if (!w) return g ? 'What I liked: you stayed in the conversation all the way to the end.' : null;
+  return `What I liked: ${w.did || 'that moment'}, when you said "${dbShort(w.quote, 12)}".`;
+}
+function dbFeedback(g) {
+  const fb = T.managerFeedback;
+  if (!g) return { line: null, evidence: fb.evidence };
+  const c = g.coach || {};
+  if ((c.status === 'missed' || c.status === 'partial') && c.buyerQuote) return {
+    line: `One thing for your next call. At ${hMs(c.buyerAtMs)} Jonas said "${dbShort(c.buyerQuote)}", and you went straight to your answer. Next time someone pushes back, ask one question before you answer it.`,
+    evidence: `At ${hMs(c.buyerAtMs)} Jonas pushed back: "${c.buyerQuote}".${c.quote ? ` At ${hMs(c.atMs)} the reply was "${c.quote}", with no question first.` : ''}`,
+  };
+  if (c.status === 'met') return {
+    line: `One thing for your next call. At ${hMs(c.atMs)}, when Jonas pushed back, you asked "${dbShort(c.quote, 10)}" before answering. Keep that every time: when a buyer pushes back, ask one question before you answer it.`,
+    evidence: `At ${hMs(c.atMs)} the candidate already asked "${c.quote}" after Jonas pushed back${c.buyerQuote ? ` ("${c.buyerQuote}")` : ''}.`,
+  };
+  return { line: 'One thing for your next call. Jonas didn\'t push back much, but Aylin will. When a buyer pushes back, ask one question before you answer it.', evidence: 'Jonas raised no clear pushback on call 1.' };
+}
+function dbCallFacts(g) {
+  if (!g) return null;
+  const c = g.coach || {};
+  return { outcome: g.outcome.text, wentWell: (g.wentWell || []).map(w => ({ text: `You ${w.did}.`, quote: w.quote })), toImprove: g.toImprove, pushback: c.buyerQuote || '', reply: c.status !== 'met' ? c.quote || '' : '', crm: dbCrmLine(g) };
+}
+/* asks Katrin's AI reply as soon as the student answers, so it is ready when she speaks */
+function dbAsk(stage, question, answer) {
+  const p = fetch('/api/katrin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage, question, answer, call: dbCallFacts(dbGrade()) }) })
+    .then(r => r.ok ? r.json() : null).then(j => j && j.reply ? j.reply : null).catch(() => null);
+  deb.ai[stage] = p;
+  return p;
+}
+/* waits for something (the grade, an AI line) while Katrin "thinks", but never longer than DB_WAIT_MS */
+function dbThink(promise, done) {
+  let over = false;
+  const finish = v => { if (over) return; over = true; deb.thinking = false; if (location.hash === '#debrief') dbPaintAns(); done(v); };
+  deb.thinking = true; dbPaintAns();
+  later(() => finish(null), DB_WAIT_MS);
+  Promise.resolve(promise).then(finish, () => finish(null));
+}
+function dbWaitGrade() {
+  if (!dbGrading()) return Promise.resolve(dbGrade());
+  return new Promise(res => { const on = () => { if (!dbGrading()) { document.removeEventListener('hour:update', on); res(dbGrade()); } }; document.addEventListener('hour:update', on); });
+}
+/* the 1:1 transcript, for the student's results page */
+function dbRecord(who, text) {
+  try { const l = JSON.parse(sessionStorage.getItem('maybe-hour-1on1') || '[]'); l.push({ who, text, atMs: deb.start ? Date.now() - deb.start : 0 }); sessionStorage.setItem('maybe-hour-1on1', JSON.stringify(l.slice(-60))); } catch { }
+}
 const dmm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const DB_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let dbRec = null;
@@ -21,7 +94,7 @@ function dbComposer() {
   const w = deb.waiting;
   if (deb.phase === 'ended') return `<div class="db-done in">${ic('check', 16, 'color:var(--ok)')}<span>Meeting ended. Katrin's note is in your 1:1 notes. <b>Aylin Demir</b> is next on your call list.</span><a class="btn" href="#crm">Back to the CRM</a></div>`;
   if (deb.phase !== 'live') return `<div class="db-wait">${ic('video', 16)} Joining…</div>`;
-  if (!w) return `<div class="db-wait">${deb.talking ? `${wave(5, 14, 2)} Katrin is talking` : 'Listening…'}</div>`;
+  if (!w) return `<div class="db-wait">${deb.talking ? `${wave(5, 14, 2)} Katrin is talking` : deb.thinking ? '<span class="db-dots"><i></i><i></i><i></i></span> Katrin is thinking' : 'Listening…'}</div>`;
   return `<form id="dbf" class="db-form in" autocomplete="off">
     <div class="db-q">${ic('chat', 14)} Answer in your own words. Type, or speak if your browser allows it.</div>
     <textarea id="dbt" rows="3" placeholder="${w.optional ? 'Ask her anything, or say you are good to go' : 'Your answer…'}" ${deb.mic ? '' : 'disabled'}>${esc(w.draft || '')}</textarea>
@@ -87,6 +160,7 @@ function dbPaintDoc() { const d = $('.db-doc'); if (d) d.outerHTML = dbNotesDoc(
 function debClock() { if (location.hash !== '#debrief' || deb.phase !== 'live') return; const t = $('#dbtime'); if (t) t.textContent = dmm((Date.now() - deb.start) / 1000); later(debClock, 1000); }
 
 function dbSay(x, done) {
+  dbRecord('katrin', x);
   deb.who = 'k'; deb.line = x; deb.talking = true; dbPaintCap(); dbPaintTalk();
   if (!deb.waiting) dbPaintAns();
   const ms = 700 + x.split(' ').length * 260 + 900;
@@ -102,24 +176,34 @@ function dbStep() {
   const s = T.debrief[deb.step];
   if (!s) return;
   const next = () => { deb.step++; dbStep(); };
+  const prev = T.debrief[deb.step - 1] || {};
   if (s.k === 'say') {
     if (s.fb) {
-      const fb = T.managerFeedback;
+      const g = dbGrade(), live = dbFeedback(g);
+      const fb = { ...T.managerFeedback, text: DB_FB, evidence: live.evidence, live: !!g };
       deb.fbGiven = true; T.feedbackGiven = fb;
-      track('manager.feedback', { id: fb.id, text: fb.text, evidence: fb.evidence, checkIn: fb.checkIn, lookFor: fb.lookFor, call: 1 });
+      track('manager.feedback', { id: fb.id, text: fb.text, evidence: fb.evidence, checkIn: fb.checkIn, lookFor: fb.lookFor, call: 1, live: !!g });
       try { sessionStorage.setItem('maybe-trial-feedback', JSON.stringify(fb)); } catch { }
       later(() => dbTypeNote(fb.text), 1800);
+      return dbSay(live.line || s.x, next);
     }
+    if (/^What I liked/.test(s.x)) return dbSay(dbLikedLine(dbGrade()) || s.x, next);
+    /* her reaction to an answer: the AI line asked when the student answered, or her scripted one */
+    if (prev.k === 'ask' && deb.ai[prev.id]) return dbThink(deb.ai[prev.id], r => dbSay(r || s.x, next));
     return dbSay(s.x, next);
   }
-  if (s.k === 'ask') return dbSay(s.x, () => { deb.waiting = { id: s.id, q: s.x, more: s.more, optional: s.optional, at: Date.now(), first: 0, method: 'typed', voice: false, draft: '' }; dbPaintAns(); });
+  if (s.k === 'ask') return dbSay(s.x, () => { deb.lastAsk = s.x; deb.waiting = { id: s.id, q: s.x, more: s.more, optional: s.optional, at: Date.now(), first: 0, method: 'typed', voice: false, draft: '' }; dbPaintAns(); });
   if (s.k === 'crm') {
-    const c = T.call1, d = T.debriefCrm;
-    const line = c ? d.logged.replace('{outcome}', `"${c.outcome}"`).replace('{next}', c.next && c.next !== 'None' ? `, next step ${c.next}${c.date ? ' ' + c.date : ''}${c.time ? ' at ' + c.time : ''}` : ', no next step') : d.notLogged;
-    track('manager.crm_check', { logged: !!c });
-    return dbSay(line, next);
+    const go = g => { track('manager.crm_check', { logged: !!dbLogged(), live: !!g, matches: g ? !/^You logged/.test(dbCrmLine(g)) : null }); dbSay(dbCrmLine(g), next); };
+    /* a review still running (first one, or again with the notes just logged) is worth a few seconds' wait */
+    return !dbGrading() ? go(dbGrade()) : dbSay('Give me a second, I\'m pulling up your call.', () => dbThink(dbWaitGrade(), () => go(dbGrade())));
   }
-  if (s.k === 'reply') { const a = (deb.answers.q3 || {}).text || ''; const r = a.trim() ? T.debriefReplies.find(([re]) => re.test(a)) : [0, 'Okay.']; return dbSay(r ? r[1] : T.debriefReplies[T.debriefReplies.length - 1][1], next); }
+  if (s.k === 'reply') {
+    const a = (deb.answers.q3 || {}).text || '';
+    const scripted = a.trim() ? (T.debriefReplies.find(([re]) => re.test(a)) || T.debriefReplies[T.debriefReplies.length - 1])[1] : 'Okay.';
+    if (a.trim() && deb.ai.q3) return dbThink(deb.ai.q3, r => dbSay(r || scripted, next));
+    return dbSay(scripted, next);
+  }
   if (s.k === 'end') return dbSay(s.x, () => { deb.phase = 'ended'; deb.line = ''; track('debrief.end', { dur: Math.round((Date.now() - deb.start) / 1000), answers: Object.keys(deb.answers).length }); render(); });
 }
 function dbAnswer() {
@@ -133,6 +217,9 @@ function dbAnswer() {
   const prev = deb.answers[w.id];
   deb.answers[w.id] = { q: w.q, text: prev ? prev.text + ' / ' + text : text, words: (prev ? prev.words : 0) + words, secs: (prev ? prev.secs : 0) + secs, firstKeySecs: prev ? prev.firstKeySecs : firstKey, method, followUp: !!prev };
   track('debrief.answer', { id: w.id, q: w.q, text, words, secs, firstKeySecs: firstKey, method, followUp: !!prev });
+  if (text) dbRecord('you', text);
+  const final = w.optional || words >= 6 || !w.more || deb.followed[w.id];
+  if (final && text) dbAsk(w.id, deb.answers[w.id].q, deb.answers[w.id].text);
   deb.who = 'me'; deb.line = text || '(nothing for now)'; dbPaintCap();
   deb.waiting = null; dbPaintAns();
   const tooShort = !w.optional && words < 6 && w.more && !deb.followed[w.id];
@@ -148,7 +235,9 @@ SCREENS.debrief = {
     if (deb.phase === 'ended') return;
     if (deb.phase === 'live') { debClock(); if (!deb.waiting) dbStep(); return; }
     deb.phase = 'joining'; render();
-    track('debrief.join', { afterCall: !!T.call1 });
+    if (window.MAYBE_HOUR) MAYBE_HOUR.refresh();
+    try { sessionStorage.removeItem('maybe-hour-1on1'); } catch { }
+    track('debrief.join', { afterCall: !!T.call1, graded: !!dbGrade() });
     later(() => { deb.phase = 'live'; deb.start = Date.now(); render(); debClock(); later(dbStep, 900); }, 1600);
   },
   click(t, ds) {

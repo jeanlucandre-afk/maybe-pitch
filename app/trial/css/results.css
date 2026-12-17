@@ -97,3 +97,33 @@
   .r-pad{padding:14px}
   .r-time{width:auto}
 }
+
+/* live hour (chat B): review status, yes/no criteria with quotes, outcome chips */
+.r-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg2)}
+.r-state.err{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent);background:var(--bad-soft)}
+.r-state .chip{margin-left:auto}
+.r-crit2{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:4px 0;color:var(--ink2)}
+.r-crit2>.ico{flex:none;margin-top:2px;color:var(--accent-strong)}
+.r-crit2.no,.r-crit2.na{color:var(--mut)}
+.r-crit2>.r-x0{margin-top:0}
+.r-na{flex:none;width:24px;font:500 10px var(--mono);color:var(--dim);margin-top:3px}
+.r-q{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.r-tip{font-size:12px;color:var(--dim);margin-top:2px}
+.r-range.r-none{background:repeating-linear-gradient(90deg,var(--panel2) 0 6px,transparent 6px 10px)}
+.r-sample{border-style:dashed;color:var(--mut)}
+.h-out{display:inline-flex;align-items:center;font-size:11.5px;font-weight:500;border-radius:999px;padding:1px 9px;border:1px solid var(--line);white-space:nowrap}
+.h-out.ok{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.h-out.mid{color:var(--ink2);background:var(--panel2)}
+.h-out.no{color:var(--mut);border-style:dashed}
+.r-offline{color:var(--ink2);align-items:center}
+.r-offline .chip{margin-left:auto}
+/* paquete 3: partly met, the section's suggestion, the 40-60% band, a quoted line lighting up */
+.r-half{flex:none;width:13px;text-align:center;font:600 12px var(--mono);color:var(--ink2)}
+.r-sugg{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink2);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.r-band{position:relative}
+.r-band>s{position:absolute;top:0;bottom:0;left:40%;width:20%;background:color-mix(in srgb,var(--ok) 16%,transparent);border-left:1px dashed var(--line-strong);border-right:1px dashed var(--line-strong);text-decoration:none;z-index:0}
+.r-band>div{position:relative;z-index:1;opacity:.85}
+.r-line.flash{animation:r-flash 2s ease-out}
+@keyframes r-flash{0%,30%{background:color-mix(in srgb,var(--accent-strong) 22%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.r-line.flash{animation:none;background:var(--accent-soft)}}
+.r-loading{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
