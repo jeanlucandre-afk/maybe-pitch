@@ -26,7 +26,7 @@ const ISL = {
   /* a round button. attrs: 'data-call="mute"' or 'href="#crm"'; on = pressed or current; n = a small count */
   btn: (icon, label, attrs = '', { on = false, n = 0, cls = '' } = {}) => `<${/^href/.test(attrs) ? 'a' : 'button'} class="isl-btn ${on ? 'on' : ''} ${cls}" ${attrs} aria-label="${label}">${ic(icon, 20)}${n ? `<em>${n}</em>` : ''}<span class="isl-tip">${label}</span></${/^href/.test(attrs) ? 'a' : 'button'}>`,
   /* the tool you are in: white pill with its name */
-  here: (icon, label, attrs = '', { n = 0 } = {}) => `<button class="isl-here" ${attrs} aria-current="page">${ic(icon, 20)}<span>${label}</span>${n ? `<em>${n}</em>` : ''}</button>`,
+  here: (icon, label, attrs = '', { n = 0 } = {}) => `<button class="isl-here" ${attrs} aria-current="page" aria-label="${label}${n ? `, ${n} new` : ''}">${ic(icon, 20)}<span>${label}</span>${n ? `<em>${n}</em>` : ''}</button>`,
   /* the one action of this moment: lime. sec = the quieter second one; red = hang up */
   act: (label, attrs = '', { icon = '', sec = false, red = false, off = false } = {}) => `<${/^href/.test(attrs) ? 'a' : 'button'} class="isl-act ${sec ? 'sec' : ''} ${red ? 'red' : ''}" ${attrs} ${off ? 'disabled' : ''} aria-label="${label}">${icon ? ic(icon, 20) : ''}<span>${label}</span></${/^href/.test(attrs) ? 'a' : 'button'}>`,
   text: (html, id = '') => `<span class="isl-text" ${id ? `id="${id}"` : ''}>${html}</span>`,
@@ -129,6 +129,11 @@ const ROOM = (() => {
   /* ---------- the map: what MAYBE is, in one look, and the presenter's way around ---------- */
   const DOORS = [['lav', 'katrin', 'Katrin welcomes you', 'onboarding'], ['white', '', 'Look into your accounts', 'crm'], ['violet', 'jonas', 'Call Jonas', 'call-jonas'], ['lime', 'katrin', 'Get one piece of advice', 'debrief'], ['deep', 'aylin', 'Use it on Aylin', 'call-aylin'], ['lilac', 'tom', 'Call Tom', 'call-tom'], ['lav', 'you', 'See what you did well', 'results'], ['night', 'yusuf', 'Decide who to meet', 'employer']];
   let back = null;
+  const sample = () => { try { return sessionStorage.getItem('maybe-sample'); } catch { return null; } };
+  addEventListener('load', () => {
+    if (!sample()) return; document.body.dataset.sample = 1;
+    if (sample() === 'load' && window.MAYBE_HOUR) { sessionStorage.setItem('maybe-sample', '1'); MAYBE_HOUR.simulate('good'); }
+  });
   const isOpen = () => !mapEl.hidden;
   function map(open) {
     if (open === isOpen()) return;
@@ -140,18 +145,19 @@ const ROOM = (() => {
      <nav class="map-strip" aria-label="The hour">${DOORS.map(([c, p, t, r]) => `<a class="map-door ${c} ${r === cur ? 'cur' : ''}" href="#${r}" ${r === cur ? 'aria-current="page"' : ''}><b>${t}</b>${r === 'employer' ? '<img class="far" src="img/peeps/lena.svg" alt=""><img class="far b" src="img/peeps/jonah.svg" alt="">' : ''}${p ? `<span class="map-p" data-door="${p}"></span>` : '<span class="map-desk"><i></i><i></i><i></i><i></i></span>'}${r === cur ? '<span class="map-now">You are here</span>' : ''}</a>`).join('')}</nav>
      <div class="map-sides"><div><b>The student</b> lives the hour</div><div><b>The company</b> sees the evidence</div></div>
      <footer class="map-f"><p>Presenter view. Candidates only see their own hour. Plotline, its people and all numbers are made up. People drawn with Open Peeps.</p>
-      <div><button class="map-q" data-mapdo="fill">Load a sample hour</button><button class="map-q" data-mapdo="reset">Start over</button><button class="map-go" data-mapdo="close">${cover ? 'Start with the student' : 'Back to the demo'}</button></div></footer>`;
+      <div>${sample() ? '<span class="map-q">Sample hour loaded</span>' : '<button class="map-q" data-mapdo="fill">Load a sample hour</button>'}<button class="map-q" data-mapdo="reset">Start over</button><button class="map-go" data-mapdo="close">${cover ? 'Start with the student' : 'Back to the demo'}</button></div></footer>`;
     mapEl.hidden = false;
     mapEl.querySelectorAll('[data-door]').forEach(x => Peep.mount(x, x.dataset.door, { smile: /jonas|aylin/.test(x.dataset.door) ? .4 : .9 }));
     mapEl.tabIndex = -1; mapEl.focus({ preventScroll: true });
   }
-  /* Presenter only. "Start over" forgets this browser's hour (asks once); "Load a sample hour" fills results and company. */
+  /* Presenter only. "Start over" forgets this browser's hour; "Load a sample hour" replaces it with three good example calls, so
+     results and company are full. Both ask once when there is something to lose. A sample hour says so on every room. */
   function mapDo(b) {
     const a = b.dataset.mapdo;
     if (a === 'close') { if (name() === 'start') location.hash = 'onboarding'; else map(false); return; }
-    if (a === 'fill') { if (window.MAYBE_HOUR) { MAYBE_HOUR.simulate('good', { audio: true }); b.textContent = 'Sample hour loaded'; b.disabled = true; } return; }
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Forget this hour?'; return; }
-    try { sessionStorage.setItem('maybe-reset', '1'); } catch { } // index.html clears on the next load: leaving the page still saves an open call
+    const fills = a === 'fill', real = window.MAYBE_HOUR && MAYBE_HOUR.calls().length;
+    if (!b.dataset.sure && (real || !fills)) { b.dataset.sure = 1; b.textContent = fills ? 'Replace this hour?' : 'Forget this hour?'; return; }
+    try { sessionStorage.setItem('maybe-reset', fills ? 'fill' : '1'); } catch { } // index.html clears on the next load: leaving the page still saves an open call
     Promise.resolve(window.TRIAL_AUDIO && TRIAL_AUDIO.clear ? TRIAL_AUDIO.clear() : 0).finally(() => { history.replaceState(null, '', location.pathname + location.search); location.reload(); });
   }
   document.addEventListener('click', e => {

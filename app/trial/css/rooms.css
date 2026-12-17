@@ -135,3 +135,8 @@ body[data-tone=lilac]{background:#b9a6fc}body[data-tone=lime]{background:var(--l
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* narrow windows and tablets held upright: the bar keeps the stop you are at, the action and the controls */
 @media(max-width:900px){.isl-stop:not(.on),.isl-sep{display:none!important}}
+/* a sample hour loaded from the map says so, under the island, on every room */
+body[data-sample]::after{content:"Sample hour";position:fixed;z-index:31;left:50%;transform:translateX(-50%);bottom:2px;background:#fff;color:#0b0b0f;border-radius:7px;padding:0 8px;font:600 12px/17px var(--font);pointer-events:none}
+body[data-sample]:has(#map:not([hidden]))::after{display:none}
+span.map-q{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;font-size:15px;color:var(--mut)}span.map-q:hover{background:none}
+@media(max-width:760px){body[data-sample]::after{bottom:auto;top:2px}}
