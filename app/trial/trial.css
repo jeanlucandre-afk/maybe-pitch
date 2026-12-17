@@ -205,7 +205,6 @@ button.chip:hover,a.chip:hover{background:var(--panel2)}
   .side>.row:first-child{display:none}
   .side .nav{width:auto;flex:none}
   .topb{top:calc(var(--bar) + 50px)}
-  #vcard{display:none}
 }
 .tbl td:nth-child(2),.tbl td:first-child{white-space:nowrap}
 
