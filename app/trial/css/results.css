@@ -115,3 +115,5 @@
 .h-out.ok{color:var(--ok);background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
 .h-out.mid{color:var(--ink2);background:var(--panel2)}
 .h-out.no{color:var(--mut);border-style:dashed}
+.r-offline{color:var(--ink2);align-items:center}
+.r-offline .chip{margin-left:auto}

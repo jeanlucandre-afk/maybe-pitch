@@ -17,6 +17,8 @@ function resOneOnOne() { try { return JSON.parse(sessionStorage.getItem('maybe-h
 function resLive() {
   if (!window.MAYBE_HOUR) return null;
   const all = MAYBE_HOUR.calls(); if (!all.length) return null;
+  /* no review reachable at all (no network, no API): the sample hour, with a note, instead of empty panels */
+  if (all.every(c => c.status === 'error' && !c.grade)) return null;
   const S = MAYBE_HOUR.summary(), calls = {}, keyOf = {};
   all.forEach((c, i) => {
     const key = `Call ${i + 1} · ${hFirst(c.prospect)}`, g = c.grade, marks = {};
@@ -194,6 +196,7 @@ function resultsScreen() {
     <div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip">${nCalls} call${nCalls === 1 ? '' : 's'} · ${lv ? (R.calls['1:1 · Katrin'] ? '1 1:1' : 'no 1:1 yet') : '2 1:1s'}</span><span class="chip mono">${lv ? day : 'Dec 16'} · ${mins} min</span><span class="chip">${ic('rlock', 12)} Your evidence</span>${lv ? '' : '<span class="chip r-sample" title="No call from this session yet: this is the sample hour">Sample hour</span>'}</div>
     <div class="row" style="margin-left:auto;gap:8px"><button class="btn ghost" data-rdl>${ic('rdl', 14)} ${lv ? 'Download transcripts' : 'Download recordings'}</button><a class="btn" href="#onboarding">Try another trial</a></div>
    </div>
+   ${!lv && window.MAYBE_HOUR && MAYBE_HOUR.calls().length ? `<div class="r-who-sees r-offline">${ic('flag', 14)}<span>Your calls are saved, but their review can't load right now (no connection). Below is the sample hour; your own review appears here when it's back.</span><button class="chip" data-rretry="all">Try again</button></div>` : ''}
    <div class="r-who-sees">${ic('reye', 14)}<span>Plotline's hiring team sees the same ${lv ? 'transcripts' : 'recordings'}, notes and skill shapes, and a person there decides whether to invite you. They don't see this coaching page. Nothing is shared outside Plotline unless you add it to your profile.</span></div>
    <div class="split r-split">
     <section class="r-left">
@@ -245,10 +248,10 @@ SCREENS.results = {
   render: resultsScreen,
   enter() { res.playing = false; res.t = 0; res.hi = -1; if (window.MAYBE_HOUR) MAYBE_HOUR.refresh(); },
   click(t, ds) {
-    if (!t.closest('.r-split, .r-top')) return false;
+    if (!t.closest('.r-split, .r-top, .r-offline')) return false;
     if ('rcall' in ds) { res.call = ds.rcall; res.t = 0; res.hi = -1; res.playing = false; clearTimers(); render(); }
     else if ('rtab' in ds) { res.tab = ds.rtab; render(); }
-    else if ('rretry' in ds) { if (window.MAYBE_HOUR) MAYBE_HOUR.grade(ds.rretry); }
+    else if ('rretry' in ds) { if (window.MAYBE_HOUR) (ds.rretry === 'all' ? MAYBE_HOUR.calls().map(c => c.prospect) : [ds.rretry]).forEach(p => MAYBE_HOUR.grade(p)); }
     else if ('rplay' in ds) { res.playing = !res.playing; if (res.playing) { const C = resR().calls[res.call]; if (res.t >= rClip(C)) res.t = 0; resTick(); } resPaint(true); }
     else if ('rline' in ds) { resSeekTo(+ds.rline); }
     else if ('rjump' in ds) {
