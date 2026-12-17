@@ -520,6 +520,28 @@ describe('the buyer call engine', () => {
     assert.equal(p.of('ended').length, 1);
   });
 
+  it('a turn the server closes while the microphone is shut, with no start of speech, is dropped, and its reply cancelled', async () => {
+    const p = page();
+    await connected(p, 'aylin', 'Demir. Yes?', { monologueEnds: true });
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_long' });
+    await p.clock.advance(40000); // cut-in: microphone held shut
+    await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_long' });
+    await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_long', transcript: 'So let me tell you all about Plotline.' });
+    await p.clock.advance(2000);
+    assert.equal(p.track.enabled, false);
+    await p.server({ type: 'input_audio_buffer.speech_stopped', item_id: 'item_ghost' });
+    await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_ghost' });
+    await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_ghost', transcript: 'Hi, this is Ana from Plotline. How are you?' });
+    await p.server({ type: 'response.created', response: { id: 'r_ghost' } });
+    assert.ok(p.sent.some((e) => e.type === 'response.cancel' && e.response_id === 'r_ghost'), 'the reply to it is cancelled');
+    await p.server({ type: 'response.done', response: { id: 'r_ghost', status: 'cancelled', output: [] } });
+    await buyerSays(p, 1, 'Send me something short.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.ok(!ended.turns.some((t) => /Ana/.test(t.text)), 'the invented line is not in the call');
+    assert.equal(ended.quality.phantoms, 1);
+  });
+
   it('no network at all means the script too', async () => {
     const p = page();
     p.start({ prospect: 'aylin' });

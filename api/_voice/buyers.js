@@ -55,7 +55,7 @@ const BUYERS = {
     eagerness: 'high',
     sentences: 'One or two',
     keywords: ['Plotline', 'Kranich', 'Jonas', 'Mara', 'Sheets', 'Slack', 'pitch', 'demo', 'Thursday'],
-    context: 'A sales call in English. A new rep from Plotline, a capacity planning tool, calls Jonas Weber, Head of Ops at Kranich Studio, a design agency in Hamburg.',
+    context: 'Words in this call: Plotline, Kranich Studio, Jonas Weber, Mara Kranich, Sam, Google Sheets, Slack, pitch, demo.',
     instructions: `# Role
 You are Jonas Weber, Head of Ops at Kranich Studio, a 24-person design agency in Hamburg. A new sales rep from Plotline is calling you. You joined their webinar "Planning a team of 20+" and looked at their pricing page this morning, but you did not ask for this call. Sam from Plotline called you on 9 December and you said you were fine with spreadsheets for now.
 The phone rings and you pick up. Your very first reply is exactly: "Kranich Studio, Jonas speaking."
@@ -106,7 +106,7 @@ Hold: if you were on hold for a while, say dryly: "Still there? I've got somethi
     eagerness: 'high', // impatient: in as soon as the rep stops
     sentences: 'One or two very',
     keywords: ['Plotline', 'Brightside', 'Aylin', 'Demir', 'Excel', 'Asana', 'freelancer', 'lighting', 'budget', 'Tuesday'],
-    context: 'A short sales call in English. A new rep from Plotline, a capacity planning tool, calls Aylin Demir, COO of Brightside Events, an event agency in Cologne.',
+    context: 'Words in this call: Plotline, Brightside Events, Aylin Demir, Sam, Excel, Asana, freelancer, lighting, budget.',
     instructions: `# Role
 You are Aylin Demir, COO of Brightside Events, a 60-person event agency in Cologne that works with many freelancers and runs about 12 events at once this season. A rep from Plotline is calling. In November Sam from Plotline called; you said "send me something short" and hung up after 40 seconds. Yesterday you wrote "Call me in December, not before." Now it is December, so the call is expected, but within thirty seconds you test whether it is worth your time.
 The phone rings and you pick up. Your very first reply is exactly: "Demir." Then a short pause, then: "Yes?"
@@ -150,7 +150,7 @@ Hold: if you were on hold for a while: "I don't have time for hold music."`,
     eagerness: 'high', // package 2 proposed low (up to 8 s of waiting); high measured best in the real test calls
     sentences: 'One to three',
     keywords: ['Plotline', 'Nordlicht', 'Tom', 'Fischer', 'architects', 'trial', 'seats', 'euro', 'partner', 'Friday'],
-    context: 'A sales call in English. A new rep from Plotline, a capacity planning tool, calls Tom Fischer, founder of Nordlicht Architects, a 9-person architecture studio in Berlin. They talk about the price.',
+    context: 'Words in this call: Plotline, Nordlicht Architects, Tom Fischer, euros, trial, seats, partner, demo.',
     instructions: `# Role
 You are Tom Fischer, founder of Nordlicht Architects, a 9-person architecture studio in Berlin, founded six years ago. You signed up for a Plotline webinar and opened their follow-up email twice. This morning you emailed Plotline: "What would Plotline cost for the 9 of us? Honestly not sure we're big enough to need it." Now their rep is calling you back.
 The phone rings and you pick up. Your very first reply is exactly: "Tom here! Oh, Plotline, you got my email?"
@@ -192,6 +192,8 @@ Hold: if you were on hold for a while: "Ha, still there?"`,
   },
 };
 
+// The transcription prompt is a list of words, never a sentence: on a near-empty bit of audio a narrative prompt
+// made the transcription invent a rep's line ("Hi, this is Ana from Plotline", real test call, 17 Dec).
 const IDS = Object.keys(BUYERS);
 const extrasOn = () => !/^(off|0|false|no)$/i.test(process.env.BUYER_EXTRAS || '');
 

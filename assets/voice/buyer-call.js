@@ -212,6 +212,7 @@
   function send(c, event) {
     const channel = c.link && c.link.channel;
     if (!channel || channel.readyState !== 'open') return false;
+    if (event.type === 'response.create') c.askedAt = now(); // replies this page asked for, as opposed to the server's own
     try { channel.send(JSON.stringify(event)); return true; } catch (error) { return false; }
   }
   const system = (c, text) => send(c, { type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } });
@@ -448,7 +449,7 @@
     const type = event.type;
     if (NOTE.test(type)) {
       const r = event.response;
-      note(c, type, r ? { id: r.id, status: r.status, out: (r.output || []).map(o => o.type === 'function_call' ? o.name : o.type).join(',') } : event.response_id ? { id: event.response_id } : event.item_id ? { item: event.item_id } : event.error ? { code: event.error.code || event.error.type } : null);
+      note(c, type, r ? { id: r.id, status: r.status, out: (r.output || []).map(o => o.type === 'function_call' ? o.name : o.type).join(',') } : event.response_id ? { id: event.response_id } : event.item_id ? { item: event.item_id } : event.error ? { code: String(event.error.code || event.error.type || ''), message: String(event.error.message || '').slice(0, 120) } : null);
     }
     const isTheirTranscript = /^conversation\.item\.input_audio_transcription\./.test(type);
     if (c.phase === 'ending' && type !== 'input_audio_buffer.committed' && !isTheirTranscript) return;
@@ -464,6 +465,7 @@
       c.speechStartedAt = now();
       c.voiceAt = now();
       c.speakingItem = event.item_id;
+      c.heardStart.add(event.item_id);
       c.silenceNudged = c.silenceEnding = false;
       turn(c, event.item_id, 'candidate');
       clearTimeout(c.monologueTimer);
@@ -478,6 +480,15 @@
       clearTimeout(c.monologueTimer);
       refreshMode(c);
     } else if (type === 'input_audio_buffer.committed') {
+      // A turn the server closed while this page had the microphone shut, with no start of speech: nothing the student said
+      // can be in it (seen after a cut-in: the transcription then invented a whole line). It is not part of the call.
+      if (!manual && !c.heardStart.has(event.item_id) && !(c.link && c.link.track && c.link.track.enabled)) {
+        c.ignored.add(event.item_id);
+        c.phantomAt = now();
+        c.quality.phantoms += 1;
+        note(c, 'phantom', { item: event.item_id });
+        return;
+      }
       const said = turn(c, event.item_id, 'candidate');
       if (said.endMs == null) said.endMs = elapsed(c); // push to talk: no speech_stopped
       if (c.replyFrom == null) c.replyFrom = said.endMs;
@@ -511,6 +522,12 @@
       clearTimeout(c.replyTimer);
       if (c.cutInPending && event.response) { c.cutInResponse = event.response.id; c.cutInPending = false; }
       if (c.awaitGoodbye && event.response) { c.endAfter = event.response.id; c.awaitGoodbye = false; }
+      // The server's own reply to a turn that was not part of the call: cancelled before it makes a sound.
+      else if (c.phantomAt && now() - c.phantomAt < 1500 && now() - (c.askedAt || 0) > 1500 && !c.hangingUp && event.response) {
+        c.phantomAt = 0;
+        send(c, { type: 'response.cancel', response_id: event.response.id });
+        note(c, 'phantomReplyCancelled', { id: event.response.id });
+      }
     } else if (type === 'response.output_item.added') {
       if (event.item && event.item.type === 'message') turn(c, event.item.id, 'prospect').responseId = event.response_id;
     } else if (type === 'response.output_audio_transcript.delta') {
@@ -960,7 +977,8 @@
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
       emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(),
-      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
+      heardStart: new Set(), askedAt: 0, phantomAt: 0,
+      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, phantoms: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };
     call = c;
     openLink(c);
