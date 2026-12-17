@@ -21,8 +21,10 @@
   const MIN_TALK_MS = 250, TALK_TAIL_MS = 200, DRAIN_MS = 3000, MIC_PROMPT_MS = 700, CUT_IN_HOLD_MS = 8000;
   const HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000, TICK_MS = 500;
   // The server's turn detection sometimes keeps waiting long after the student stopped (11 s and 18 s in the first real test
-  // calls). When this computer's microphone has heard no voice for this long, the turn is closed here instead.
-  const STALL_MS = 1800, STALL_MIN_TURN_MS = 900;
+  // calls, on eagerness medium). When this computer's microphone has heard no voice for this long, the turn is closed here.
+  // 3 s: above the 2 s that eagerness high may wait by design, so the guard only acts on a real stall (at 1.8 s it raced
+  // the server and one of the two replies was cancelled).
+  const STALL_MS = 3000, STALL_MIN_TURN_MS = 900;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -62,7 +64,7 @@
 
   const params = new URLSearchParams(location.search);
   const DEBUG = params.has('voicedebug');
-  const VAD_SERVER = { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 800, create_response: true, interrupt_response: true };
+  const VAD_SERVER = { type: 'server_vad', threshold: Number(params.get('vadth')) || 0.6, prefix_padding_ms: 300, silence_duration_ms: Number(params.get('vadms')) || 800, create_response: true, interrupt_response: true };
   const VAD_OVERRIDE = params.get('vad') === 'server' ? VAD_SERVER : null;
   const NOISE = { near: { type: 'near_field' }, far: { type: 'far_field' }, off: null };
   const NOISE_OVERRIDE = NOISE[params.get('noise')];

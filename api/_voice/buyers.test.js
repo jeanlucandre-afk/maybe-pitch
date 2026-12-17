@@ -449,7 +449,7 @@ describe('the buyer call engine', () => {
     assert.equal(p.track.enabled, true);
   });
 
-  it('a stalled turn: the student stopped, the server did not notice, the turn closes here after 1.8 s', async () => {
+  it('a stalled turn: the student stopped, the server did not notice, the turn closes here after 3 s', async () => {
     const p = page({ audio: true });
     await connected(p, 'jonas');
     p.state.micLevel = 0.002; // a quiet room
@@ -459,8 +459,8 @@ describe('the buyer call engine', () => {
     await p.clock.advance(3000);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not while they talk');
     p.state.micLevel = 0.002; // stopped; no speech_stopped from the server
-    await p.clock.advance(1500);
-    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not before 1.8 s');
+    await p.clock.advance(2500);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not before 3 s: eagerness high may wait 2 s by design');
     await p.clock.advance(1000);
     assert.equal(p.sentOf('input_audio_buffer.commit').length, 1);
     assert.equal(p.sentOf('response.create').length, 2, 'the opening, then this reply');
@@ -470,7 +470,7 @@ describe('the buyer call engine', () => {
     await p.clock.advance(1000);
     const [ended] = p.of('ended').at(-1);
     assert.equal(ended.quality.stalls, 1);
-    assert.ok(ended.turns[1].endMs <= ended.turns[1].atMs + 3500, 'the turn ends when the voice stopped');
+    assert.ok(ended.turns[1].endMs <= ended.turns[1].atMs + 3600, 'the turn ends when the voice stopped');
   });
 
   it('the stall guard never cuts a student who keeps talking, even in a noisy room', async () => {
