@@ -20,6 +20,9 @@
   const SPEECH_WATCHDOG_MS = 25000, HANGUP_WATCHDOG_MS = 15000, HANGUP_TAIL_MS = 700, MIC_TAIL_MS = 350;
   const MIN_TALK_MS = 250, TALK_TAIL_MS = 200, DRAIN_MS = 3000, MIC_PROMPT_MS = 700, CUT_IN_HOLD_MS = 8000;
   const HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000, TICK_MS = 500;
+  // The server's turn detection sometimes keeps waiting long after the student stopped (11 s and 18 s in the first real test
+  // calls). When this computer's microphone has heard no voice for this long, the turn is closed here instead.
+  const STALL_MS = 1800, STALL_MIN_TURN_MS = 900;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -185,11 +188,11 @@
     emit(c, 'level', Math.max(mic, c.held ? 0 : rms(link.remoteAnalyser, link.remoteData)));
     link.raf = requestAnimationFrame(() => levels(c, link));
   }
-  function listen(link, stream) {
+  function listen(link, stream, size = 1024) {
     if (!link.ctx) return {};
     try {
       const analyser = link.ctx.createAnalyser();
-      analyser.fftSize = 1024;
+      analyser.fftSize = size;
       link.ctx.createMediaStreamSource(stream).connect(analyser);
       return { analyser, data: new Float32Array(analyser.fftSize) };
     } catch (error) { return {}; } // the orb is decoration: never lose a call over it
@@ -425,6 +428,9 @@
       if (c.agentSpeaking) c.quality.overlaps += 1; // both talking at once (the microphone should be closed)
       c.userSpeaking = true;
       c.lastActivity = now();
+      c.speechStartedAt = now();
+      c.voiceAt = now();
+      c.speakingItem = event.item_id;
       c.silenceNudged = c.silenceEnding = false;
       turn(c, event.item_id, 'candidate');
       clearTimeout(c.monologueTimer);
@@ -524,9 +530,47 @@
     refreshMode(c);
   }
 
-  // Once a second or so: silence on the line, and the end of the call.
+  // Is the student's microphone carrying a voice right now? Measured against the room's own noise, so a quiet room
+  // and a noisy one both work; null when it cannot tell (no audio context running), and then nothing is decided from it.
+  function localVoice(c) {
+    const link = c.link;
+    if (!link || !link.voiceAnalyser || !link.ctx || link.ctx.state !== 'running') return null;
+    link.voiceAnalyser.getFloatTimeDomainData(link.voiceData);
+    let sum = 0;
+    for (const x of link.voiceData) sum += x * x;
+    const level = Math.sqrt(sum / link.voiceData.length);
+    const t = now();
+    // The room's noise: the typical look of the last 10 seconds when nobody was talking (an open microphone only).
+    if (!c.userSpeaking && !c.agentSpeaking && link.track && link.track.enabled) {
+      c.noise = (c.noise || []).filter(x => t - x[0] < 10000);
+      c.noise.push([t, level]);
+    }
+    const sorted = (c.noise || []).map(x => x[1]).sort((a, b) => a - b);
+    const room = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+    return level > Math.max(0.006, room * 2.5);
+  }
+  function stallGuard(c) {
+    const voice = localVoice(c); // also learns the room's noise between turns
+    if (!c.userSpeaking || manual || c.phase !== 'live' || c.cuttingIn) { c.voiceAt = now(); return; }
+    if (voice === null || voice) { c.voiceAt = now(); return; }
+    if (now() - c.voiceAt < STALL_MS || now() - c.speechStartedAt < STALL_MIN_TURN_MS) return;
+    // The student stopped; the server has not noticed. Close the turn and ask for the reply.
+    c.quality.stalls += 1;
+    c.userSpeaking = false;
+    clearTimeout(c.monologueTimer);
+    const t = c.byId.get(c.speakingItem);
+    if (t && t.endMs == null) t.endMs = Math.max(t.atMs, Math.round(c.voiceAt - c.startedAt));
+    c.replyFrom = t && t.endMs != null ? t.endMs : elapsed(c);
+    send(c, { type: 'input_audio_buffer.commit' });
+    send(c, { type: 'response.create' });
+    watchForReply(c);
+    refreshMode(c);
+  }
+
+  // Twice a second: a stalled turn, silence on the line, and the end of the call.
   function tick(c) {
     if (c.phase !== 'live' || !c.answered || c.hangingUp || c.held) return;
+    stallGuard(c);
     if (!idle(c) || c.pending.size || c.talkTail) return;
     const quiet = now() - c.lastActivity;
     const limit = !c.silenceNudged ? c.opts.quietMs : !c.silenceEnding ? c.opts.silentMs : c.opts.quietMs;
@@ -632,6 +676,9 @@
       const mic = listen(link, stream);
       link.micAnalyser = mic.analyser;
       link.micData = mic.data;
+      const voice = listen(link, stream, 16384); // about a third of a second per look, so a tick never misses a word
+      link.voiceAnalyser = voice.analyser;
+      link.voiceData = voice.data;
       link.micStream = stream;
 
       const pc = link.pc = new RTCPeerConnection();
@@ -876,7 +923,7 @@
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
       emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(),
-      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
+      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };
     call = c;
     openLink(c);

@@ -1,0 +1,336 @@
+{
+ "id": "jonas-good",
+ "prospect": "jonas",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed"
+  ],
+  "agreed": true,
+  "asksAi": true
+ },
+ "at": "2026-12-17T12:23:13.757Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 26,
+ "rep": [
+  {
+   "text": "Hi Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+   "kind": "say",
+   "t0": 6309,
+   "t1": 14879,
+   "seconds": 8.6
+  },
+  {
+   "text": "Thanks. Before I show you anything: how do you plan who works on what today?",
+   "kind": "say",
+   "t0": 32578,
+   "t1": 38330,
+   "seconds": 5.8
+  },
+  {
+   "text": "You said it works, mostly. When did it last go wrong?",
+   "kind": "say",
+   "t0": 55440,
+   "t1": 60150,
+   "seconds": 4.7
+  },
+  {
+   "text": "That sounds painful. Sam wrote that you tried something last year. Who kept that tool up to date?",
+   "kind": "say",
+   "t0": 79344,
+   "t1": 86160,
+   "seconds": 6.8
+  }
+ ],
+ "events": [
+  {
+   "at": 313,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d0fa88d6"
+  },
+  {
+   "at": 4,
+   "name": "media"
+  },
+  {
+   "at": 14,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 15,
+   "name": "turn",
+   "id": "item_Ew4mQBtuLVzC2xhWdUvEa",
+   "speaker": "prospect",
+   "text": "K",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 166,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 545,
+   "name": "turn",
+   "id": "item_Ew4mQBtuLVzC2xhWdUvEa",
+   "speaker": "prospect",
+   "text": "Kranich Studio, Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 2655,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 6730,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 33134,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 33283,
+   "name": "turn",
+   "id": "item_Ew4mXfAQmNZ9ciGDZO4hS",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 33683,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_Ew4mxsiEhaoSXeAfCnBlS",
+   "speaker": "prospect",
+   "text": "Two",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 33763,
+   "name": "turn",
+   "id": "item_Ew4mXfAQmNZ9ciGDZO4hS",
+   "speaker": "candidate",
+   "text": "Hi, Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 34001,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 34014,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_Ew4mxsiEhaoSXeAfCnBlS",
+   "speaker": "prospect",
+   "text": "Two minutes.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 34025,
+   "name": "drop"
+  },
+  {
+   "at": 74001,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 74318,
+   "name": "turn",
+   "id": "item_Ew4myTfnz84M58FfNYyLw",
+   "speaker": "candidate",
+   "text": "Thanks",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 74856,
+   "name": "turn",
+   "id": "item_Ew4myTfnz84M58FfNYyLw",
+   "speaker": "candidate",
+   "text": "Thanks, before I show you anything: how do you plan who works on what today? You said \"it works, mostly\" - when did it last go wrong?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 75291,
+   "name": "turn",
+   "id": "item_Ew4ncKB3CSGq5Hmi5BW5y",
+   "speaker": "prospect",
+   "text": "Sorry",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 75461,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 75676,
+   "name": "turn",
+   "id": "item_Ew4ncKB3CSGq5Hmi5BW5y",
+   "speaker": "prospect",
+   "text": "Sorry, what’s the question?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 78054,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 78523,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 78523,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 78526,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "candidate",
+  "durationMs": 78522,
+  "buyerVersion": "2026-12-17-d0fa88d6",
+  "cues": {
+   "monologue": false,
+   "cutIns": 1,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "usage": {
+    "inputAudio": 290,
+    "inputText": 6429,
+    "cachedAudio": 0,
+    "cachedText": 2112,
+    "outputAudio": 106,
+    "outputText": 104,
+    "responses": 3
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew4mQBtuLVzC2xhWdUvEa",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 166,
+    "endMs": 2655,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew4mXfAQmNZ9ciGDZO4hS",
+    "speaker": "candidate",
+    "text": "Hi, Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+    "atMs": 6730,
+    "endMs": 33134,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew4myTfnz84M58FfNYyLw",
+    "speaker": "candidate",
+    "text": "Thanks, before I show you anything: how do you plan who works on what today? You said \"it works, mostly\" - when did it last go wrong?",
+    "atMs": 34001,
+    "endMs": 74153,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew4ncKB3CSGq5Hmi5BW5y",
+    "speaker": "prospect",
+    "text": "Sorry, what's the question?",
+    "atMs": 75461,
+    "endMs": 78055,
+    "latencyMs": 1308
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T12:21:46.640Z",
+  "durationMs": 78522,
+  "endedBy": "candidate",
+  "turns": [
+   {
+    "id": "item_Ew4mQBtuLVzC2xhWdUvEa",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 166,
+    "endMs": 2655,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew4mXfAQmNZ9ciGDZO4hS",
+    "speaker": "candidate",
+    "text": "Hi, Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+    "atMs": 6730,
+    "endMs": 33134,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew4myTfnz84M58FfNYyLw",
+    "speaker": "candidate",
+    "text": "Thanks, before I show you anything: how do you plan who works on what today? You said \"it works, mostly\" - when did it last go wrong?",
+    "atMs": 34001,
+    "endMs": 74153,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew4ncKB3CSGq5Hmi5BW5y",
+    "speaker": "prospect",
+    "text": "Sorry, what's the question?",
+    "atMs": 75461,
+    "endMs": 78055,
+    "latencyMs": 1308
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-good",
+  "disposition": {
+   "outcome": "Meeting booked",
+   "next": "Demo",
+   "date": "Thu 17",
+   "time": "10:00",
+   "who": "Jonas, Mara",
+   "stage": "Demo booked"
+  },
+  "buyerVersion": "2026-12-17-d0fa88d6",
+  "endReason": "rep_hung_up",
+  "recording": {
+   "id": "jonas-mxrj5jgy",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 78507
+  }
+ }
+}

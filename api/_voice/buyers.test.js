@@ -43,11 +43,11 @@ function fakeClock() {
 }
 
 // ---------- a fake browser and a fake OpenAI ----------
-function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic = 'ok', sdp = { status: 201 }, search = '' } = {}) {
+function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic = 'ok', sdp = { status: 201 }, search = '', audio = false, audioState = 'running' } = {}) {
   const clock = fakeClock();
   const docListeners = {}, winListeners = {};
   const fetches = [], sent = [], warnings = [];
-  const state = { pcs: [], channels: [], micRequests: 0 };
+  const state = { pcs: [], channels: [], micRequests: 0, micLevel: 0 };
   const track = { enabled: false, stopped: false, onended: null, stop() { this.stopped = true; } };
 
   class FakeChannel {
@@ -75,6 +75,9 @@ function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic
     setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
     RTCPeerConnection: FakePC, Audio: FakeAudio,
+    // with audio: a microphone whose level the test sets (state.micLevel); without: no audio context, as when it cannot start
+    AudioContext: audio ? class { constructor() { this.state = audioState; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { return { fftSize: 0, getFloatTimeDomainData: (arr) => arr.fill(state.track && state.track.enabled === false ? 0 : state.micLevel) }; } createMediaStreamSource() { return { connect() {} }; } } : undefined,
+    Float32Array,
     navigator: { mediaDevices: { getUserMedia: async () => { state.micRequests++; if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); return { getAudioTracks: () => [track], getTracks: () => [track] }; } } },
     fetch: async (url, init) => {
       fetches.push({ url, init });
@@ -96,6 +99,7 @@ function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic
   const sentOf = (type) => sent.filter((e) => e.type === type);
   const systemSaid = () => sent.filter((e) => e.type === 'conversation.item.create' && e.item.role === 'system').map((e) => e.item.content[0].text);
 
+  state.track = track;
   return {
     clock, track, fetches, sent, warnings, state, events, of, channel, sentOf, systemSaid,
     voice: sandbox.MAYBE_VOICE,
@@ -443,6 +447,49 @@ describe('the buyer call engine', () => {
     assert.equal(p.track.enabled, false, 'closed until T is held');
     p.fire('document', 'keydown', { key: 't', preventDefault() {}, target: {} });
     assert.equal(p.track.enabled, true);
+  });
+
+  it('a stalled turn: the student stopped, the server did not notice, the turn closes here after 1.8 s', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'jonas');
+    p.state.micLevel = 0.002; // a quiet room
+    await p.clock.advance(3000);
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_s' });
+    p.state.micLevel = 0.06; // talking
+    await p.clock.advance(3000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not while they talk');
+    p.state.micLevel = 0.002; // stopped; no speech_stopped from the server
+    await p.clock.advance(1500);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'not before 1.8 s');
+    await p.clock.advance(1000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1);
+    assert.equal(p.sentOf('response.create').length, 2, 'the opening, then this reply');
+    await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_s' });
+    await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_s', transcript: 'How do you plan today?' });
+    await buyerSays(p, 1, 'Sheets. Bye.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.equal(ended.quality.stalls, 1);
+    assert.ok(ended.turns[1].endMs <= ended.turns[1].atMs + 3500, 'the turn ends when the voice stopped');
+  });
+
+  it('the stall guard never cuts a student who keeps talking, even in a noisy room', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'tom', 'Tom here!', { monologueMs: 1e9 });
+    p.state.micLevel = 0.01; // a noisy room
+    await p.clock.advance(3000);
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_t' });
+    p.state.micLevel = 0.05;
+    await p.clock.advance(20000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0);
+  });
+
+  it('the stall guard stays out when it cannot hear (the audio context is not running)', async () => {
+    const p = page({ audio: true, audioState: 'suspended' });
+    await connected(p, 'aylin', 'Demir. Yes?', { monologueMs: 1e9 });
+    await p.server({ type: 'input_audio_buffer.speech_started', item_id: 'item_u' });
+    await p.clock.advance(10000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0);
   });
 
   it('no network at all means the script too', async () => {

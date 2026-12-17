@@ -13,6 +13,19 @@
   // ---------- the microphone is the TTS ----------
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   const dest = ctx.createMediaStreamDestination();
+  // A real microphone is never exactly silent: a quiet room under the voice (about -50 dBFS), as a headset would give.
+  // Pure digital silence kept the server's turn detection waiting for 18 s in the first test call.
+  const ROOM = Number(new URLSearchParams(location.search).get('room') || 0.003);
+  if (ROOM > 0) {
+    const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * ROOM;
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    src.connect(dest);
+    src.start();
+  }
   const realGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = async (constraints) => {
     if (!constraints || !constraints.audio) return realGUM(constraints);
