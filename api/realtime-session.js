@@ -57,6 +57,7 @@ If he asks whether you are an AI or a real person, say that you are an AI playin
 const MODEL = process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime-2.1';
 const TRANSCRIBE_MODEL = process.env.OPENAI_TRANSCRIBE_MODEL || 'gpt-live-transcribe';
 const FALLBACK_TRANSCRIBE_MODEL = 'gpt-4o-transcribe';
+const SAFE_VOICE = 'marin'; // Mara's voice: used for a buyer only if OpenAI refuses the buyer's own
 const TRANSCRIBE_CONTEXT = 'A short English conversation at a hackathon. A non-native speaker tries to sell a banana to someone working at a laptop.';
 const KEYWORDS = ['banana', 'pizza', 'hackathon', 'euro', 'Mara'];
 const MAX_PER_MINUTE = 30;
@@ -172,13 +173,23 @@ module.exports = async (req, res) => {
   if (tooManyRequests(req)) return sendJson(res, 429, { error: 'Too many requests. Try again shortly.', code: 'rate_limited' });
   if (!process.env.OPENAI_API_KEY) return sendJson(res, 503, { error: 'Voice service is not configured.', code: 'not_configured' });
   try {
-    const persona = personaFor(prospect);
-    let response = await mint(TRANSCRIBE_MODEL, persona);
-    if (response.status === 400 && TRANSCRIBE_MODEL !== FALLBACK_TRANSCRIBE_MODEL) {
-      // No page names this transcription model with semantic_vad outright, so any 400 tries the older model.
+    let persona = personaFor(prospect), transcribe = TRANSCRIBE_MODEL;
+    let response = await mint(transcribe, persona);
+    for (let attempt = 0; response.status === 400 && attempt < 2; attempt++) {
       const { code, param } = await errorOf(response);
-      console.warn(`[voice] ${TRANSCRIBE_MODEL} refused (${code} ${param}); trying ${FALLBACK_TRANSCRIBE_MODEL}`);
-      response = await mint(FALLBACK_TRANSCRIBE_MODEL, persona);
+      if (prospect && /voice/i.test(param) && persona.voice !== SAFE_VOICE) {
+        // A buyer's voice refused: a known voice is better than no call.
+        console.warn(`[voice] voice ${persona.voice} refused (${code} ${param}); trying ${SAFE_VOICE}`);
+        persona = { ...persona, voice: SAFE_VOICE };
+      } else if (transcribe !== FALLBACK_TRANSCRIBE_MODEL) {
+        // No page names this transcription model with semantic_vad outright, so any 400 tries the older model.
+        console.warn(`[voice] ${TRANSCRIBE_MODEL} refused (${code} ${param}); trying ${FALLBACK_TRANSCRIBE_MODEL}`);
+        transcribe = FALLBACK_TRANSCRIBE_MODEL;
+      } else {
+        response = { ok: false, status: 400, json: async () => ({ error: { code, param } }) };
+        break;
+      }
+      response = await mint(transcribe, persona);
     }
     if (!response.ok) {
       const { code, param } = await errorOf(response);

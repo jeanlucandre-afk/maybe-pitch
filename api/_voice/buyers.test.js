@@ -407,6 +407,26 @@ describe('server', () => {
       assert.ok(calls[0].body.session.instructions.includes('Aylin Demir'));
     });
 
+    it('if OpenAI refuses a buyer\'s voice, it tries a known one instead of losing the call', async () => {
+      process.env.OPENAI_API_KEY = 'sk-test-not-real';
+      const answers = [{ status: 400, body: { error: { code: 'invalid_value', param: 'session.audio.output.voice' } } }, { status: 200, body: { value: 'ek_2' } }];
+      globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); const a = answers.shift(); return { ok: a.status < 300, status: a.status, json: async () => a.body }; };
+      const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=aylin');
+      assert.equal(res.statusCode, 200);
+      assert.equal(calls[1].body.session.audio.output.voice, 'marin');
+      assert.ok(calls[1].body.session.instructions.includes('Aylin Demir'), 'still Aylin');
+      assert.ok(logged.some((l) => /voice coral refused/.test(l)));
+    });
+
+    it('a transcription model refused twice is a clean 502', async () => {
+      process.env.OPENAI_API_KEY = 'sk-test-not-real';
+      openAI({ status: 400, body: { error: { code: 'invalid_value', param: 'session.audio.input.transcription.model' } } });
+      const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=tom');
+      assert.equal(res.statusCode, 502);
+      assert.equal(calls.length, 2);
+      assert.equal(calls[1].body.session.audio.input.transcription.model, 'gpt-4o-transcribe');
+    });
+
     it('an unknown prospect is refused before anything is asked of OpenAI', async () => {
       process.env.OPENAI_API_KEY = 'sk-test-not-real';
       const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=mallory');
