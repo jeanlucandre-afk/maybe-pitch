@@ -214,7 +214,7 @@
   .e-room .e-scroll{margin:0 -22px;padding:0 22px}.e-room .e-choice>span{display:none}.e-room .e-choice{padding-left:6px}
 }
 @media(max-height:760px) and (min-width:901px){.e-room .e-p.on .e-fig{transform:translateX(-50%) scale(1.16)}.e-room .e-tag{bottom:calc(var(--isl) + 12px)}.e-room .e-ask{top:20px;gap:9px}}
-@media(max-width:900px){
+@media(max-width:900px),(max-width:1000px) and (orientation:portrait){
   .e-room{display:flex;flex-direction:column}
   /* the company: one person at a time */
   .e-room .e-ask{position:relative;left:auto;transform:none;top:auto;width:auto;margin:calc(14px + env(safe-area-inset-top)) 16px 0;gap:9px}.e-room .e-ask h1,.e-room .e-ask h1.long{font-size:clamp(27px,8.2vw,36px)}.e-room .e-ask p{font-size:15.5px}
