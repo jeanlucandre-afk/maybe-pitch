@@ -503,9 +503,11 @@ describe('the buyer call engine', () => {
     const output = p.sent.find((e) => e.type === 'conversation.item.create' && e.item.type === 'function_call_output' && e.item.call_id === 'c_silent');
     assert.ok(output, 'the tool call gets its answer');
     assert.equal(p.sentOf('response.create').length, 2);
-    await buyerSays(p, 2, 'Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite.', { endCall: true });
+    assert.equal(p.sentOf('response.create')[1].response.tool_choice, 'none', 'words this time, no tools');
+    await buyerSays(p, 2, 'Okay, talk soon.'); // no end_call: the line closes after it anyway
     await p.clock.advance(1000);
     assert.equal(p.of('ended').length, 1);
+    assert.equal(p.of('ended')[0][0].endedBy, 'prospect');
   });
 
   it('after an ending sentence, end_call alone hangs up', async () => {

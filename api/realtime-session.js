@@ -80,7 +80,7 @@ const buyerTools = [
 // A buyer's model, reasoning, transcription and voice can be changed on the server without a code change
 // (OPENAI_BUYER_MODEL, OPENAI_BUYER_EFFORT, OPENAI_BUYER_TRANSCRIBE_MODEL, OPENAI_VOICE_JONAS|AYLIN|TOM); all of it goes into buyerVersion.
 const reasons = (model) => /^gpt-realtime-2/.test(model); // the reasoning realtime models
-function personaFor(prospect) {
+function personaFor(prospect, effortOverride = null) {
   if (!prospect) return { instructions, voice: 'marin', eagerness: 'medium', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools, model: MODEL, effort: reasons(MODEL) ? 'low' : null, transcribe: TRANSCRIBE_MODEL };
   const buyer = BUYERS[prospect];
   const model = process.env.OPENAI_BUYER_MODEL || MODEL;
@@ -88,7 +88,7 @@ function personaFor(prospect) {
     instructions: buyerInstructions(prospect),
     voice: process.env[`OPENAI_VOICE_${prospect.toUpperCase()}`] || buyer.voice,
     eagerness: buyer.eagerness, context: buyer.context, keywords: buyer.keywords, tools: buyerTools, model,
-    effort: reasons(model) ? process.env.OPENAI_BUYER_EFFORT || 'low' : null,
+    effort: reasons(model) ? effortOverride || process.env.OPENAI_BUYER_EFFORT || 'low' : null,
     // semantic_vad: the docs ask for no turn detection with gpt-live-transcribe, so the buyers start with gpt-4o-transcribe.
     transcribe: process.env.OPENAI_BUYER_TRANSCRIBE_MODEL || FALLBACK_TRANSCRIBE_MODEL,
   };
@@ -184,7 +184,11 @@ module.exports = async (req, res) => {
   if (tooManyRequests(req)) return sendJson(res, 429, { error: 'Too many requests. Try again shortly.', code: 'rate_limited' });
   if (!process.env.OPENAI_API_KEY) return sendJson(res, 503, { error: 'Voice service is not configured.', code: 'not_configured' });
   try {
-    let persona = personaFor(prospect), transcribe = persona.transcribe;
+    // Outside production a rehearsal may try another reasoning effort (?effort=minimal), to measure latency.
+    let effort = null;
+    try { effort = new URL(req.url || '/', 'http://local').searchParams.get('effort'); } catch (error) { effort = null; }
+    if (process.env.VERCEL_ENV === 'production' || !/^(minimal|low|medium)$/.test(effort || '')) effort = null;
+    let persona = personaFor(prospect, effort), transcribe = persona.transcribe;
     let response = await mint(transcribe, persona);
     for (let attempt = 0; response.status === 400 && attempt < 3; attempt++) {
       const { code, param } = await errorOf(response);

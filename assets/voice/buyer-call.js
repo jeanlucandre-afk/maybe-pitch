@@ -406,14 +406,19 @@
     }
     const closes = calls.some(item => item.name === 'end_call') || c.closingResponse === id;
     c.closingResponse = null;
-    // Hanging up without a word (seen in a real test call): the student would hear nothing. Say it first, once.
-    if (status === 'completed' && closes && !hasMessage && !saidGoodbye(c) && c.quality.silentEnds < 1) {
+    // The goodbye the buyer was made to say (below): once it is said, the line closes.
+    if (status === 'completed' && c.endAfter === id) { c.endAfter = null; hangUpAfterSpeech(c, id, hasMessage, 'prospect'); return; }
+    // Hanging up without a word (seen in three real test calls): the student would hear nothing.
+    // The buyer is made to say a goodbye with no tools at hand, and the line closes after it.
+    if (status === 'completed' && closes && !hasMessage && !saidGoodbye(c) && c.quality.silentEnds < 2) {
       c.quality.silentEnds += 1;
       note(c, 'silentEnd', { id });
       calls.filter(item => item.name === 'end_call' && item.call_id).forEach(item => {
-        send(c, { type: 'conversation.item.create', item: { type: 'function_call_output', call_id: item.call_id, output: JSON.stringify({ done: false, reason: 'You hung up without saying anything. Say your sentence out loud to the rep first, then call end_call again.' }) } });
+        send(c, { type: 'conversation.item.create', item: { type: 'function_call_output', call_id: item.call_id, output: JSON.stringify({ done: false, reason: 'You hung up without saying anything. Say it out loud now.' }) } });
       });
-      send(c, { type: 'response.create' });
+      system(c, 'Say your goodbye to the rep out loud now, in one short sentence, in character. The call ends right after it.');
+      c.awaitGoodbye = true;
+      send(c, { type: 'response.create', response: { tool_choice: 'none' } });
       watchForReply(c);
       return;
     }
@@ -505,6 +510,7 @@
       c.lastActivity = now();
       clearTimeout(c.replyTimer);
       if (c.cutInPending && event.response) { c.cutInResponse = event.response.id; c.cutInPending = false; }
+      if (c.awaitGoodbye && event.response) { c.endAfter = event.response.id; c.awaitGoodbye = false; }
     } else if (type === 'response.output_item.added') {
       if (event.item && event.item.type === 'message') turn(c, event.item.id, 'prospect').responseId = event.response_id;
     } else if (type === 'response.output_audio_transcript.delta') {
@@ -639,7 +645,8 @@
     }
   }
   async function getToken(c, link) {
-    return request(link, `${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}`, { method: 'POST' }, async response => {
+    const effort = params.get('effort') ? `&effort=${encodeURIComponent(params.get('effort'))}` : ''; // rehearsals only
+    return request(link, `${c.opts.endpoint}?prospect=${encodeURIComponent(c.prospect)}${effort}`, { method: 'POST' }, async response => {
       const body = await response.json().catch(() => ({}));
       if (response.status === 503 && body.code === 'not_configured') throw problemError('notConfigured');
       if (response.ok && typeof body.value === 'string') { if (body.buyerVersion) c.buyerVersion = String(body.buyerVersion); return body.value; }
