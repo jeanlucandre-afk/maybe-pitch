@@ -206,3 +206,4 @@
 @media (prefers-reduced-motion:reduce){.e-mk-wait li{animation:none;opacity:.8}}
 .e-round>.e-tl-head{padding:12px 16px 4px}
 .e-round>.e-tl-foot{padding:0 16px 12px}
+.e-flags>.row{flex-wrap:wrap;gap:4px 10px}

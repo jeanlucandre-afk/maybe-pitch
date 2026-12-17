@@ -345,12 +345,21 @@ function verifyLines(list, ctx) {
   return out;
 }
 
-// Coaching lines straight from the criteria, used when the AI coach did not answer.
+// Coaching lines straight from the criteria, used when the AI coach did not answer. Second person, like the AI's.
+const GOOD = {
+  dq_open_first: 'asked an open question before describing Plotline',
+  ns_agreed: 'got the buyer to agree a day and a time',
+  ob_question_first: 'asked a question before answering the pushback',
+  vl_honest: 'kept to what Plotline really does and costs',
+  dq_pain_jonas: 'got Jonas to tell you about the double-booked pitch',
+  dq_pain_aylin: 'got Aylin to tell you about the freelancer booked twice',
+};
 function linesFromCriteria(criteria) {
   const order = ['vl_honest', 'ob_question_first', 'dq_open_first', 'ns_specific', 'dq_impact', 'vl_link', 'op_intro', 'op_time'];
   const rank = (c) => { const i = order.indexOf(c.id); return i < 0 ? 99 : i; };
   const sorted = [...criteria].sort((a, b) => rank(a) - rank(b));
-  const well = sorted.filter((c) => c.status === 'yes' && c.quote).slice(0, 3).map((c) => ({ text: `${c.label}.`, quote: c.quote, turnId: c.turnId, atMs: c.atMs, speaker: c.speaker }));
+  const said = (c) => `You ${(GOOD[c.id] || c.label.charAt(0).toLowerCase() + c.label.slice(1))}.`;
+  const well = sorted.filter((c) => c.status === 'yes' && c.quote).slice(0, 3).map((c) => ({ text: said(c), quote: c.quote, turnId: c.turnId, atMs: c.atMs, speaker: c.speaker }));
   const improve = sorted.filter((c) => c.status === 'no').slice(0, 3).map((c) => ({ text: c.tip, ...(c.quote ? { quote: c.quote, turnId: c.turnId, atMs: c.atMs, speaker: c.speaker } : {}) }));
   return { well, improve };
 }

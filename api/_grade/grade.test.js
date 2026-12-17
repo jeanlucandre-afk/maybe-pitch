@@ -198,3 +198,29 @@ describe('the endpoint', () => {
     } finally { if (key) process.env.OPENAI_API_KEY = key; }
   }));
 });
+
+describe('Katrin and the market', () => {
+  const { katrinReply } = require('./katrin');
+  const { marketReview, PANEL } = require('./market');
+  const call = { outcome: 'Advanced · agreed to an email', wentWell: [{ text: 'You asked when it last went wrong.', quote: 'When did it last not work?' }], toImprove: [], pushback: 'Sounds like every other tool.', reply: 'It\'s really easy to use', crm: '' };
+
+  it('Katrin\'s reply comes back short and plain', async () => {
+    const r = await katrinReply({ stage: 'q1', question: 'How do you think it went?', answer: 'Okay, I rushed the end.', call }, { ask: async () => ({ reply: 'I agree: you found the double-booking, then the end got vague.' }) });
+    assert.equal(r.reply, 'I agree: you found the double-booking, then the end got vague.');
+  });
+
+  it('a reply that grades the student or invents a number is dropped', async () => {
+    const graded = await katrinReply({ stage: 'q1', question: 'How?', answer: 'fine', call }, { ask: async () => ({ reply: 'I would give that call a score of 7.' }) });
+    assert.equal(graded.reply, null);
+    const invented = await katrinReply({ stage: 'q3', question: 'Anything?', answer: 'Can I give a discount?', call }, { ask: async () => ({ reply: 'Sure, offer 15% off.' }) });
+    assert.equal(invented.reply, null);
+  });
+
+  it('the market counts only valid verdicts, and drops invented numbers', async () => {
+    let i = 0;
+    const r = await marketReview([{ prospect: 'jonas', turns: CALLS['jonas-good'].turns }], { ask: async () => { i += 1; if (i === 2) throw new Error('late'); return { verdict: i % 3 === 0 ? 'no' : 'yes', say: i === 4 ? 'Saved us 40 hours, I\'d buy.' : 'He asked before he pitched.', worked: 'Asked first', didnt: '' }; } });
+    assert.equal(r.of, PANEL.length);
+    assert.equal(r.buyers.length, PANEL.length - 1);
+    assert.equal(r.buyers.find((b) => b.id === 'm4').say, '');
+  });
+});
