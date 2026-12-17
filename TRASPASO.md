@@ -12,7 +12,7 @@
   pestañas. Los titulares son frases fijas elegidas por regla, no IA. Si nada abrió la conversación, son cuatro momentos.
 - Límite conocido: «Load a sample hour» no trae audio (el `TRIAL_AUDIO` real gana al simulado); sin grabación el botón dice «Replay» y no «Hear».
 - JUNTADO TODO (17-dic, 23:00), por encargo de la planificación: F (boris/r-katrin ba30950 y 14af9ce), G (boris/r-crm 730bcb5) y H
-  (boris/r-empresa d98a6c1). Sin conflictos. Para volver atrás: etiquetas `antes-de-juntar-*`.
+  (boris/r-empresa d98a6c1 y 22a41c4). Sin conflictos. Para volver atrás: etiquetas `antes-de-juntar-*`.
 - Mapa: «Load a sample hour» recarga con una hora de ejemplo completa (llamadas a los 14, 24 y 34 min) y cada sala lleva la etiqueta
   «Sample hour»; «Start over» la borra. Las dos preguntan una vez si hay algo que perder.
 - Teclas para quien presenta: `m` abre el mapa, `[` y `]` recorren las salas, flechas en resultados y empresa.
