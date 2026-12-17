@@ -549,7 +549,7 @@ describe('the buyer call engine', () => {
     await p.server({ type: 'output_audio_buffer.started', response_id: 'r_long' });
     assert.equal(p.track.enabled, false, 'closed while the buyer talks');
     p.state.micLevel = 0.08; // the student talks over them
-    await p.clock.advance(250);
+    await p.clock.advance(150);
     assert.ok(!p.sent.some((e) => e.type === 'output_audio_buffer.clear'), 'not on a short sound');
     await p.clock.advance(300);
     assert.ok(p.sent.some((e) => e.type === 'response.cancel'), 'the buyer is stopped');
@@ -605,6 +605,27 @@ describe('the buyer call engine', () => {
     p.state.micLevel = 0.1;
     await p.clock.advance(2000);
     assert.ok(!p.sent.some((e) => e.type === 'output_audio_buffer.clear'));
+  });
+
+  it('local turns: the wait grows for a student who goes on after a pause, up to 1.7 s', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'jonas');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    const talkThenPause = async (pauseMs) => { p.state.micLevel = 0.06; await p.clock.advance(1500); p.state.micLevel = 0.002; await p.clock.advance(pauseMs); };
+    await talkThenPause(1000); // sent at 0.8 s...
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1);
+    await talkThenPause(1000); // ...but they went on: now 1.1 s
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'a 1 s pause no longer ends the turn');
+    await p.clock.advance(300);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 2, 'sent after 1.1 s');
+    for (let i = 0; i < 6; i++) await talkThenPause(1800);
+    p.state.micLevel = 0.06; await p.clock.advance(1500); p.state.micLevel = 0.002;
+    const before = p.sentOf('input_audio_buffer.commit').length;
+    await p.clock.advance(1600);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, before, 'never past 1.7 s...');
+    await p.clock.advance(300);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, before + 1, '...and 1.7 s at most');
   });
 
   it('local turns: a click or a cough is not a turn', async () => {

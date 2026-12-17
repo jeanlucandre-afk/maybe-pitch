@@ -38,7 +38,10 @@
   //   Heard on a copy of the microphone that is never sent, so nothing reaches the server until the student really talks.
   // REMOTE_ON is a voice, not the line's own hiss (OpenAI's stream sits around 0.01 between words: a real test call kept the
   // microphone shut with 0.01). REOPEN_CAP_MS: never wait longer than this after the server's stop, whatever the speakers do.
-  const REOPEN_MS = 250, REMOTE_ON = 0.03, REOPEN_CAP_MS = 1200, BARGE_MS = 400, BARGE_MIN = 0.03;
+  const REOPEN_MS = 250, REMOTE_ON = 0.03, REOPEN_CAP_MS = 1200, BARGE_MS = 300, BARGE_MIN = 0.03;
+  // The wait adapts to the student: each time they go on right after a turn was sent (they were mid-thought), it grows by
+  // END_STEP_MS, up to END_MAX_MS. Someone who thinks in long pauses stops being talked over after the first time.
+  const END_STEP_MS = 300, END_MAX_MS = 1700, MIDTHOUGHT_MS = 3000;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -633,8 +636,14 @@
     c.bargeTicks = level > Math.max(BARGE_MIN, room * 4) ? (c.bargeTicks || 0) + 1 : Math.max(0, (c.bargeTicks || 0) - 1);
     if (c.bargeTicks * VOICE_TICK_MS >= BARGE_MS) bargeIn(c);
   }
+  function waitLonger(c) {
+    const before = c.endMs || END_MS;
+    c.endMs = Math.min(END_MAX_MS, before + END_STEP_MS);
+    if (c.endMs !== before) note(c, 'endMs', { ms: c.endMs });
+  }
   // The student talks over the buyer: the buyer stops, the microphone opens, and this is the student's turn.
   function bargeIn(c) {
+    if (now() - (c.lastSentAt || 0) < MIDTHOUGHT_MS) waitLonger(c); // they were still talking: the buyer came in too early
     c.bargeTicks = 0;
     c.bargedResponse = c.lastResponse;
     c.quality.bargeIns += 1;
@@ -692,6 +701,7 @@
       if (!c.userSpeaking) {
         // They go on after a pause, before the buyer has made a sound: the reply on its way is cancelled, as the server would.
         if (c.responseActive && !c.agentSpeaking) { send(c, { type: 'response.cancel' }); clearTimeout(c.replyTimer); note(c, 'localResume'); }
+        if (t - (c.lastSentAt || 0) < MIDTHOUGHT_MS) waitLonger(c);
         c.userSpeaking = true;
         c.localStart = t;
         c.talkStartedAt = Math.max(0, elapsed(c) - VOICE_TICK_MS);
@@ -704,13 +714,14 @@
       }
       return;
     }
-    if (!c.userSpeaking || t - c.voiceAt < END_MS) return;
+    if (!c.userSpeaking || t - c.voiceAt < (c.endMs || END_MS)) return;
     c.userSpeaking = false;
     clearTimeout(c.monologueTimer);
     c.lastActivity = t;
     refreshMode(c);
     if (c.voiceAt - c.localStart < MIN_VOICE_MS) { c.talkStartedAt = null; c.barging = false; note(c, 'localBlip'); return; } // a click or a cough
     c.barging = false;
+    c.lastSentAt = t;
     c.localEndMs = Math.max(0, Math.round(c.voiceAt - c.startedAt));
     c.replyFrom = c.localEndMs;
     c.expectCommit = true;
