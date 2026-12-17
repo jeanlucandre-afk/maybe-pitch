@@ -25,6 +25,10 @@
   // the turn is closed here, and the server's detection pauses until the buyer has answered (no second reply can cut in).
   // Checked ten times a second on a short window, so the end of a turn is never later than about a second.
   const STALL_MS = Number(new URLSearchParams(location.search).get('endms')) || 900, STALL_MIN_TURN_MS = 700, VOICE_TICK_MS = 100;
+  // Who decides that the student has finished: this computer ('local', the default) or the server ('server', ?turns=server).
+  // Local: one judge, no races. The server's turn detection is off; the page sends the turn when the microphone has carried
+  // no voice for END_MS, and falls back to the server's detection by itself when it cannot measure the microphone.
+  const END_MS = STALL_MS, MIN_VOICE_MS = 250;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -72,6 +76,7 @@
   let call = null;
   let manual = params.get('ptt') === '1', talking = false;
   const PTT_KEYS = params.has('ptt'); // a stray T must not switch a student's call to push to talk
+  const TURNS = params.get('turns') === 'server' || VAD_OVERRIDE ? 'server' : 'local';
 
   const now = () => performance.now();
   const elapsed = c => Math.max(0, Math.round(now() - c.startedAt));
@@ -220,7 +225,9 @@
   function sendSession(c, input) { send(c, { type: 'session.update', session: { type: 'realtime', audio: { input } } }); }
   function sendStartupSettings(c) {
     const input = {};
-    if (manual) input.turn_detection = null;
+    const link = c.link;
+    c.localTurns = TURNS === 'local' && !!(link && link.voiceAnalyser && link.ctx && link.ctx.state === 'running');
+    if (manual || c.localTurns) input.turn_detection = null;
     else if (VAD_OVERRIDE) input.turn_detection = VAD_OVERRIDE;
     if (NOISE_OVERRIDE !== undefined) input.noise_reduction = NOISE_OVERRIDE;
     if (Object.keys(input).length) sendSession(c, input);
@@ -240,7 +247,7 @@
     manual = on;
     if (!on) releaseTalk(c);
     if (c && c.phase === 'live') {
-      sendSession(c, { turn_detection: on ? null : VAD_OVERRIDE || c.autoDetection || { type: 'semantic_vad' } });
+      sendSession(c, { turn_detection: on || c.localTurns ? null : VAD_OVERRIDE || c.autoDetection || { type: 'semantic_vad' } });
       if (on) { c.userSpeaking = false; clearTimeout(c.monologueTimer); }
       updateMic(c);
       refreshMode(c);
@@ -314,6 +321,7 @@
     const said = responseId || c.lastResponse;
     if (said && !c.audioEnd.has(said)) c.audioEnd.set(said, elapsed(c));
     resumeDetection(c);
+    if (c.localTurns && !c.userSpeaking && !talking) send(c, { type: 'input_audio_buffer.clear' });
     clearTimeout(c.speechWatchdog);
     if (!c.answered) answered(c);
     refreshMode(c);
@@ -484,7 +492,9 @@
     } else if (type === 'input_audio_buffer.committed') {
       // A turn the server closed while this page had the microphone shut, with no start of speech: nothing the student said
       // can be in it (seen after a cut-in: the transcription then invented a whole line). It is not part of the call.
-      if (!manual && !c.heardStart.has(event.item_id) && !(c.link && c.link.track && c.link.track.enabled)) {
+      const ours = c.expectCommit;
+      c.expectCommit = false;
+      if (!ours && !manual && !c.heardStart.has(event.item_id) && !(c.link && c.link.track && c.link.track.enabled)) {
         c.ignored.add(event.item_id);
         c.phantomAt = now();
         c.quality.phantoms += 1;
@@ -492,6 +502,7 @@
         return;
       }
       const said = turn(c, event.item_id, 'candidate');
+      if (ours && c.localEndMs != null) { said.endMs = c.localEndMs; c.localEndMs = null; }
       if (said.endMs == null) said.endMs = elapsed(c); // push to talk: no speech_stopped
       if (c.replyFrom == null) c.replyFrom = said.endMs;
       c.lastCommitted = event.item_id;
@@ -604,7 +615,51 @@
     const room = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
     return level > Math.max(0.006, room * 2.5);
   }
+  // Local turns: the student starts when the microphone carries a voice, and has finished after END_MS without one.
+  function localTurns(c) {
+    if (manual || c.agentSpeaking || c.micHold || c.muted || c.cuttingIn || !(c.link && c.link.track && c.link.track.enabled)) { if (!c.userSpeaking) c.voiceAt = now(); return; }
+    const voice = localVoice(c);
+    if (voice === null) {
+      // cannot hear any more (audio context stopped): hand the turns back to the server
+      if (++c.deafTicks > 20) { c.localTurns = false; note(c, 'turnsToServer'); sendSession(c, { turn_detection: VAD_OVERRIDE || c.autoDetection || { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 650, create_response: true, interrupt_response: true } }); }
+      return;
+    }
+    c.deafTicks = 0;
+    const t = now();
+    if (voice) {
+      c.voiceAt = t;
+      if (!c.userSpeaking) {
+        // They go on after a pause, before the buyer has made a sound: the reply on its way is cancelled, as the server would.
+        if (c.responseActive && !c.agentSpeaking) { send(c, { type: 'response.cancel' }); clearTimeout(c.replyTimer); note(c, 'localResume'); }
+        c.userSpeaking = true;
+        c.localStart = t;
+        c.talkStartedAt = Math.max(0, elapsed(c) - VOICE_TICK_MS);
+        c.lastActivity = t;
+        c.silenceNudged = c.silenceEnding = false;
+        clearTimeout(c.monologueTimer);
+        c.monologueTimer = setTimeout(() => cutIn(c), c.opts.monologueMs);
+        note(c, 'localStart');
+        refreshMode(c);
+      }
+      return;
+    }
+    if (!c.userSpeaking || t - c.voiceAt < END_MS) return;
+    c.userSpeaking = false;
+    clearTimeout(c.monologueTimer);
+    c.lastActivity = t;
+    refreshMode(c);
+    if (c.voiceAt - c.localStart < MIN_VOICE_MS) { c.talkStartedAt = null; note(c, 'localBlip'); return; } // a click or a cough
+    c.localEndMs = Math.max(0, Math.round(c.voiceAt - c.startedAt));
+    c.replyFrom = c.localEndMs;
+    c.expectCommit = true;
+    note(c, 'localEnd');
+    send(c, { type: 'input_audio_buffer.commit' });
+    send(c, { type: 'response.create' });
+    watchForReply(c);
+  }
+
   function stallGuard(c) {
+    if (c.localTurns) { localTurns(c); return; }
     const voice = localVoice(c); // also learns the room's noise between turns
     if (!c.userSpeaking || manual || c.phase !== 'live' || c.cuttingIn) { c.voiceAt = now(); return; }
     if (voice === null || voice) { c.voiceAt = now(); return; }
@@ -626,7 +681,7 @@
   // A turn this page closed itself (stall guard, cut-in): the server's turn detection is paused until the buyer has answered.
   // Otherwise it wakes up late, opens a second, empty turn and cancels the reply that is already sounding (final round, 17 Dec).
   function pauseDetection(c) {
-    if (manual || c.vadPaused) return;
+    if (manual || c.vadPaused || c.localTurns) return;
     c.vadPaused = true;
     sendSession(c, { turn_detection: null });
     clearTimeout(c.vadTimer);
@@ -997,7 +1052,7 @@
       lastCommitted: null, owesReply: false, draining: false, ended: false, muted: !!opts.muted, held: false,
       lastActivity: now(), silenceNudged: false, silenceEnding: false, cuttingIn: false, timeUp: false, noticeKey: null,
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
-      emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(),
+      emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(), localTurns: false, deafTicks: 0, expectCommit: false, localEndMs: null,
       heardStart: new Set(), askedAt: 0, phantomAt: 0,
       quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, phantoms: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };

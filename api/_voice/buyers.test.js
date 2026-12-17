@@ -76,7 +76,7 @@ function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
     RTCPeerConnection: FakePC, Audio: FakeAudio,
     // with audio: a microphone whose level the test sets (state.micLevel); without: no audio context, as when it cannot start
-    AudioContext: audio ? class { constructor() { this.state = audioState; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { return { fftSize: 0, getFloatTimeDomainData: (arr) => arr.fill(state.track && state.track.enabled === false ? 0 : state.micLevel) }; } createMediaStreamSource() { return { connect() {} }; } } : undefined,
+    AudioContext: audio ? class { constructor() { this.state = audioState; state.ctx = this; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { return { fftSize: 0, getFloatTimeDomainData: (arr) => arr.fill(state.track && state.track.enabled === false ? 0 : state.micLevel) }; } createMediaStreamSource() { return { connect() {} }; } } : undefined,
     Float32Array,
     navigator: { mediaDevices: { getUserMedia: async () => { state.micRequests++; if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); return { getAudioTracks: () => [track], getTracks: () => [track] }; } } },
     fetch: async (url, init) => {
@@ -449,8 +449,8 @@ describe('the buyer call engine', () => {
     assert.equal(p.track.enabled, true);
   });
 
-  it('a stalled turn: the student stopped, the server did not notice, the turn closes here after about a second', async () => {
-    const p = page({ audio: true });
+  it('server turns (?turns=server): a stalled turn closes here after about a second', async () => {
+    const p = page({ audio: true, search: '?turns=server' });
     await connected(p, 'jonas');
     p.state.micLevel = 0.002; // a quiet room
     await p.clock.advance(3000);
@@ -476,6 +476,69 @@ describe('the buyer call engine', () => {
     const [ended] = p.of('ended').at(-1);
     assert.equal(ended.quality.stalls, 1);
     assert.ok(ended.turns[1].endMs <= ended.turns[1].atMs + 3200, 'the turn ends when the voice stopped');
+  });
+
+  it('local turns (default): the page hears the student start and stop, and sends the turn itself', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'jonas');
+    assert.equal(p.sentOf('session.update')[0].session.audio.input.turn_detection, null, 'the server does not judge turns');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    p.state.micLevel = 0.06;
+    await p.clock.advance(2500);
+    assert.equal(p.of('mode').at(-1)[0], 'you');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(700);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0, 'a short pause is not the end');
+    await p.clock.advance(400);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'sent about 0.9 s after the voice stopped');
+    assert.equal(p.sentOf('response.create').length, 2);
+    await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_l' });
+    await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_l', transcript: 'How do you plan who works on what?' });
+    await p.clock.advance(600);
+    await buyerSays(p, 1, 'Sheets and Slack. Bye.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    const rep = ended.turns.find((t) => t.speaker === 'candidate');
+    assert.ok(rep.endMs - rep.atMs >= 2300 && rep.endMs - rep.atMs <= 2800, `the turn lasts as long as the voice (${rep.endMs - rep.atMs})`);
+    assert.ok(ended.turns.at(-1).latencyMs >= 1500 && ended.turns.at(-1).latencyMs < 2000, `latency from the end of the voice (${ended.turns.at(-1).latencyMs})`);
+    assert.equal(ended.quality.phantoms, 0, 'its own turn is never a phantom');
+  });
+
+  it('local turns: going on after a pause cancels the reply that has not sounded yet', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'tom');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    p.state.micLevel = 0.06;
+    await p.clock.advance(1500);
+    p.state.micLevel = 0.002;
+    await p.clock.advance(1100); // sent
+    await p.server({ type: 'response.created', response: { id: 'r_early' } });
+    p.state.micLevel = 0.06; // ...and they go on
+    await p.clock.advance(300);
+    assert.ok(p.sent.some((e) => e.type === 'response.cancel'), 'the early reply is cancelled');
+  });
+
+  it('local turns: a click or a cough is not a turn', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'aylin');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    p.state.micLevel = 0.08;
+    await p.clock.advance(150);
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 0);
+  });
+
+  it('local turns: when it can no longer hear, the server takes the turns back', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'tom');
+    p.state.ctx.state = 'suspended';
+    await p.clock.advance(2500);
+    const last = p.sentOf('session.update').at(-1).session.audio.input.turn_detection;
+    assert.equal(last.type, 'server_vad');
   });
 
   it('the stall guard never cuts a student who keeps talking, even in a noisy room', async () => {
