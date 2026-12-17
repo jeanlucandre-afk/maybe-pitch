@@ -1,3 +1,15 @@
+# TRASPASO · chat E · rediseño radical (rama boris/rediseno, sale de boris/diseno d40ade1)
+
+- FASE 1 hecha (17-dic noche): dirección «Una hora con personas» en `DIRECCION.md`; maqueta real en `direccion/maqueta/`
+  (`peep.js` = personaje que habla y puntos de la voz; `rooms.js`/`rooms.css` = salas e isla); capturas en `direccion/capturas/`
+  (1440 y 375). Verla: `PORT=3021 node api/_voice/dev-server.js` → http://localhost:3021/direccion/maqueta/
+- ESPERO el sí de Boris (por la planificación). No se ha tocado nada de `app/`, `api/` ni `assets/`.
+- FASE 2 (con el sí): base compartida en `app/trial/` y reparto para 3 o 4 chats, escrito en `DIRECCION.md`.
+- Para la fase 2: `Peep.follow(caja)` ya lee `--lvl` y las clases them/you/held/idle de `#clorbbox`, sin cambiar la voz; en guion no hay
+  `--lvl`, hay que simularlo. `clRender()` repinta la llamada entera: el personaje debe conservarse entre repintados.
+
+---
+
 # TRASPASO · chat D · rediseño de la hora de prueba (rama boris/diseno, sale de boris/demo 900c5bf)
 
 Encargo: cambio notable de UI y UX. Plazo: 08:30 del 18-dic. Sin push ni PR (la planificación junta).
