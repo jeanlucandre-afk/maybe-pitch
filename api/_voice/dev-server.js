@@ -50,16 +50,57 @@ async function readBody(req) {
   if (req.method === 'GET' || req.method === 'HEAD') return undefined;
   const chunks = [];
   let size = 0;
-  for await (const chunk of req) { size += chunk.length; if (size > 1024 * 1024) break; chunks.push(chunk); }
+  for await (const chunk of req) { size += chunk.length; if (size > 8 * 1024 * 1024) break; chunks.push(chunk); }
   const raw = Buffer.concat(chunks).toString('utf8');
   if (!raw) return undefined;
   if (/application\/json/.test(req.headers['content-type'] || '')) { try { return JSON.parse(raw); } catch (error) { return raw; } }
   return raw;
 }
 
+// ---------- the voice quality bench (CALIDAD-VOZ.md), local only ----------
+const QUALITY = path.join(__dirname, 'quality');
+const crypto = require('node:crypto');
+async function qualityRoute(req, res, url) {
+  const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
+  if (req.method === 'POST' && url.pathname === '/_quality/tts') {
+    // The simulated student's voice. Cached on disk: the same line is never paid for twice.
+    const body = (await readBody(req)) || {};
+    const { text = '', voice = 'echo' } = typeof body === 'object' ? body : {};
+    if (!text || text.length > 4000) return send(400, '{"error":"text"}');
+    const file = path.join(QUALITY, '.tts-cache', crypto.createHash('sha1').update(`${voice}|${text}`).digest('hex') + '.mp3');
+    if (fs.existsSync(file)) return send(200, fs.readFileSync(file), 'audio/mpeg');
+    if (!process.env.OPENAI_API_KEY) return send(503, '{"error":"no key"}');
+    const r = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: process.env.QUALITY_TTS_MODEL || 'gpt-4o-mini-tts', voice, input: text, response_format: 'mp3', instructions: 'A young, friendly sales rep on a work phone call. Natural pace, short pauses between sentences.' }),
+    });
+    if (!r.ok) { console.warn(`[quality] tts answered ${r.status}`); return send(502, '{"error":"tts"}'); }
+    const audio = Buffer.from(await r.arrayBuffer());
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, audio);
+    return send(200, audio, 'audio/mpeg');
+  }
+  if (req.method === 'POST' && url.pathname === '/_quality/result') {
+    const result = (await readBody(req)) || {};
+    const dir = path.join(QUALITY, 'results');
+    fs.mkdirSync(dir, { recursive: true });
+    const name = `${String(result.id || 'call').replace(/[^\w-]/g, '')}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    fs.writeFileSync(path.join(dir, name), JSON.stringify(result, null, 1));
+    console.log(`[quality] saved ${name}`);
+    return send(200, '{"ok":true}');
+  }
+  if (req.method === 'GET') return sendFile(res, path.join(QUALITY, path.basename(url.pathname)));
+  return send(404, '{}');
+}
+
 function serve() {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
+    if (url.pathname.startsWith('/_quality/')) {
+      try { await qualityRoute(req, res, url); } catch (error) { console.warn(`[quality] ${error.name}`); if (!res.headersSent) { res.writeHead(500); res.end(); } }
+      return;
+    }
     const api = url.pathname.match(/^\/api\/([a-z0-9-]+)\/?$/i);
     if (api) {
       const file = path.join(ROOT, 'api', `${api[1]}.js`);
