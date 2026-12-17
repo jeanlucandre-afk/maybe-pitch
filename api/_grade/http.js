@@ -51,7 +51,12 @@ function parseTurns(value) {
   if (!Array.isArray(value) || value.length > MAX_TURNS) return null;
   const ok = value.every((t) => t && typeof t.id === 'string' && t.id.length <= 40 && (t.speaker === 'candidate' || t.speaker === 'prospect') && typeof t.text === 'string' && t.text.length <= MAX_TURN_LENGTH && Number.isFinite(t.atMs) && t.atMs >= 0);
   if (!ok) return null;
-  return value.map((t) => ({ id: t.id, speaker: t.speaker, text: t.text, atMs: Math.round(t.atMs) })).sort((a, b) => a.atMs - b.atMs);
+  // endMs and latencyMs are optional (chat A sends them when it has them); anything else is dropped.
+  return value.map((t) => ({
+    id: t.id, speaker: t.speaker, text: t.text, atMs: Math.round(t.atMs),
+    ...(Number.isFinite(t.endMs) && t.endMs >= t.atMs ? { endMs: Math.round(t.endMs) } : {}),
+    ...(Number.isFinite(t.latencyMs) && t.latencyMs >= 0 ? { latencyMs: Math.round(t.latencyMs) } : {}),
+  })).sort((a, b) => a.atMs - b.atMs);
 }
 
 const PROSPECTS = ['jonas', 'aylin', 'tom'];

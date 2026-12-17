@@ -36,18 +36,17 @@ function dbCrmLine(g) {
 function dbLikedLine(g) {
   const w = g && g.wentWell && g.wentWell[0];
   if (!w) return g ? 'What I liked: you stayed in the conversation all the way to the end.' : null;
-  const t = w.text.replace(/^You\b/, 'you');
-  return `What I liked: ${t}${/[.!?]$/.test(t) ? '' : '.'}`;
+  return `What I liked: ${w.did || 'that moment'}, when you said "${dbShort(w.quote, 12)}".`;
 }
 function dbFeedback(g) {
   const fb = T.managerFeedback;
   if (!g) return { line: null, evidence: fb.evidence };
   const c = g.coach || {};
-  if (c.status === 'no' && c.buyerQuote) return {
+  if ((c.status === 'missed' || c.status === 'partial') && c.buyerQuote) return {
     line: `One thing for your next call. At ${hMs(c.buyerAtMs)} Jonas said "${dbShort(c.buyerQuote)}", and you went straight to your answer. Next time someone pushes back, ask one question before you answer it.`,
     evidence: `At ${hMs(c.buyerAtMs)} Jonas pushed back: "${c.buyerQuote}".${c.quote ? ` At ${hMs(c.atMs)} the reply was "${c.quote}", with no question first.` : ''}`,
   };
-  if (c.status === 'yes') return {
+  if (c.status === 'met') return {
     line: `One thing for your next call. At ${hMs(c.atMs)}, when Jonas pushed back, you asked "${dbShort(c.quote, 10)}" before answering. Keep that every time: when a buyer pushes back, ask one question before you answer it.`,
     evidence: `At ${hMs(c.atMs)} the candidate already asked "${c.quote}" after Jonas pushed back${c.buyerQuote ? ` ("${c.buyerQuote}")` : ''}.`,
   };
@@ -56,7 +55,7 @@ function dbFeedback(g) {
 function dbCallFacts(g) {
   if (!g) return null;
   const c = g.coach || {};
-  return { outcome: g.outcome.text, wentWell: g.wentWell, toImprove: g.toImprove, pushback: c.buyerQuote || '', reply: c.status === 'no' ? c.quote || '' : '', crm: dbCrmLine(g) };
+  return { outcome: g.outcome.text, wentWell: (g.wentWell || []).map(w => ({ text: `You ${w.did}.`, quote: w.quote })), toImprove: g.toImprove, pushback: c.buyerQuote || '', reply: c.status !== 'met' ? c.quote || '' : '', crm: dbCrmLine(g) };
 }
 /* asks Katrin's AI reply as soon as the student answers, so it is ready when she speaks */
 function dbAsk(stage, question, answer) {
@@ -74,7 +73,7 @@ function dbThink(promise, done) {
   Promise.resolve(promise).then(finish, () => finish(null));
 }
 function dbWaitGrade() {
-  if (dbGrade() || !dbGrading()) return Promise.resolve(dbGrade());
+  if (!dbGrading()) return Promise.resolve(dbGrade());
   return new Promise(res => { const on = () => { if (!dbGrading()) { document.removeEventListener('hour:update', on); res(dbGrade()); } }; document.addEventListener('hour:update', on); });
 }
 /* the 1:1 transcript, for the student's results page */

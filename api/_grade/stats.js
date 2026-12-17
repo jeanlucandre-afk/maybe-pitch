@@ -1,14 +1,13 @@
 // Call stats measured by code from the turns, never by the AI and never part of the score.
 // The transcript only has the start time of each turn, so durations are estimates: a turn lasts until the next
 // one starts, but never longer than its words take to say at a slow pace. Shown as "approx.".
-// Keep in sync with callStats() in app/trial/js/hour.js (the offline copy for the browser).
 
 const WORD = /[\p{L}\p{N}€$%]+(?:['’]\p{L}+)?/gu;
 const words = (text) => (String(text || '').match(WORD) || []).length;
 const sentencesOf = (text) => (String(text || '').match(/[^.?!]+[.?!]*/g) || []).map((s) => s.trim()).filter(Boolean);
 const QUESTION = /\?\s*$|^(how|what|why|when|who|where|which|do|does|did|are|is|have|has|can|could|would|will|shall)\b/i;
 const isQuestion = (sentence) => QUESTION.test(sentence.trim());
-const FILLER = /\b(um+|uh+|erm|you know|basically|kind of|sort of)\b/gi;
+const FILLER = /\b(um+|uh+|erm|you know|i mean|basically)\b/gi;
 // What counts as describing the product (the first "pitch"), for "questions before the first pitch".
 const PITCH = /\b(plotline (is|does|shows|imports|lets|helps|puts|gives|has|can|will)|we help|it (shows|imports|puts|warns|lets you)|imports? (your|the) (sheet|spreadsheet)|one board|capacity (view|planning)|freelancer board|holds and confirmations|slack alerts?)\b/i;
 
@@ -17,6 +16,8 @@ const NORMAL_WPS = 2.5; // 150 words a minute, used for the last turn
 
 function turnSeconds(turns, i) {
   const t = turns[i];
+  // With the real end of the turn (chat A sends endMs when it has it), no estimate is needed.
+  if (Number.isFinite(t.endMs) && t.endMs > t.atMs) return Math.min(120, (t.endMs - t.atMs) / 1000);
   const n = words(t.text);
   const next = turns[i + 1];
   const gap = next ? Math.max(0, (next.atMs - t.atMs) / 1000) : n / NORMAL_WPS;
@@ -72,6 +73,8 @@ function callStats(turns, durationMs) {
     firstQuestionSec: firstQuestion ? Math.round(firstQuestion.atMs / 1000) : null,
     wpm: minutes > 0.05 ? Math.round(repWords / minutes) : null,
     fillersPerMin: minutes > 0.05 ? Math.round((fillers / minutes) * 10) / 10 : 0,
+    fillers,
+    approx: !list.every((t) => Number.isFinite(t.endMs) && t.endMs > t.atMs), // no real end times: estimates
   };
 }
 

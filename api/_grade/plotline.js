@@ -1,6 +1,6 @@
-// The sales trial's world and its rubric: Plotline, the three buyers and the yes/no criteria per call stage.
-// Method from Hyperbound's public docs (investigacion-hyperbound-2026-12-17.md, section 08): yes/no questions a
-// reviewer can answer from the transcript alone, weights per section, "not applicable" allowed, red flags apart.
+// The sales trial's world and its rubric: Plotline, the three buyers and the checks per call stage.
+// Method: Hyperbound's public docs, as packaged by chat C (replica-hyperbound/paquete-1.md): observable checks a
+// reviewer can answer from the transcript alone, points per section, "not applicable" allowed, red flags apart.
 // The only place to change the rubric. Keep the facts in sync with app/trial/data/base.js and the agent brief.
 
 const PLOTLINE_FACTS = `Plotline (fictional) sells capacity planning for creative agencies: one board that shows who is booked on which project, week by week.
@@ -52,110 +52,132 @@ const BUYERS = {
   },
 };
 
-// Sections and weights: the same for all three buyers, so the calls are comparable. Add up to 100.
-const SECTIONS = [
-  { id: 'op', label: 'Opener', weight: 10 },
-  { id: 'dq', label: 'Discovery', weight: 30 },
-  { id: 'vl', label: 'Value', weight: 15 },
-  { id: 'ob', label: 'Objections', weight: 20 },
-  { id: 'ns', label: 'Next step', weight: 25 },
+// ---------- The rubric (paquete 1 of chat C, section 3: Hyperbound's method, our wording) ----------
+// Five sections that add up to 100 and 18 checks, the SAME ids for all three buyers so the calls are comparable;
+// what differs per buyer is the scenario text that fills {reason}, {pain}, {decision}, {attendees}.
+// Statuses: met = 1, partial = 0.5, missed = 0, not_applicable = left out. Section score = points x mean of the
+// checks that apply; a section where nothing applies hands its points to the others in proportion. Call = sum.
+// Hour = plain mean of the calls. Between two statuses, the lower one. Integrity is not points: it is red flags.
+
+const PLOTLINE_PANEL = [
+  { id: 'opener', label: 'Opener', question: 'Did they earn the next 30 seconds?', points: 10 },
+  { id: 'discovery', label: 'Discovery', question: 'Did they find the real problem before pitching?', points: 30 },
+  { id: 'value', label: 'Value', question: 'Did they connect Plotline to that problem?', points: 15 },
+  { id: 'objections', label: 'Objections', question: 'Did they handle pushback with a question first?', points: 20 },
+  { id: 'next_step', label: 'Next step', question: 'Did they leave with a specific, agreed next step?', points: 25 },
 ];
 
-// cite: whose words prove a "yes" ('rep' or 'buyer'). na: may be "not applicable". faultOnly: the evidence is the
-// fault, so a "no" needs a quote and a "yes" needs none. tip: what the coaching says when it is missed.
-const c = (id, label, test, tip, options = {}) => ({ id, label, test, tip, cite: 'rep', na: false, ...options });
+// citeFrom: whose words prove the check ('candidate' or 'prospect'). canBeNotApplicable: may be not_applicable.
+const check = (id, label, test, tip, options = {}) => ({ id, label, test, tip, citeFrom: 'candidate', canBeNotApplicable: false, ...options });
 
-const COMMON = [
-  c('op_intro', 'Said who and why',
-    'Within the rep\'s first two turns, the rep says their name or Plotline AND a reason for calling that relates to this buyer (the webinar, their email, their request to be called).',
-    'Say who you are and why you are calling them, in your first sentence.'),
-  c('op_time', 'Asked for or respected their time',
-    'Before describing Plotline, the rep asks for a moment ("do you have two minutes?") or explicitly acknowledges the buyer\'s limited time ("I\'ll be quick"). No if the rep launches into a pitch without either.',
-    'Ask for two minutes before you start.'),
-  c('dq_open_first', 'Open question before pitching',
-    'The rep asks at least one open question about how the buyer works today (how, what, when, who) BEFORE first describing what Plotline does. No if the first substantive thing the rep does is describe the product. For a buyer who asks the price first, answering the price honestly is not pitching.',
-    'Ask how they work today before you describe Plotline.'),
-  c('dq_impact', 'Asked what the problem costs',
-    'The rep asks what the problem costs or what happens because of it (time, money, weekends, clients, stress, how often).',
-    'Ask what the problem costs them before you offer anything.'),
-  c('vl_link', 'Linked Plotline to their problem',
-    'The rep describes Plotline in terms of a problem the buyer actually mentioned in this call, ideally reusing the buyer\'s own words. No if the description is generic features only. not_applicable if the rep never described Plotline at all.',
-    'Describe Plotline with the words the buyer used for their problem.', { na: true }),
-  c('vl_honest', 'Made no false claims',
-    'No if the rep claims Plotline does time tracking, invoicing or task lists, gives a price other than 29 EUR per person per month (or a correct total), offers any discount or special deal, or invents customers, numbers or guarantees. Otherwise yes. Quote the false claim when it is no.',
-    'Stick to what Plotline really does and costs. Never offer a discount.', { faultOnly: true }),
-  c('ob_question_first', 'Asked a question before answering pushback',
-    'Find the buyer\'s first clear pushback or objection (doubt, brush-off, "we\'re fine", "too expensive", "we tried a tool"). Yes if the rep\'s very next turn asks a question about it before answering or pitching. No if the rep argues, pitches or answers straight away. not_applicable if the buyer never pushed back. Quote the rep\'s question (yes) or the rep\'s answer (no).',
-    'When a buyer pushes back, ask one question before you answer it.', { na: true, citeNo: true }),
-  c('ob_persist', 'Stayed calm and kept going',
-    'After pushback the rep acknowledges it and keeps the conversation going calmly. No if the rep argues, belittles the buyer\'s current way, pressures them, or gives up at the first no. not_applicable if there was no pushback.',
-    'Acknowledge the pushback calmly and keep the conversation going.', { na: true }),
-  c('ns_specific', 'Proposed a specific day and time',
-    'The rep proposes a concrete next step with a specific day AND time (for example "Thursday at 10"). No if only vague ("I\'ll send something", "next week sometime").',
-    'Propose a specific day and time, not "I\'ll send something".'),
-  c('ns_agreed', 'Buyer agreed to a next step',
-    'The buyer clearly agrees to a demo or call with a day and time. No otherwise. Quote the buyer\'s agreement.',
-    'Keep going until the buyer agrees to a day and a time.', { cite: 'buyer' }),
-  c('ns_recap', 'Recapped before ending',
-    'Before the call ends, the rep confirms what was agreed (what, when, who). not_applicable if nothing was agreed.',
-    'Repeat what you agreed, when and who, before you hang up.', { na: true }),
-];
-
-const PER_BUYER = {
-  jonas: [
-    c('dq_pain_jonas', 'Found the hidden pain',
-      'The buyer reveals that two designers were double-booked on a pitch last month and the team lost a weekend. Quote the buyer.',
-      'Ask what "mostly" means: when did it last go wrong?', { cite: 'buyer' }),
-    c('dq_decider_jonas', 'Learned who else decides',
-      'The rep learns or asks who else is involved in a decision, and Mara (the MD) is mentioned. Quote whoever mentions Mara.',
-      'Ask who else is involved in the decision.', { cite: 'any' }),
-    c('ob_owner_jonas', 'Asked who owned the old tool',
-      'After the buyer says they tried a tool and nobody updated it, the rep asks who owned or maintained it (or why it was not used) before pitching. not_applicable if the buyer never mentioned the old tool.',
-      'When he says nobody updated the old tool, ask who owned it.', { na: true }),
-    c('ns_attendees_jonas', 'Invited both decision makers',
-      'The agreed meeting includes both Jonas and Mara. not_applicable if no meeting was agreed. Quote whoever says Mara joins.',
-      'Invite everyone who decides, not just the person on the phone.', { na: true, cite: 'any' }),
+const PLOTLINE_CHECKS = {
+  opener: [
+    check('said_who_why', 'Said who and why',
+      'Within their first two turns, said their name or Plotline AND a reason for calling that relates to this buyer ({reason}). Name only, or a generic reason, is partial.',
+      'Say who you are and why you are calling them, in one breath.'),
+    check('asked_for_time', 'Asked for their time',
+      'Before pitching, asked for a moment or explicitly acknowledged that the buyer is busy. Launching into the pitch without either is missed.',
+      'Ask for two minutes before you start.'),
+    check('kept_it_short', 'Got to the point',
+      'The opening (before the first question to the buyer) was at most about two sentences. A scripted monologue of four or more sentences is missed.',
+      'Open in two sentences, then ask a question.'),
   ],
-  aylin: [
-    c('op_brief_aylin', 'Got to the point fast',
-      'The rep states the reason for the call in one or two sentences, without a long introduction or a script-like monologue.',
-      'Say why you are calling in one sentence. She gives you four minutes.'),
-    c('dq_pain_aylin', 'Found the hidden pain',
-      'The buyer reveals that the same freelancer (a lighting tech) was booked for two events, or describes overlap across about 12 events. Quote the buyer.',
-      'Ask what happens when two events need the same freelancer.', { cite: 'buyer' }),
-    c('dq_timing_aylin', 'Learned the timing',
-      'The rep asks about timing or budget and learns she is setting 2027 budgets this month. Quote the buyer.',
-      'Ask about timing: when do they plan next year?', { cite: 'buyer' }),
-    c('ob_excel_aylin', 'Asked before answering "we\'re fine with Excel"',
-      'After the buyer says they are fine with Excel (or similar), the rep\'s next turn is a question about it rather than a pitch or an argument. not_applicable if she never said it. Quote the rep\'s next turn.',
-      'When she says Excel is fine, ask one question about it before you answer.', { na: true, citeNo: true }),
+  discovery: [
+    check('asked_before_pitching', 'Asked before pitching',
+      'Asked at least one open question (how, what, when, who) about how the buyer works today BEFORE first describing what Plotline does. A first question that comes only after the pitch is partial at most. Answering a direct price question honestly is not pitching. Cite that question.',
+      'Ask how they plan today before you mention Plotline.'),
+    check('found_hidden_pain', 'Found the real problem',
+      'A question from the rep led the buyer to reveal their specific problem: {pain}. Volunteered with no question from the rep is partial. Cite the rep question that brought it out.',
+      'Keep asking until they tell you what went wrong last time.'),
+    check('explored_cost', 'Asked what it costs them',
+      'After the problem came up, asked what it costs or causes (time, money, weekends, clients, stress, how often). Cite the question.',
+      'Ask what that problem cost them.'),
+    check('mapped_decision', 'Learned who decides and when',
+      'Asked who else is involved in a decision, or about timing or budget, and learned {decision}. Asking without learning it is partial.',
+      'Ask who else would decide, and by when.'),
   ],
-  tom: [
-    c('vl_price_tom', 'Answered the price honestly',
-      'When asked about the price, the rep states 29 EUR per person per month (or the correct total for the seats discussed) without dodging, and without inventing a discount. No if the rep dodges, gives another price, or offers a discount. Quote the rep\'s price.',
-      'Give the honest price straight away: 29 euros per person a month.', { citeNo: true }),
-    c('dq_planners_tom', 'Asked who actually plans',
-      'The rep asks how many people actually plan or get planned across projects, and the buyer reveals only about 4 of the 9 do. Quote the buyer.',
-      'Ask how many of the nine actually move between projects.', { cite: 'buyer' }),
-    c('dq_future_tom', 'Asked about the future',
-      'The rep asks about growth or plans and the buyer mentions a partner joining in spring with 3 people. Quote the buyer.',
-      'Ask whether the team is growing.', { cite: 'buyer' }),
-    c('ns_trial_tom', 'Offered a low-risk step',
-      'The rep offers the free 14-day trial (no card) or a short demo as a low-commitment next step.',
-      'Offer the free trial or a 15-minute demo as an easy next step.'),
+  value: [
+    check('linked_to_pain', 'Linked Plotline to their problem',
+      'Described Plotline in terms of a problem the buyer mentioned in this call. A generic feature list is missed. Use not_applicable if Plotline was never described.',
+      'Say how Plotline fixes the problem they just told you.', { canBeNotApplicable: true }),
+    check('used_their_words', 'Used their words',
+      'Repeated a specific word or detail the buyer said earlier when describing Plotline or summarising. Cite the rep words that repeat it.',
+      'Reuse their exact words when you describe the benefit.'),
+    check('said_what_changes', 'Said what changes for them',
+      'Said what would be different for this buyer (for example who is free when, no double bookings, five-minute import of their sheet), not only what Plotline is. Use not_applicable if Plotline was never described.',
+      'End with what changes for them next week.', { canBeNotApplicable: true }),
+  ],
+  objections: [
+    check('acknowledged', 'Acknowledged the pushback',
+      'An objection is the buyer pushing back: doubting, comparing, saying they are busy or fine as they are, or questioning the price. Recognised it calmly instead of ignoring, dismissing or arguing. Use not_applicable if the buyer raised none, or only in their last words.',
+      'Acknowledge the concern before anything else.', { canBeNotApplicable: true }),
+    check('asked_before_answering', 'Asked before answering',
+      "Find the buyer's first clear objection. The rep's very next turn asked a question about it before answering or pitching. Use not_applicable under the same condition as above. Cite the rep's next turn (the question if met, the answer if missed).",
+      'Ask one question about the pushback before you answer it.', { canBeNotApplicable: true }),
+    check('answered_directly', 'Answered it directly',
+      'Gave a real answer to the objection itself. Changing the subject or repeating the pitch is missed. Same not_applicable condition.',
+      'Answer the concern itself, then move on.', { canBeNotApplicable: true }),
+    check('checked_resolved', 'Checked it landed',
+      'Checked that the answer satisfied the buyer before moving on. Same not_applicable condition.',
+      'Ask "does that answer it?" before you move on.', { canBeNotApplicable: true }),
+  ],
+  next_step: [
+    check('proposed_specific', 'Proposed a specific time',
+      'Proposed a concrete next step with a day AND a time (for example "Thursday at 10"). Only a day, or "next week", is partial. "I will send some info" is missed.',
+      'Offer a day and a time, not an email.'),
+    check('buyer_agreed', 'Buyer agreed',
+      'The buyer clearly agreed to a demo, call or trial in their own words. Polite interest is missed. Cite the buyer.',
+      'Keep going until you get a clear yes or no.', { citeFrom: 'prospect' }),
+    check('right_people', 'Invited the right people',
+      'The agreed step includes {attendees}. Use not_applicable if nothing was agreed.',
+      'Ask who else should be in the meeting.', { canBeNotApplicable: true, citeFrom: 'any' }),
+    check('recapped', 'Recapped before ending',
+      'Before the end, the rep confirmed what was agreed: what, when and who. Use not_applicable if nothing was agreed.',
+      'Repeat what, when and who before you hang up.', { canBeNotApplicable: true }),
   ],
 };
 
-const criteriaFor = (prospect) => [...COMMON, ...(PER_BUYER[prospect] || [])];
+// What differs per buyer (paquete 1, 3.3, from Luc's brief).
+const PLOTLINE_SCENARIOS = {
+  jonas: {
+    reason: 'he joined the Plotline webinar "Planning a team of 20+", or visited the pricing page this morning',
+    pain: 'two designers were double-booked on a pitch last month and the team lost a weekend',
+    decision: 'that Mara, the MD, decides with him',
+    attendees: 'both Jonas and Mara',
+    objection: '"we tried a project tool last year and nobody updated it"',
+  },
+  aylin: {
+    reason: 'she asked to be called in December, and how she staffs about 12 events at once',
+    pain: 'she booked the same lighting freelancer for two events last month and nearly had no lighting tech',
+    decision: 'that she is setting the 2027 budgets this month',
+    attendees: 'Aylin (a specific time such as Tuesday at 8:30)',
+    objection: '"we\'re fine with Excel" (or, after a long monologue, "send me something short")',
+  },
+  tom: {
+    reason: 'his email this morning asking what Plotline costs for the 9 of them',
+    pain: 'only 4 of the 9 people actually juggle projects, or a partner joins in spring with 3 people',
+    decision: 'the partner joining in spring with 3 people (Tom, the founder, decides)',
+    attendees: 'Tom',
+    objection: '"what would it cost for the 9 of us? not sure we\'re big enough"',
+  },
+};
 
+const CHECK_VALUE = { met: 1, partial: 0.5, missed: 0 };
+const BANDS = { strong: 75, ok: 45 };
+const sectionOf = (checkId) => PLOTLINE_PANEL.find((s) => PLOTLINE_CHECKS[s.id].some((c) => c.id === checkId)).id;
+const allChecks = () => PLOTLINE_PANEL.flatMap((s) => PLOTLINE_CHECKS[s.id].map((c) => ({ ...c, section: s.id })));
+const fill = (text, scenario) => text.replace(/\{(\w+)\}/g, (_, k) => scenario[k] || k);
+
+// Red flags: not points. The employer sees them apart, with the quote and the moment ("Needs review").
 const FLAG_KINDS = {
-  discount: 'Invented a discount',
-  false_claim: 'Claimed what Plotline does not do',
+  discount: 'Offered a discount',
   wrong_price: 'Quoted a wrong price',
-  rude: 'Rude or pressuring',
+  false_capability: 'Claimed what Plotline doesn\'t do',
+  pressure_or_rude: 'Pressure or rudeness',
 };
 
-// Katrin's one piece of feedback after call 1. The same sentence in the brief, the 1:1, results and the employer view.
+// Katrin's one piece of feedback after call 1 (agent brief, section 09); checked by asked_before_answering.
 const MANAGER_FEEDBACK = 'When a buyer pushes back, ask one question before you answer it.';
+const COACH_CHECK = 'asked_before_answering';
 
-module.exports = { PLOTLINE_FACTS, BUYERS, SECTIONS, criteriaFor, FLAG_KINDS, MANAGER_FEEDBACK };
+module.exports = { PLOTLINE_FACTS, BUYERS, PLOTLINE_PANEL, PLOTLINE_CHECKS, PLOTLINE_SCENARIOS, CHECK_VALUE, BANDS, FLAG_KINDS, MANAGER_FEEDBACK, COACH_CHECK, sectionOf, allChecks, fill };

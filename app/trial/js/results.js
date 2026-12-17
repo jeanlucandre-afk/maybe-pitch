@@ -12,8 +12,10 @@ const res = { call: 'Call 1 · Jonas', tab: 'Feedback', t: 0, playing: false, hi
 const rSecs = s => { const [m, x] = String(s).split(':').map(Number); return m * 60 + x; };
 const rMmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 
-/* ---------- live hour → the same shape as T.results, plus the grades ---------- */
+/* ---------- live hour → the shapes results.js already paints (paquete 3, 2.1: the adapter) ---------- */
 function resOneOnOne() { try { return JSON.parse(sessionStorage.getItem('maybe-hour-1on1') || '[]'); } catch { return []; } }
+const R_ORDER = ['discovery', 'next_step', 'objections', 'value', 'opener']; /* sections by their points */
+const R_LABEL = { opener: 'Opener', discovery: 'Discovery', value: 'Value', objections: 'Objections', next_step: 'Next step' };
 function resLive() {
   if (!window.MAYBE_HOUR) return null;
   const all = MAYBE_HOUR.calls(); if (!all.length) return null;
@@ -23,10 +25,12 @@ function resLive() {
   all.forEach((c, i) => {
     const key = `Call ${i + 1} · ${hFirst(c.prospect)}`, g = c.grade, marks = {};
     keyOf[c.prospect] = key;
-    if (g) {
-      g.wentWell.forEach(w => { if (w.turnId && !marks[w.turnId]) marks[w.turnId] = ['good', w.text]; });
-      g.toImprove.forEach(w => { if (w.turnId) marks[w.turnId] = ['miss', w.text]; });
-    }
+    /* each line the checks quote gets a mark: a miss wins over a good on the same line */
+    if (g) g.checks.forEach(ch => {
+      if (!ch.turnId || ch.status === 'not_applicable') return;
+      const mark = ch.status === 'met' ? 'good' : 'miss';
+      if (!marks[ch.turnId] || mark === 'miss') marks[ch.turnId] = [mark, ch.label];
+    });
     const last = c.detail.turns[c.detail.turns.length - 1];
     calls[key] = {
       buyer: c.prospect, live: c, grade: g,
@@ -37,17 +41,37 @@ function resLive() {
   });
   const oo = resOneOnOne();
   if (oo.length) calls['1:1 · Katrin'] = { buyer: 'katrin', coaching: true, len: hMs(oo[oo.length - 1].atMs + 5000), at: '', lines: oo.map(l => [hMs(l.atMs), l.who === 'katrin' ? 'Katrin' : 'You', l.text]) };
-  /* coaching lines across the hour: the best of each call first, then the next ones */
-  const pickAcross = k => { const out = []; for (let r = 0; r < 3 && out.length < 3; r++) S.graded.forEach(c => { const x = c.grade[k][r]; if (x && out.length < 3) out.push([x.text, keyOf[c.prospect], hMs(x.atMs), !!x.turnId]); }); return out; };
-  const n = S.graded.length, o = S.outcomes;
+  /* what went well / what to improve: a fixed rule, not the AI. One per section, by the section's points, 3 at most in the hour. */
+  const G = S.graded;
+  const across = (k, fmt) => {
+    const out = [];
+    for (const sec of R_ORDER) {
+      for (const c of G) { const x = (c.grade[k] || []).find(y => y.section === sec && y.quote); if (x) { out.push(fmt(x, c)); break; } }
+      if (out.length === 3) break;
+    }
+    return out;
+  };
+  const well = across('wentWell', (x, c) => [`${x.text}`, keyOf[c.prospect], hMs(x.atMs), true]);
+  const improve = across('toImprove', (x, c) => [x.text, keyOf[c.prospect], hMs(x.atMs), true]);
+  /* one thing to practise: the tip of the missed check that weighs most (its section's points / checks in it) */
+  const failed = G.flatMap(c => c.grade.sections.flatMap(s => s.checks.filter(ch => ch.status === 'missed').map(ch => ({ ch, w: s.points / s.checks.length }))));
+  const partly = G.flatMap(c => c.grade.sections.flatMap(s => s.checks.filter(ch => ch.status === 'partial').map(ch => ({ ch, w: s.points / s.checks.length }))));
+  const top = (failed.length ? failed : partly).sort((a, b) => b.w - a.w)[0];
+  const mark = st => st === 'met' ? '✓' : st === 'not_applicable' || st == null ? '–' : '✗';
+  const o = S.outcomes;
   return {
-    live: true, S, keyOf, calls,
-    well: pickAcross('wentWell'), improve: pickAcross('toImprove'),
-    practise: HOUR_FEEDBACK,
-    outcome: n ? [o.booked && `${o.booked} booked`, o.advanced && `${o.advanced} advanced`, o.not_advanced && `${o.not_advanced} not advanced`].filter(Boolean).join(' · ') : 'Still reviewing',
-    progress: [['Questions before your first pitch', S.graded.map(c => c.grade.stats.questionsBeforePitch)], ['Seconds to your first question', S.graded.map(c => c.grade.stats.firstQuestionSec == null ? '—' : c.grade.stats.firstQuestionSec)]],
-    progressCalls: S.graded.map(c => keyOf[c.prospect].split(' · ')[0]),
-    objections: S.graded.flatMap(c => c.grade.objections.map(x => [`"${x.objection}"`, x.response, x.handled === 'handled' ? 'Handled' : x.handled === 'partly' ? 'Partly' : 'Missed', keyOf[c.prospect], hMs(x.atMs)])),
+    live: true, S, keyOf, calls, well, improve,
+    practise: top ? top.ch.tip : 'Keep doing what you did: ask first, then end with a day and a time.',
+    practiseFrom: top ? top.ch.label : '',
+    outcome: G.length ? [o.booked && `${o.booked} booked`, o.advanced && `${o.advanced} advanced`, o.not_advanced && `${o.not_advanced} not advanced`].filter(Boolean).join(' · ') : 'Still reviewing',
+    /* the curve of the hour (paquete 3, 2.4): before and after Katrin's tip */
+    progress: [
+      ['Questions before your first pitch', G.map(c => c.grade.stats.questionsBeforePitch)],
+      ['Seconds to your first question', G.map(c => c.grade.stats.firstQuestionSec == null ? '—' : c.grade.stats.firstQuestionSec)],
+      ['Asked before answering pushback', G.map(c => mark(c.grade.coach.status))],
+    ],
+    progressCalls: G.map(c => keyOf[c.prospect].split(' · ')[0]),
+    objections: G.flatMap(c => c.grade.objections.map(x => [`"${x.objection}"`, x.response, x.handled === 'handled' ? 'Handled' : x.handled === 'partly' ? 'Partly' : 'Missed', keyOf[c.prospect], hMs(x.atMs)])),
   };
 }
 const resR = () => resLive() || T.results;
@@ -105,57 +129,66 @@ function resLiveScore(R) {
   if (!C || C.coaching) return `<div class="r-pad mut" style="font-size:14px">1:1s with Katrin aren't scored. They're coaching: what she told you is in Feedback, and the conversation is on the left.</div>`;
   const g = C.grade;
   if (!g) return `<div class="r-pad">${resStatus(R)}</div>`;
-  const pv = hPv(g.provenance.grade);
-  return `<div class="r-pad"><div class="row" style="margin-bottom:4px;flex-wrap:wrap"><b>${esc(res.call)} by stage</b>${pv}<span class="mono acc" style="font-size:18px;margin-left:auto">${g.score}<span class="dim">/100</span></span></div>
-    <div class="dim" style="font-size:12px;margin-bottom:12px">Yes/no questions anyone could answer from the transcript. Each yes shows your words and the moment. Weights per stage; questions that didn't come up don't count.</div>
-    ${g.sections.map((s, i) => `<div class="r-stage in" style="animation-delay:${i * 60}ms"><div class="row"><b style="font-size:14px">${s.label}</b><span class="mono dim" style="font-size:11.5px">weight ${s.weight}</span><span class="mono" style="margin-left:auto">${s.applicable ? `${s.met}/${s.applicable}` : 'n/a'}</span></div>
-      <div class="r-meter"><i style="width:${s.applicable ? s.met / s.applicable * 100 : 0}%"></i></div>
-      ${s.criteria.map(c => `<div class="r-crit2 ${c.status}">${c.status === 'yes' ? ic('check', 13) : c.status === 'na' ? '<span class="r-na">n/a</span>' : '<span class="r-x0">–</span>'}<div><div>${esc(c.label)}</div>${c.quote && c.status !== 'na' ? `<div class="r-q">"${esc(c.quote)}" ${c.atMs != null ? resMoment(res.call, hMs(c.atMs)) : ''}</div>` : ''}${c.status === 'no' && c.tip ? `<div class="r-tip">${esc(c.tip)}</div>` : ''}</div></div>`).join('')}</div>`).join('')}
-    <div class="dim" style="font-size:12px;margin-top:10px">${g.provenance.grade === 'AI review' ? 'Read by an AI against the same questions for every student, then checked by code: a yes without your exact words doesn\'t count.' : 'Checked by simple rules because the AI review wasn\'t available. Less precise; a person at Plotline sees the same evidence.'}</div></div>`;
+  if (g.tooShort) return `<div class="r-pad mut" style="font-size:14px">This call was too short to review: there's nothing to score yet.</div>`;
+  const ai = g.provenance.grade === 'AI review';
+  /* the student sees the stages and every check with its proof; no total number (paquete 3, 2.5) */
+  return `<div class="r-pad"><div class="row" style="margin-bottom:4px;flex-wrap:wrap;gap:8px"><b>How this call went, step by step</b><span style="margin-left:auto">${ai ? '<span class="pv ai">AI review · every line quotes your own words</span>' : '<span class="pv rule">Rule-based estimate</span>'}</span></div>
+    <div class="dim" style="font-size:12px;margin-bottom:12px">${esc(res.call)} · the same checks for every call and every student. Click a moment to see it in the transcript.</div>
+    ${g.sections.map((s, i) => `<div class="r-stage in" style="animation-delay:${i * 60}ms"><div class="row"><b style="font-size:14px">${esc(s.label)}</b><span class="mono" style="margin-left:auto">${s.applicable ? `${s.met}/${s.applicable}` : '<span class="dim">didn\'t come up</span>'}</span></div>
+      <div class="r-meter"><i style="width:${s.share == null ? 0 : s.share * 100}%"></i></div>
+      ${s.checks.map(c => `<div class="r-crit2 ${c.status}">${c.status === 'met' ? ic('check', 13) : c.status === 'not_applicable' ? '<span class="r-na">n/a</span>' : c.status === 'partial' ? '<span class="r-half">½</span>' : '<span class="r-x0">–</span>'}<div><div>${esc(c.label)}${c.status === 'partial' ? ' <span class="dim">· partly</span>' : ''}</div>${c.status === 'not_applicable' ? '<div class="r-tip">Didn\'t come up in this call</div>' : c.quote ? `<div class="r-q">Why: "${esc(c.quote)}" ${c.atMs != null ? resMoment(res.call, hMs(c.atMs)) : ''}</div>` : ''}${c.status !== 'met' && c.status !== 'not_applicable' && c.tip ? `<div class="r-tip">${esc(c.tip)}</div>` : ''}</div></div>`).join('')}
+      ${s.suggestion && s.checks.some(c => c.status === 'missed' || c.status === 'partial') ? `<div class="r-sugg">${ic('flag', 11)} ${esc(s.suggestion)}</div>` : ''}</div>`).join('')}
+    <div class="dim" style="font-size:12px;margin-top:10px">${ai ? 'An AI reads the call against these checks, then code checks every quote against the transcript: a check without your exact words doesn\'t count.' : 'Checked by simple rules because the AI review wasn\'t available. Less precise; a person at Plotline sees the same evidence.'} Whether a meeting was booked is kept apart.</div></div>`;
 }
 
+/* call stats: ranges only where there is a source (paquete 3, 2.2). [label, show, value, min, max, good low, good high, note, range, source] */
 const R_TILES = [
-  ['Talk share', s => `${s.talkPct}%`, s => s.talkPct, 0, 100, 40, 60, 'good 40–60% · Gong Labs 2025: won deals 57%', 'Your share of the talking time'],
-  ['Longest monologue', s => rMmss(s.longestMonologueSec), s => s.longestMonologueSec, 0, 120, 0, 45, 'good under 0:45 · our buyers cut in after about 40 s', 'Talking without a pause from the buyer'],
-  ['Questions before your first pitch', s => `${s.questionsBeforePitch}`, s => s.questionsBeforePitch, 0, 8, 2, 8, 'good 2 or more · Katrin\'s coaching', 'Before you first described Plotline'],
-  ['Talk speed', s => s.wpm ? `${s.wpm} wpm` : '—', s => null, 0, 0, 0, 0, 'value only · no reliable public benchmark', 'Words per minute, approx.'],
-  ['Questions asked', s => `${s.questions}`, s => null, 0, 0, 0, 0, 'value only · more is not better (Gong)', 'All your questions in the call'],
-  ['Time to first question', s => s.firstQuestionSec == null ? '—' : rMmss(s.firstQuestionSec), s => null, 0, 0, 0, 0, 'value only', 'From the first word of the call'],
+  ['Talk share', s => `${s.talkPct}%`, s => s.talkPct, 0, 100, 40, 60, 'Your share of the talking time', '40–60%', 'Gong Labs 2025'],
+  ['Longest monologue', s => rMmss(s.longestMonologueSec), s => s.longestMonologueSec, 0, 120, 0, 45, 'Talking without the buyer', 'under 0:45', 'MAYBE: buyers cut in at ~40 s'],
+  ['Questions before your first pitch', s => `${s.questionsBeforePitch}`, s => s.questionsBeforePitch, 0, 6, 2, 6, 'Before you first described Plotline', '2 or more', 'MAYBE coaching rule'],
+  ['Time to first question', s => s.firstQuestionSec == null ? '—' : rMmss(s.firstQuestionSec), s => s.firstQuestionSec, 0, 60, 0, 20, 'From the start of the call', 'under 0:20', 'MAYBE coaching rule'],
+  ['Talk speed', s => s.wpm ? `${s.wpm} wpm` : '—', () => null, 0, 0, null, null, 'Words per minute', '', 'No public benchmark'],
+  ['Questions asked', s => `${s.questions}`, () => null, 0, 0, null, null, 'All your questions in the call', '', 'More is not better (Gong)'],
+  ['Filler words', s => `${s.fillersPerMin} / min`, () => null, 0, 0, null, null, '"um", "uh", "you know", "basically"', '', 'No public benchmark'],
 ];
 function resLiveAnalytics(R) {
   const C = R.calls[res.call], g = C && C.grade;
-  const head = `<div class="row" style="flex-wrap:wrap">${PV.rule}<span class="mut" style="font-size:13px">Measured by code from the transcript, approx. Never part of any score.</span></div>`;
+  const approx = R.S.approx;
+  const head = `<div class="row" style="flex-wrap:wrap">${PV.rule}<span class="mut" style="font-size:13px">Measured from the call by rules, not AI.${approx ? ' Approximate to the second.' : ''} Never part of a score.</span></div>`;
   const per = R.S.graded.map(c => [R.keyOf[c.prospect].split(' · ')[0] + ' · ' + hFirst(c.prospect), c.grade.stats.talkPct]);
-  const bars = per.length ? `<div class="panel" style="padding:14px 16px"><b style="font-size:14px">Your talk share per call</b>${per.map(([c, v]) => `<div class="row" style="margin-top:10px;font-size:13.5px"><span style="width:108px">${esc(c)}</span><div class="r-bar"><div class="in" style="width:${v}%;${v > 65 ? 'background:var(--bad)' : ''}"></div><i style="left:60%"></i></div><span class="mono" style="width:40px;text-align:right">${v}%</span></div>`).join('')}<div class="dim" style="font-size:12px;margin-top:8px">Line at 60%: above 65% went with worse results in Gong's studies.</div></div>` : '';
-  if (!g) return `<div class="r-pad" style="display:flex;flex-direction:column;gap:16px">${head}<div class="mut" style="font-size:13.5px">${C && C.coaching ? 'Pick a call to see its numbers.' : 'The numbers appear when the call is reviewed.'}</div>${bars}</div>`;
+  const bars = per.length ? `<div class="panel" style="padding:14px 16px"><b style="font-size:14px">Your talk share per call</b>${per.map(([c, v]) => `<div class="row" style="margin-top:10px;font-size:13.5px"><span style="width:108px">${esc(c)}</span><div class="r-bar r-band"><s></s><div class="in" style="width:${v}%;${v > 65 ? 'background:var(--bad)' : ''}"></div></div><span class="mono" style="width:40px;text-align:right">${v}%</span></div>`).join('')}<div class="dim" style="font-size:12px;margin-top:8px">Shaded band: 40–60%, from Gong Labs 2025. Red above 65%.</div></div>` : '';
+  /* no filler words in any call: the transcriber probably drops them, so the tile hides */
+  const anyFillers = R.S.graded.some(c => c.grade.stats.fillers > 0);
+  const tiles = R_TILES.filter(t => t[0] !== 'Filler words' || anyFillers);
+  if (!g || g.tooShort) return `<div class="r-pad" style="display:flex;flex-direction:column;gap:16px">${head}<div class="mut" style="font-size:13.5px">${C && C.coaching ? 'Pick a call to see its numbers.' : g ? 'Too short to measure.' : 'The numbers appear when the call is reviewed.'}</div>${bars}</div>`;
   const s = g.stats;
-  return `<div class="r-pad" style="display:flex;flex-direction:column;gap:16px">${head}<div class="mut" style="font-size:13px;margin-top:-8px">${esc(res.call)}</div>
-    <div class="r-tiles">${R_TILES.map(([a, show, num, lo, hi, gl, gh, src, note], i) => { const v = num(s); const banded = v != null && hi > lo; const pct = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)); const ok = banded && v >= gl && v <= gh; return `<div class="panel r-tile in" style="animation-delay:${i * 50}ms"><div class="row"><span class="mut" style="font-size:13px">${a}</span>${banded ? `<span class="r-ok ${ok ? 'ok' : 'out'}">${ok ? 'In range' : 'Outside range'}</span>` : ''}</div><div class="mono r-big">${show(s)}</div>${banded ? `<div class="r-range"><span style="left:${pct(gl)}%;width:${pct(gh) - pct(gl)}%"></span><i style="left:${pct(v)}%"></i></div>` : '<div class="r-range r-none"></div>'}<div class="dim" style="font-size:11.5px;margin-top:6px">${note} · ${src}</div></div>`; }).join('')}</div>
+  return `<div class="r-pad" style="display:flex;flex-direction:column;gap:16px">${head}<div class="mut" style="font-size:13px;margin-top:-8px">${esc(res.call)}${approx ? ' · approx.' : ''}</div>
+    <div class="r-tiles">${tiles.map(([a, show, num, lo, hi, gl, gh, note, range, src], i) => { const v = num(s); const banded = v != null && gl != null; const pct = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)); const ok = banded && v >= gl && v <= gh; return `<div class="panel r-tile in" style="animation-delay:${i * 50}ms"><div class="row"><span class="mut" style="font-size:13px">${a}</span>${banded ? `<span class="r-ok ${ok ? 'ok' : 'out'}">${ok ? 'In range' : 'Outside range'}</span>` : ''}</div><div class="mono r-big">${show(s)}</div>${banded ? `<div class="r-range"><span style="left:${pct(gl)}%;width:${pct(gh) - pct(gl)}%"></span><i style="left:${pct(v)}%"></i></div>` : '<div class="r-range r-none"></div>'}<div class="dim" style="font-size:11.5px;margin-top:6px">${note}${range ? ` · good ${range}` : ' · value only'} · ${src}</div></div>`; }).join('')}</div>
     ${bars}</div>`;
 }
 
 function resLiveSkills(R) {
-  /* only what the calls measured: each sales-craft axis is the share of yes answers in that stage across the graded calls */
-  const G = R.S.graded; if (!G.length) return `<div class="r-pad">${resStatus(R)}</div>`;
-  const stage = id => { let m = 0, a = 0; G.forEach(c => { const s = c.grade.sections.find(x => x.id === id); if (s) { m += s.met; a += s.applicable; } }); return a ? Math.round(m / a * 100) : 0; };
+  /* only what the calls measured: each axis is the share of the stage's checks across the reviewed calls */
+  const G = R.S.graded.filter(c => !c.grade.tooShort); if (!G.length) return `<div class="r-pad">${resStatus(R)}</div>`;
+  const stage = id => { let v = 0, a = 0; G.forEach(c => { const x = c.grade.sections.find(y => y.id === id); if (x && x.share != null) { v += x.share * x.applicable; a += x.applicable; } }); return a ? Math.round(v / a * 100) : 0; };
   const notes = (() => { let cap = 0, of = 0; G.forEach(c => { cap += c.grade.notes.captured; of += c.grade.notes.of; }); return of ? Math.round(cap / of * 100) : 0; })();
   const axes = ['Opener', 'Discovery', 'Value', 'Objections', 'Next step', 'Call notes'];
-  const vals = [stage('op'), stage('dq'), stage('vl'), stage('ob'), stage('ns'), notes];
+  const vals = [stage('opener'), stage('discovery'), stage('value'), stage('objections'), stage('next_step'), notes];
   return `<div class="r-pad"><div style="text-align:center"><div class="mut" style="font-size:12.5px">Sales craft · ${G.length} call${G.length > 1 ? 's' : ''} · <span class="mono acc">${avg(vals)}</span></div><div style="display:flex;justify-content:center">${hex(vals, axes, { size: 250, font: 10.5 })}</div></div>
-    <div class="r-grid2">${axes.map((k, i) => `<div class="r-skill"><div class="row" style="font-size:14px">${k}<span class="mono acc" style="margin-left:auto">${vals[i]}</span></div><div class="r-meter"><i style="width:${vals[i]}%"></i></div><div class="row mut" style="font-size:12.5px;align-items:flex-start">${i < 5 ? 'Share of yes answers in this stage of your scorecards' : 'Facts from the call that made it into your own notes'}<span style="margin-left:auto">${i < 5 ? PV.ai : PV.ai}</span></div></div>`).join('')}</div>
+    <div class="r-grid2">${axes.map((k, i) => `<div class="r-skill"><div class="row" style="font-size:14px">${k}<span class="mono acc" style="margin-left:auto">${vals[i]}</span></div><div class="r-meter"><i style="width:${vals[i]}%"></i></div><div class="row mut" style="font-size:12.5px;align-items:flex-start">${i < 5 ? 'Share of this stage\'s checks you met, across your calls' : 'Facts from the call that made it into your own notes'}<span style="margin-left:auto">${PV.ai}</span></div></div>`).join('')}</div>
     <div class="dim" style="font-size:12px;margin-top:10px">One hour, ${G.length} call${G.length > 1 ? 's' : ''}: a first shape, not a verdict on you. How you work (listening, composure, ownership) needs a person's look and isn't scored here.</div></div>`;
 }
 
 function resPanel() {
   const R = resR(), C = R.calls[res.call];
   const lv = R.live;
-  const fbPv = lv && R.S.graded.some(c => c.grade.provenance.coach !== 'AI review') ? PV.rule : PV.ai;
+  const fbPv = lv && R.S.graded.some(c => c.grade.provenance.grade !== 'AI review') ? PV.rule : PV.ai;
   if (res.tab === 'Feedback') return `<div class="r-pad r-grid2">
     ${resStatus(R)}
     ${[['What went well', R.well, 'good'], ['What to improve', R.improve, 'miss']].map(([t, l, k]) => `<div><div class="row" style="margin-bottom:6px"><b>${t}</b><span style="margin-left:auto">${fbPv}</span></div>${l.length ? l.map(([x, call, at, moment = true], i) => `<div class="r-fb ${k} in" style="animation-delay:${i * 70}ms"><div>${esc(x)}</div>${moment ? resMoment(call, at) : ''}</div>`).join('') : `<div class="mut" style="font-size:13.5px;padding:8px 0">${lv && R.S.graded.length ? 'Nothing to list here for these calls.' : 'Appears when a call is reviewed.'}</div>`}</div>`).join('')}
-    <div class="r-span panel r-next"><div class="row label" style="gap:6px">${ic('flag', 13)} One thing to practise next time</div><p>${esc(R.practise)}</p><div class="row dim" style="font-size:12px;gap:6px">Katrin's one piece of feedback from your 1:1 ${PV.ai}</div></div>
+    <div class="r-span panel r-next"><div class="row label" style="gap:6px">${ic('flag', 13)} One thing to practise next time</div><p>${esc(R.practise)}</p><div class="row dim" style="font-size:12px;gap:6px">${lv ? `From your scorecards${R.practiseFrom ? `: "${esc(R.practiseFrom)}" is the step that weighs most` : ''} ${fbPv}` : `Katrin's one piece of feedback from your 1:1 ${PV.ai}`}</div></div>
     <div class="r-span"><div class="row" style="margin-bottom:8px;flex-wrap:wrap"><b>Across your ${lv ? (R.S.graded.length === 1 ? 'call' : R.S.graded.length + ' calls') : 'three calls'}</b><span class="mut" style="font-size:12.5px">your own numbers, call by call</span><span style="margin-left:auto">${PV.rule}</span></div>
-      <div class="r-prog">${R.progress.map(([l, v]) => `<div class="panel"><div class="mut" style="font-size:12.5px">${l}</div><div class="row mono" style="gap:8px;margin-top:6px;font-size:20px">${v.length ? v.map((x, i) => `<span class="${i === 1 ? 'acc' : ''}">${x}</span>${i < v.length - 1 ? '<span class="dim" style="font-size:14px">→</span>' : ''}`).join('') : '<span class="dim">—</span>'}</div><div class="row dim" style="font-size:11.5px;gap:14px;margin-top:2px">${(lv ? R.progressCalls : ['Call 1', 'Call 2', 'Call 3']).map(c => `<span>${c}</span>`).join('')}</div></div>`).join('')}</div></div>
+      <div class="r-prog">${R.progress.map(([l, v]) => `<div class="panel"><div class="mut" style="font-size:12.5px">${l}</div><div class="row mono" style="gap:8px;margin-top:6px;font-size:20px">${v.length ? v.map((x, i) => `<span class="${i === 1 ? 'acc' : ''}">${x}</span>${i < v.length - 1 ? '<span class="dim" style="font-size:14px">→</span>' : ''}`).join('') : '<span class="dim">—</span>'}</div><div class="row dim" style="font-size:11.5px;gap:14px;margin-top:2px">${(lv ? R.progressCalls : ['Call 1', 'Call 2', 'Call 3']).map(c => `<span>${c}</span>`).join('')}</div></div>`).join('')}</div>${lv ? '<div class="dim" style="font-size:12px;margin-top:8px">Katrin\'s tip came after call 1. This is what changed.</div>' : ''}</div>
     <div class="r-span r-outcome"><span class="mut">Deal outcome, kept apart from your scores</span><b>${esc(R.outcome)}</b>${PV.rule}</div>
   </div>`;
   if (res.tab === 'Scorecard') {
@@ -258,6 +291,8 @@ SCREENS.results = {
       const [call, at] = ds.rjump.split('|'); const C = resR().calls[call]; if (!C) return true;
       if (call !== res.call) { res.call = call; res.playing = false; clearTimers(); render(); }
       const i = C.lines.findIndex(l => l[0] === at); if (i >= 0) resSeekTo(i);
+      /* the quoted line lights up for two seconds (paquete 3, 2.3) */
+      const line = document.querySelectorAll('.r-line')[i]; if (line) { line.classList.remove('flash'); void line.offsetWidth; line.classList.add('flash'); setTimeout(() => line.classList.remove('flash'), 2000); }
       const box = $('.r-player'); if (box && box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: 'start' });
     }
     else if ('rdl' in ds) { if (!resDownload()) { t.innerHTML = `${ic('check', 14)} Ready · mockup, no file`; t.disabled = true; } }

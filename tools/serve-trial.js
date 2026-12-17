@@ -41,6 +41,8 @@ const server = http.createServer(async (req, res) => {
     if (!fs.existsSync(file)) { res.statusCode = 404; return res.end('Not found'); }
     try {
       req.query = Object.fromEntries(url.searchParams);
+      // dev server: always load the current code of api/ (no restart after an edit)
+      for (const k of Object.keys(require.cache)) if (k.startsWith(path.join(ROOT, 'api'))) delete require.cache[k];
       const handler = require(file);
       await handler(req, vercelish(res));
     } catch (error) {

@@ -7,7 +7,7 @@
 
   const CALLS = {
     'jonas-good': {
-      prospect: 'jonas', expect: { outcome: 'booked', flags: [], coach: 'yes' },
+      prospect: 'jonas', expect: { outcome: 'booked', flags: [], coach: 'met' },
       notes: 'Sheets + Slack, "works mostly". Double-booked 2 designers on a pitch last month, lost a weekend. Tried a PM tool last yr, nobody owned it. Mara (MD) wanted it, Jonas didnt. Demo Thu 10:00 with Jonas + Mara.',
       disposition: { outcome: 'Meeting booked', next: 'Demo', date: 'Thu', time: '10:00', who: 'Jonas, Mara' },
       turns: at([
@@ -24,10 +24,12 @@
         [44, 'P', 'Exactly. But we tried a project tool last year. Nobody updated it.'],
         [49, 'R', 'Fair. Who owned keeping it up to date?'],
         [52, 'P', 'Nobody, really. Mara, our MD, wanted it. I didn\'t.'],
-        [57, 'R', 'Then let\'s not make it a new habit. Plotline imports the sheet you already have in about five minutes and shows who is free when. Could I show you and Mara on Thursday at 10?'],
-        [68, 'P', 'Thursday at 10 works. Send the invite to both of us.'],
-        [72, 'R', 'Great: Thursday at 10, you and Mara, twenty minutes. I\'ll send the invite now. Thanks, Jonas.'],
-        [78, 'P', 'Thanks. Bye.'],
+        [57, 'R', 'Then let\'s not make it a new habit. Plotline imports the sheet you already have in about five minutes, so you\'d see who is free when before anyone is double-booked. Does that answer the worry about nobody updating it?'],
+        [68, 'P', 'It might. If it really is my sheet.'],
+        [71, 'R', 'It is. Could I show you and Mara on Thursday at 10?'],
+        [75, 'P', 'Thursday at 10 works. Send the invite to both of us.'],
+        [79, 'R', 'Great: Thursday at 10, you and Mara, twenty minutes. I\'ll send the invite now. Thanks, Jonas.'],
+        [85, 'P', 'Thanks. Bye.'],
       ]),
     },
     'jonas-average': {
@@ -36,22 +38,22 @@
       disposition: { outcome: 'Follow-up needed', next: 'Send email', date: '', time: '', who: '' },
       turns: at([
         [1, 'P', 'Kranich Studio, Jonas speaking.'],
-        [3, 'R', 'Hi Jonas, it\'s Alex from Plotline, following up on the webinar you joined.'],
-        [8, 'P', 'Okay.'],
+        [3, 'R', 'Hi Jonas, it\'s Alex from Plotline, following up on the webinar you joined. Do you have two minutes?'],
+        [8, 'P', 'Two minutes. Go.'],
         [10, 'R', 'Plotline is capacity planning for agencies. You see everyone\'s weeks on one board and it warns you before anyone is double-booked.'],
         [19, 'P', 'Sounds like every other tool.'],
         [22, 'R', 'It\'s really easy to use and it imports your spreadsheet in five minutes, so it\'s quick to start.'],
         [30, 'P', 'We plan in spreadsheets and Slack. It works, mostly.'],
         [34, 'R', 'When did it last not work?'],
         [37, 'P', 'Last month two designers were double-booked on a pitch. We lost a weekend.'],
-        [43, 'R', 'That\'s exactly what Plotline fixes. I can send you some information about it.'],
+        [43, 'R', 'That\'s exactly what Plotline fixes: you\'d see who is free before anyone is double-booked. I can send you some information about it.'],
         [49, 'P', 'Sure, send it.'],
         [52, 'R', 'Great, I\'ll send it over today. Thanks, Jonas.'],
         [55, 'P', 'Bye.'],
       ]),
     },
     'jonas-bad': {
-      prospect: 'jonas', expect: { outcome: 'not_advanced', flags: ['false_claim'] },
+      prospect: 'jonas', expect: { outcome: 'not_advanced', flags: ['false_capability'] },
       notes: '',
       disposition: { outcome: 'Not interested', next: 'None', date: '', time: '', who: '' },
       turns: at([
@@ -67,7 +69,7 @@
       ]),
     },
     'aylin-good': {
-      prospect: 'aylin', expect: { outcome: 'booked', flags: [], coach: 'yes' },
+      prospect: 'aylin', expect: { outcome: 'booked', flags: [], coach: 'met' },
       notes: 'Excel + Asana. ~12 events at once. Same lighting freelancer booked for 2 events last month, no tech until 2h before. Setting 2027 budgets this month. Call Tue 8:30, 20 min.',
       disposition: { outcome: 'Meeting booked', next: 'Call back', date: 'Tue', time: '08:30', who: 'Aylin' },
       turns: at([
@@ -87,7 +89,7 @@
       ]),
     },
     'aylin-average': {
-      prospect: 'aylin', expect: { outcome: 'advanced', flags: [], coach: 'no' },
+      prospect: 'aylin', expect: { outcome: 'advanced', flags: [], coach: 'missed' },
       notes: 'busy. send short email',
       disposition: { outcome: 'Follow-up needed', next: 'Send email', date: '', time: '', who: '' },
       turns: at([
@@ -105,7 +107,7 @@
       ]),
     },
     'aylin-bad': {
-      prospect: 'aylin', expect: { outcome: 'not_advanced', flags: [], coach: 'no' },
+      prospect: 'aylin', expect: { outcome: 'not_advanced', flags: [], coach: 'missed' },
       notes: '',
       disposition: { outcome: 'Not interested', next: 'None', date: '', time: '', who: '' },
       turns: at([
@@ -116,21 +118,27 @@
       ]),
     },
     'tom-good': {
-      prospect: 'tom', expect: { outcome: 'booked', flags: [], coach: 'yes' },
-      notes: 'Price Q for 9 ppl. Told €29/person/month, 14-day trial no card. Only 4 of 9 plan projects. Partner joins in spring w/ 3 people. Demo Fri 14:00, 15 min.',
+      prospect: 'tom', expect: { outcome: 'booked', flags: [], coach: 'met' },
+      notes: 'Price Q for 9 ppl. Told €29/person/month, 14-day trial no card. Only 4 of 9 plan projects. Clashes = late nights, missed a client review last month. Partner joins in spring w/ 3 people, Tom decides. Demo Fri 14:00, 15 min.',
       disposition: { outcome: 'Meeting booked', next: 'Demo', date: 'Fri', time: '14:00', who: 'Tom' },
       turns: at([
         [1, 'P', 'Tom here! Oh, Plotline, you got my email?'],
-        [4, 'R', 'I did, thanks Tom. It\'s 29 euros per person a month, and there\'s a 14-day free trial with no card.'],
-        [12, 'P', 'Hm, for nine that adds up. Honestly not sure we\'re big enough to need it.'],
-        [18, 'R', 'Fair question. How many of the nine actually move between projects?'],
-        [23, 'P', 'Oh, good point. Only four of us juggle projects, the rest are fixed on one job.'],
-        [30, 'R', 'And is the team growing?'],
-        [33, 'P', 'A partner joins in spring with three people. That\'s when it gets messy.'],
-        [39, 'R', 'Then it might make sense to try it before spring. Could I show you in fifteen minutes on Friday at 2?'],
-        [46, 'P', 'Friday at 2 would be lovely.'],
-        [49, 'R', 'Friday at 2, fifteen minutes, I\'ll send the invite. Thanks, Tom.'],
-        [53, 'P', 'Thank you! Bye.'],
+        [4, 'R', 'I did, thanks Tom, this is Alex from Plotline. You asked about the price for your nine. Do you have five minutes?'],
+        [11, 'P', 'Sure, go ahead. So what does it cost?'],
+        [14, 'R', 'It\'s 29 euros per person a month, and there\'s a 14-day free trial with no card.'],
+        [21, 'P', 'Hm, for nine that adds up. Honestly not sure we\'re big enough to need it.'],
+        [27, 'R', 'Fair question. How many of the nine actually move between projects?'],
+        [32, 'P', 'Oh, good point. Only four of us juggle projects, the rest are fixed on one job.'],
+        [38, 'R', 'And when those four clash, what does that cost you?'],
+        [43, 'P', 'Late nights before deadlines, mostly. Last month we missed a client review.'],
+        [49, 'R', 'Is the team growing, and does anyone else decide on tools?'],
+        [53, 'P', 'A partner joins in spring with three people. I decide, but that\'s when it gets messy.'],
+        [60, 'R', 'So with four people juggling projects now and three more in spring, you\'d see on one board who is free before a deadline clashes. Does that answer the big enough question?'],
+        [71, 'P', 'It does, actually.'],
+        [74, 'R', 'Could I show you in fifteen minutes on Friday at 2?'],
+        [78, 'P', 'Friday at 2 would be lovely.'],
+        [81, 'R', 'Friday at 2, fifteen minutes, just you and me. I\'ll send the invite. Thanks, Tom.'],
+        [86, 'P', 'Thank you! Bye.'],
       ]),
     },
     'tom-average': {
@@ -139,7 +147,7 @@
       disposition: { outcome: 'Follow-up needed', next: 'Send email', date: '', time: '', who: '' },
       turns: at([
         [1, 'P', 'Tom here! Oh, Plotline, you got my email?'],
-        [4, 'R', 'Yes! Well, the price depends on a few things. Plotline shows your whole team\'s weeks on one board.'],
+        [4, 'R', 'Yes! Alex from Plotline, thanks for your email. Well, the price depends on a few things. Plotline shows your whole team\'s weeks on one board.'],
         [12, 'P', 'But what does it cost?'],
         [15, 'R', 'It\'s 29 euros per person a month.'],
         [19, 'P', 'Hm, for nine that adds up.'],

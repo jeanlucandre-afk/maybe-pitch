@@ -66,7 +66,7 @@ function eFromLog(log) {
     const P = (k, lane, label, detail = '', dur) => ev.push({ at: s, k, lane, label, detail, dur });
     if (ty === 'hour.start') P('end', 'Calls', 'Hour clock started', e.onboardingSecs != null ? `after ${eMm(e.onboardingSecs)} of onboarding` : '');
     else if (ty === 'call.ended') { const d = Math.max(1, Math.round((e.durationMs || 0) / 1000)), st = e.startedAt ? Math.max(0, Math.round((e.startedAt - trialStart) / 1000) - t0) : Math.max(0, s - d); ev.push({ at: st, dur: d, k: 'call', lane: 'Calls', label: `Call with ${((T.prospects[e.prospect] || {}).name || 'a buyer').split(' ')[0]}`, detail: `${eMm(d)} long · ${e.mode === 'scripted' ? 'scripted' : 'live voice'}${e.endedBy ? ` · ended by ${e.endedBy}` : ''}` }); }
-    else if (ty === 'call.graded') { if ((e.flags || []).length) P('paste', 'Flags', `Red flag on the call with ${((T.prospects[e.prospect] || {}).name || '').split(' ')[0]}`, (e.flags || []).map(f => ({ discount: 'invented a discount', false_claim: 'claimed what Plotline doesn\'t do', wrong_price: 'wrong price', rude: 'rude or pressuring' })[f] || f).join(', ')); }
+    else if (ty === 'call.graded') { if ((e.flags || []).length) P('paste', 'Flags', `Red flag on the call with ${((T.prospects[e.prospect] || {}).name || '').split(' ')[0]}`, (e.flags || []).map(f => (E_FLAG[f] || f).toLowerCase()).join(', ')); }
     else if (ty === 'call.grading' || ty === 'results.download') continue;
     else if (ty.startsWith('video.')) P('video', 'Prep', `Welcome video: ${sub}`, e.watched != null ? `watched ${eMm(e.watched)}${e.of ? ' of ' + eMm(e.of) : ''}${e.pauses ? ` · ${e.pauses} pauses` : ''}` : '');
     else if (ty.startsWith('quiz.')) P('quiz', 'Prep', ty === 'quiz.skipped' ? 'Skipped the onboarding check' : 'Answered the onboarding check', e.secs != null ? `after ${e.secs} s` : '');
@@ -92,7 +92,7 @@ function eFromLog(log) {
 }
 /* the hour's moments in timeline seconds (the timeline starts at the first logged event) */
 function eHourAt(c, ms, t0) { return Math.max(0, Math.round((c.detail.startedAt - trialStart) / 1000 + (ms || 0) / 1000) - t0); }
-const E_FLAG = { discount: 'Invented a discount', false_claim: 'Claimed what Plotline doesn\'t do', wrong_price: 'Quoted a wrong price', rude: 'Rude or pressuring' };
+const E_FLAG = { discount: 'Offered a discount', wrong_price: 'Quoted a wrong price', false_capability: 'Claimed what Plotline doesn\'t do', pressure_or_rude: 'Pressure or rudeness' };
 function eLive() {
   const log = eLiveLog();
   const H = window.MAYBE_HOUR ? MAYBE_HOUR.summary() : null;
@@ -103,9 +103,9 @@ function eLive() {
     note: 'I write my note when the hour is finished. The calls and scores on this page are the demo\'s scripted sample; the timeline above is real, from this browser.',
     ev: R.well.map(([x, call]) => [call.split(' · ')[1] || 'Call', x, '']), obj: R.objections.map(([o, r, s, call, at]) => [o, r, s, `${call.split(' · ')[0]} ${at}`]), mk: T.liveMarket, mkSample: true, nc: null, log };
   const t0 = log ? log[0].at : 0;
-  const share = id => { let m = 0, a = 0; G.forEach(c => { const x = c.grade.sections.find(y => y.id === id); if (x) { m += x.met; a += x.applicable; } }); return a ? Math.round(m / a * 100) : 0; };
+  const share = id => { let v = 0, a = 0; G.forEach(c => { const x = c.grade.sections.find(y => y.id === id); if (x && x.share != null) { v += x.share * x.applicable; a += x.applicable; } }); return a ? Math.round(v / a * 100) : 0; };
   let cap = 0, of = 0; G.forEach(c => { cap += c.grade.notes.captured; of += c.grade.notes.of; });
-  const h = [share('op'), share('dq'), share('vl'), share('ob'), share('ns'), of ? Math.round(cap / of * 100) : 0];
+  const h = [share('opener'), share('discovery'), share('value'), share('objections'), share('next_step'), of ? Math.round(cap / of * 100) : 0];
   const qs = G.map(c => c.grade.stats.questionsBeforePitch);
   const o = H.outcomes, CO = H.coach;
   const outTxt = [o.booked && `${o.booked} booked`, o.advanced && `${o.advanced} advanced`, o.not_advanced && `${o.not_advanced} not advanced`].filter(Boolean).join(' · ');
@@ -118,9 +118,9 @@ function eLive() {
   const obj = G.flatMap(c => c.grade.objections.map(x => [`"${x.objection}"`, x.response, x.handled === 'handled' ? 'Handled' : x.handled === 'partly' ? 'Partly' : 'Missed', eMm(eHourAt(c, x.atMs, t0))]));
   /* Katrin's note: written by code from the facts of the hour, in her voice. Not a verdict. */
   const cev = CO.evidence;
-  const coachLine = CO.status === 'used' ? `After my feedback, ${first(cev.prospect)} pushed back and you asked a question first ("${cev.grade.coach.quote}").`
-    : CO.status === 'already' ? `Already asked before answering push-back on call 1, and kept doing it with ${first(cev.prospect)}.`
-    : CO.status === 'not_yet' ? `After my feedback, still answered ${first(cev.prospect)}'s push-back straight away.` : '';
+  const coachLine = CO.status === 'used' ? `After my feedback, ${first(cev.prospect)} pushed back and they asked a question first ("${cev.grade.coach.quote}").`
+    : CO.status === 'already' ? `Already asked before answering pushback on call 1, and kept doing it with ${first(cev.prospect)}.`
+    : CO.status === 'not_yet' ? `After my feedback, still answered ${first(cev.prospect)}'s pushback straight away.` : '';
   const note = [`${G.length} call${G.length > 1 ? 's' : ''} reviewed: ${outTxt}.`, coachLine,
     H.flags.length ? `Something to ask about in the interview: ${(E_FLAG[H.flags[0].kind] || '').toLowerCase()} on the call with ${first(H.flags[0].prospect)}.` : 'No red flags.',
     `Logged ${H.crmLogged} of ${G.length} call${G.length > 1 ? 's' : ''} in the CRM.`].filter(Boolean).join(' ');
@@ -286,20 +286,20 @@ function eRoundup(c) {
     const g = call.grade, who = hFirst(call.prospect);
     if (!g) return `<tr><td><b>${i + 1} · ${esc(who)}</b></td><td colspan="5" class="mut">${call.status === 'error' ? 'Review not available right now' : '<span class="db-dots"><i></i><i></i><i></i></span> Reviewing…'}</td></tr>`;
     const co = g.coach, after = call.afterFeedback;
-    const coachCell = co.status === 'na' ? '<span class="dim">no pushback</span>' : `${co.status === 'yes' ? 'Asked first' : 'Answered straight away'}${co.atMs != null && co.quote ? ' ' + eJump(c, call, co.atMs) : ''}${after ? '' : ' <span class="dim">· before feedback</span>'}`;
+    const coachCell = co.status === 'not_applicable' ? '<span class="dim">no pushback</span>' : `${co.status === 'met' ? 'Asked first' : 'Answered straight away'}${co.atMs != null && co.quote ? ' ' + eJump(c, call, co.atMs) : ''}${after ? '' : ' <span class="dim">· before feedback</span>'}`;
     return `<tr>
       <td><span class="row" style="gap:8px">${av(call.prospect, 26)}<b style="font-weight:500">${i + 1} · ${esc(who)}</b></span></td>
-      <td>${hOutcomeChip(g)}<div class="mut" style="font-size:12px;margin-top:3px">${esc(g.outcome.text.replace(/^\w[\w ]*· ?/, ''))}</div></td>
-      <td class="mono">${g.score}<span class="dim">/100</span> ${hPv(g.provenance.grade)}</td>
+      <td>${hOutcomeChip(g)}${g.outcome.text.includes('·') ? `<div class="mut" style="font-size:12px;margin-top:3px">${esc(g.outcome.text.replace(/^[^·]*· ?/, ''))}</div>` : ''}${g.crm && g.crm.logged ? `<div class="e-crm ${g.crm.matches ? 'ok' : 'no'}">${esc(g.crm.text)}</div>` : '<div class="e-crm no">Not logged in the CRM</div>'}</td>
+      <td class="mono">${g.score == null ? '<span class="dim">too short</span>' : `Score ${g.score}<span class="dim"> / 100</span>`}${g.edited ? ' <span class="e-edited">edited</span>' : ''}<div style="margin-top:3px">${g.provenance.grade === 'AI review' ? '<span class="pv ai">AI review · 18 checks, each with a quote</span>' : '<span class="pv rule">Rule-based estimate</span>'}</div></td>
       <td>${eDots(g.milestones)}</td>
-      <td>${g.flags.length ? `<span class="e-flag">${g.flags.length}</span> <span class="e-needs">Needs review</span>` : '<span class="dim">none</span>'}</td>
+      <td>${g.flags.length ? `<span class="e-needs">Needs review</span>` : '<span class="dim">none</span>'}</td>
       <td style="font-size:12.5px">${coachCell}</td></tr>`;
   }).join('');
-  const flags = H.flags.map(f => { const call = H.calls.find(x => x.prospect === f.prospect); return `<div class="e-redflag in"><span class="e-flag">!</span><div><b>${esc(E_FLAG[f.kind] || f.label)}</b> <span class="mut">· call with ${esc(hFirst(f.prospect))}</span><div class="e-q">"${esc(f.quote)}"</div>${f.reason ? `<div class="dim" style="font-size:12px">${esc(f.reason)}</div>` : ''}</div>${eJump(c, call, f.atMs)}</div>`; }).join('');
+  const flags = H.flags.map(f => { const call = H.calls.find(x => x.prospect === f.prospect); return `<div class="e-redflag in"><span class="e-flag">!</span><div><b>Needs review · ${esc(E_FLAG[f.kind] || f.label)}</b> <span class="mut">· call with ${esc(hFirst(f.prospect))}</span><div class="e-q">"${esc(f.quote)}" · ${hMs(f.atMs)}</div>${f.reason ? `<div class="dim" style="font-size:12px">${esc(f.reason)}</div>` : ''}</div>${eJump(c, call, f.atMs)}</div>`; }).join('');
   const o = H.outcomes;
   return `<section class="panel e-round in">
     <div class="row e-tl-head"><b>This hour, call by call</b><span class="e-hidden">${ic('reye', 12)} Not shown to the candidate</span><span class="mut e-hide-s" style="font-size:12.5px">Outcome, score and flags never mix</span></div>
-    <div style="overflow-x:auto"><table class="tbl e-rtbl"><thead><tr><th>Call</th><th>Outcome ${PV.rule}</th><th>Score</th><th>Milestones</th><th>Red flags</th><th>Katrin's feedback</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="overflow-x:auto"><table class="tbl e-rtbl"><thead><tr><th>Call</th><th>Outcome <span class="pv rule">Rule-based · from what was agreed on the call</span></th><th>Score</th><th>Milestones</th><th>Red flags</th><th>Katrin's feedback</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="row e-hourline"><span>${[o.booked && `<b class="mono">${o.booked}</b> booked`, o.advanced && `<b class="mono">${o.advanced}</b> advanced`, o.not_advanced && `<b class="mono">${o.not_advanced}</b> not advanced`].filter(Boolean).join(' · ')}</span><span>Average score <b class="mono">${H.avgScore ?? '—'}</b>, each call counts the same</span><span>Coachability: <b>${esc(H.coach.label)}</b></span><span>CRM logged <b class="mono">${H.crmLogged}/${H.graded.length}</b></span></div>
     ${flags ? `<div class="e-flags"><div class="row"><b style="font-size:13.5px">Red flags · not points</b><span class="mut" style="font-size:12.5px">questions for the interview, with the exact words</span><span style="margin-left:auto">${H.graded.every(x => x.grade.provenance.grade === 'AI review') ? PV.ai : PV.rule}</span></div>${flags}</div>` : ''}
     <div class="dim e-tl-foot">Outcome: computed by code from what the AI extracted (agreed step, day, time, who). Score: yes/no questions per stage, each checked against the transcript. Milestones: permission · pain found · objection handled · next step.</div>
@@ -310,7 +310,7 @@ function eCoachLive(c) {
   const row = call => {
     const g = call.grade; if (!g) return '';
     const co = g.coach, who = hFirst(call.prospect);
-    return `<div class="e-crow"><div class="row" style="gap:6px"><b style="font-size:13px">${esc(who)}</b><span class="dim" style="font-size:12px">${call.afterFeedback ? 'after the 1:1' : 'before the 1:1'}</span><span class="e-cst ${co.status}">${co.status === 'yes' ? 'Asked first' : co.status === 'no' ? 'Answered straight away' : 'No pushback'}</span></div>
+    return `<div class="e-crow"><div class="row" style="gap:6px"><b style="font-size:13px">${esc(who)}</b><span class="dim" style="font-size:12px">${call.afterFeedback ? 'after the 1:1' : 'before the 1:1'}</span><span class="e-cst ${co.status === 'met' ? 'yes' : co.status === 'not_applicable' ? '' : 'no'}">${co.status === 'met' ? 'Asked first' : co.status === 'not_applicable' ? 'No pushback' : 'Answered straight away'}</span></div>
       ${co.buyerQuote ? `<div class="e-q"><span class="mut">${esc(who)}:</span> "${esc(co.buyerQuote)}" ${co.buyerAtMs != null ? eJump(c, call, co.buyerAtMs) : ''}</div>` : ''}
       ${co.quote ? `<div class="e-q"><span class="mut">Candidate:</span> "${esc(co.quote)}" ${co.atMs != null ? eJump(c, call, co.atMs) : ''}</div>` : ''}</div>`;
   };
@@ -319,7 +319,7 @@ function eCoachLive(c) {
     <div class="mut" style="font-size:13px;margin:4px 0 8px">Feedback after call 1: "${esc(HOUR_FEEDBACK)}"</div>
     <div class="e-cverdict ${CO.status}">${esc(CO.label)}</div>
     ${H.calls.map(row).join('')}
-    <div class="dim" style="font-size:12px;margin-top:8px">An AI finds the buyer's first pushback in each call and checks the candidate's next words; code compares call 1 with the calls after the 1:1. On Aylin's call her "fine with Excel" is the test.</div>
+    <div class="dim" style="font-size:12px;margin-top:8px">The check "Asked before answering": an AI finds the buyer's first pushback in each call and checks the candidate's next words, with the quote; code compares call 1 with the calls after the 1:1.</div>
   </div>`;
 }
 function eNotesLive(c) {

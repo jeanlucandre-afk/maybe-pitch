@@ -52,6 +52,7 @@ async function talkCheck() {
   if (!process.env.OPENAI_API_KEY) { console.log('No OPENAI_API_KEY in .env.local: nothing to check.'); process.exit(2); }
   if (process.argv[2] === 'katrin') { await talkCheck(); process.exit(0); }
   let failed = 0;
+  const results = {};
   const ids = Object.keys(CALLS).filter((id) => !only.length || only.includes(id));
   await Promise.all(ids.map(async (id) => {
     const call = CALLS[id];
@@ -72,11 +73,21 @@ async function talkCheck() {
     const sigs = [...new Set(runs.map(sig))];
     if (sigs.length > 1) problems.push(`repeats disagree: ${sigs.join(' / ')}`);
     const scores = runs.map((g) => g.score);
+    // paquete 1, 3.9: good >= 75, average 45-74, bad < 45; the score moves at most 5 points between repeats
+    const band = id.endsWith('-good') ? [75, 100] : id.endsWith('-average') ? [45, 74] : [0, 44];
+    for (const sc of scores) if (sc < band[0] || sc > band[1]) problems.push(`score ${sc} outside ${band[0]}-${band[1]}`);
+    if (Math.max(...scores) - Math.min(...scores) > 5) problems.push(`score moves ${Math.max(...scores) - Math.min(...scores)} points between repeats`);
+    results[id] = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
     const times = runs.map((g) => (g.elapsedMs / 1000).toFixed(1));
     if (problems.length) failed += 1;
     console.log(`${problems.length ? 'FAIL' : 'ok  '} ${id.padEnd(14)} ${runs[0].outcome.text.padEnd(38)} score ${scores.join('/')} · flags ${runs[0].flags.map((f) => f.kind).join(',') || '-'} · coach ${runs[0].coach.status} · ${times.join('/')} s${problems.length ? `\n     ${[...new Set(problems)].join('\n     ')}` : ''}`);
     if (process.env.SHOW) console.log(JSON.stringify(runs[0], null, 1));
   }));
-  console.log(failed ? `${failed} call(s) failed` : 'All calls as expected.');
+  for (const who of ['jonas', 'aylin', 'tom']) {
+    if (results[`${who}-good`] == null || results[`${who}-bad`] == null) continue;
+    const gap = results[`${who}-good`] - results[`${who}-bad`];
+    if (gap < 35) { failed += 1; console.log(`FAIL ${who}: good - bad = ${gap} (needs 35+: the checks don't tell them apart)`); }
+  }
+  console.log(failed ? `${failed} problem(s)` : 'All calls as expected (paquete 1, 3.9).');
   process.exit(failed ? 1 : 0);
 })();
