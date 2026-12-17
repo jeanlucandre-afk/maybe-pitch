@@ -1,0 +1,133 @@
+/* MAYBE trial · rooms: tokens, the island, the map, characters, dots and the pieces every room shares.
+   Loaded after the screens' own CSS. Prefixes: rm- (rooms), isl- (island), map- (map). Guide: app/trial/ROOMS.md. */
+:root{
+  --bar:0px; /* the old presenter bar is gone; trial.css still asks for its height */
+  --lav:#ede9fe;--lav2:#f5f3ff;--lilac:#c4b5fd;--violet:#7c3aed;--violet2:#5b21b6;--violet3:#2e1065;--red:#d92d20;
+  --g-violet:radial-gradient(75% 70% at 50% 34%,#9461f7 0%,#7c3aed 46%,#5b21b6 100%);
+  --g-deep:radial-gradient(75% 70% at 50% 34%,#6d3be0 0%,#5b21b6 48%,#35107d 100%);
+  --g-lilac:radial-gradient(75% 70% at 50% 34%,#d6ccff 0%,#b9a6fc 50%,#9b82f3 100%);
+  --g-night:radial-gradient(60% 70% at 50% 60%,#4c1d95,#2e1065 75%);
+  --out:cubic-bezier(.22,1,.36,1);
+  --isl:92px; /* the space the island takes at the bottom */
+  --gut:clamp(16px,2.6vw,40px);
+}
+body[data-tone=paper]{background:var(--bg)}body[data-tone=lav]{background:var(--lav)}body[data-tone=violet]{background:var(--violet)}body[data-tone=deep]{background:var(--violet2)}
+body[data-tone=lilac]{background:#b9a6fc}body[data-tone=lime]{background:var(--lime)}body[data-tone=night]{background:var(--violet3)}
+/* a screen that is not a room yet (normal scrolling page) keeps clear of the island */
+#app>.screen:not(.room){padding-bottom:calc(var(--isl) + 16px)}
+
+/* ---------- a room: one screen, nothing scrolls behind it ---------- */
+.room{position:relative;height:100vh;height:100dvh;min-height:560px;overflow:hidden;isolation:isolate;font-size:16px;font-weight:500;line-height:1.45;letter-spacing:-.008em;color:var(--ink)}
+.room h1,.room h2,.room h3,.room p{margin:0;text-wrap:balance}
+.room.lav{background:var(--lav)}.room.paper{background:var(--bg)}.room.lime{background:var(--lime)}
+.room.violet{background:var(--g-violet);color:#fff}.room.deep{background:var(--g-deep);color:#fff}.room.night{background:var(--g-night);color:#fff}.room.lilac{background:var(--g-lilac)}
+[data-peep],[data-dots]{display:contents}
+.rm-dots{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* characters: give the host a size with a class of yours; .fig is the big one in the middle */
+.peep-svg{width:100%;height:100%;display:block;overflow:visible}
+.peep-svg .pp-eye{transform-box:fill-box;transform-origin:center}
+.peep-svg path{transition:fill .55s var(--out)}
+.fig{position:absolute;left:50%;top:7vh;z-index:2;height:112%;aspect-ratio:1010/1260;transform:translateX(-50%);color:#0b0b0f;transition:transform .7s var(--out),opacity .4s}
+/* a character that is not the one to look at: drawn in two violets. .shade = in the dark, .tint = waiting (light rooms), .dusk = waiting (night room) */
+.shade path[fill=white]{fill:#4c1d95}.shade path:not([fill=white]){fill:#34127a}.shade .pp-mouth{opacity:0}
+.lilac .shade path[fill=white]{fill:#a48df5}.lilac .shade path:not([fill=white]){fill:#7f63dd}
+.tint path[fill=white]{fill:#ddd6fe}.tint path:not([fill=white]){fill:#7c3aed}.tint .pp-mouth path{stroke:#7c3aed}
+.dusk path[fill=white]{fill:#8b6fd6}.dusk path:not([fill=white]){fill:#2a0e5c}.dusk .pp-mouth path{stroke:#2a0e5c}
+/* people that overlap and can be pressed: only the drawing catches the pointer, not its box */
+.rm-press{pointer-events:none;background:none;border:0;padding:0}.rm-press svg *{pointer-events:visiblePainted;cursor:pointer}
+
+/* shared pieces */
+.rm-top{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:calc(22px + env(safe-area-inset-top)) var(--gut) 0;font-weight:600}
+.rm-ai{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:7px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--violet);color:#fff}
+.violet .rm-ai,.deep .rm-ai,.night .rm-ai{background:rgba(255,255,255,.18)}.lilac .rm-ai{background:var(--violet2)}.lime .rm-ai{background:var(--ink)}
+.rm-sheet{background:#fff;color:var(--ink);border-radius:24px;box-shadow:0 40px 70px -40px rgba(20,5,60,.6)}
+.rm-tabs{display:flex;gap:2px;background:var(--lav2);border-radius:17px;padding:4px}
+.rm-tabs button{flex:1;height:34px;border:0;background:none;border-radius:13px;font-size:14.5px;font-weight:550;color:var(--mut);padding:0 12px;white-space:nowrap}
+.rm-tabs button:hover{color:var(--ink)}.rm-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(46,16,101,.16)}
+.night .rm-tabs{background:rgba(255,255,255,.12)}.night .rm-tabs button{color:#ede9fe}.night .rm-tabs button.on{color:var(--ink)}
+.rm-big{font-size:clamp(36px,5vw,76px);font-weight:780;letter-spacing:-.056em;line-height:.94}
+@keyframes rm-arrive{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.rm-arrive{animation:rm-arrive .5s var(--out) both}
+/* subtitles: the voice as words. .rm-sub = theirs, .you = yours (lime), .prev = the line before */
+.rm-subs{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--isl) + 22px);width:min(760px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;pointer-events:none}
+.rm-sub{max-width:100%;font-size:clamp(19px,1.85vw,27px);line-height:1.72;font-weight:550;letter-spacing:-.022em;text-wrap:balance}
+.rm-sub>span{background:#0b0b0f;color:#fff;padding:.24em .62em .28em;border-radius:.6em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.rm-sub.you>span{background:var(--lime);color:#0b0b0f}
+.rm-sub.prev{font-size:16px;letter-spacing:-.01em}.rm-sub.prev>span{background:#34343c}.rm-sub.prev.you>span{background:#e4f59a}
+
+/* ---------- the island ---------- */
+.isl{view-transition-name:island;position:fixed;z-index:30;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:64px;padding:8px;border-radius:32px;background:#0b0b0f;color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.14),0 22px 48px -18px rgba(11,11,15,.55);max-width:calc(100vw - 24px);white-space:nowrap;font-size:16px;font-weight:500;letter-spacing:-.01em}
+.isl[hidden]{display:none}
+.isl .ico{width:20px;height:20px}
+.isl button,.isl a{display:flex;align-items:center;justify-content:center;gap:9px;height:48px;border-radius:24px;border:0;background:none;color:inherit;padding:0;text-decoration:none;flex:none;position:relative;transition:background .16s}
+.isl :focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:24px}
+.isl .isl-home{width:48px;background:#232329}.isl .isl-home:hover{background:#34343c}
+.isl-stop{width:48px}
+.isl-face{width:38px;height:38px;border-radius:50%;background:#3a3a43;overflow:hidden;display:grid;place-items:center;flex:none;transition:background .16s}
+.isl-face.pic{display:block;background:var(--lilac)}.isl-face img{width:170%;margin:-8% 0 0 -33%;display:block}
+.isl-stop:hover .isl-face{background:#55555f}.isl-stop:hover .isl-face.pic{background:#fff}
+.isl-stop.done .isl-face{background:#26262c}.isl-stop.done .isl-face.pic{background:#6d5aa8}
+.isl-stop.done::after{content:"";position:absolute;right:4px;bottom:5px;width:12px;height:12px;border-radius:50%;background:var(--lime);border:2.5px solid #0b0b0f}
+.isl .isl-stop.on{width:auto;padding:0 18px 0 5px;background:#fff;color:#0b0b0f;font-weight:600}
+.isl-stop.on .isl-face{background:var(--lav)}.isl-stop.on .isl-face:not(.pic){color:var(--violet2)}
+.isl-tip{position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(-50%);background:#0b0b0f;color:#fff;font-size:13.5px;font-weight:500;padding:7px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .12s}
+.isl a:hover>.isl-tip,.isl button:hover>.isl-tip,.isl :focus-visible>.isl-tip{opacity:1;transition-delay:.45s}.isl-stop.on .isl-tip{display:none}
+.isl-sep{width:1px;height:26px;background:#3a3a43;margin:0 6px;flex:none}
+.isl .isl-btn{width:52px;color:#e4e4e7}.isl .isl-btn:hover{background:#2b2b32;color:#fff}.isl .isl-btn.solid{width:60px;background:#2b2b32;color:#fff}.isl .isl-btn.solid:hover{background:#3a3a43}
+.isl .isl-btn.on,.isl .isl-btn.on:hover{background:#fff;color:#0b0b0f}
+.isl button:disabled{opacity:.4;cursor:not-allowed}
+.isl .isl-here{background:#fff;color:#0b0b0f;padding:0 18px 0 14px;font-weight:600}
+.isl em{position:absolute;right:5px;top:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--lime);color:#0b0b0f;font:650 12px/18px var(--font);text-align:center}.isl .isl-here em{position:static}
+.isl .isl-act{padding:0 22px;background:var(--lime);color:#0b0b0f;font-weight:650}.isl .isl-act:hover{background:#c6ea25}
+.isl .isl-act.sec{background:#2b2b32;color:#fff}.isl .isl-act.sec:hover{background:#3a3a43}
+.isl .isl-act.red{background:var(--red);color:#fff}.isl .isl-act.red:hover{background:#b92318}
+.isl-text{padding:0 10px;color:#e4e4e7;display:flex;align-items:center;gap:9px;font-variant-numeric:tabular-nums}
+
+/* ---------- the map ---------- */
+.map{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:auto;font-size:16px;font-weight:500}
+.map[hidden]{display:none}.map:focus{outline:none}
+.map-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:40px;align-items:end;padding:26px var(--gut)}
+.map-word{font-weight:800;letter-spacing:-.06em;font-size:20px;line-height:1;display:inline-flex;align-items:baseline}.map-word i{width:.2em;height:.2em;margin-left:.06em;background:var(--violet)}
+.map-h h1{font-size:clamp(34px,5.2vw,78px);font-weight:780;letter-spacing:-.058em;line-height:.92;margin:22px 0 0;text-wrap:balance}
+.map-h p{font-size:18px;line-height:1.45;color:var(--ink2);margin:0 0 6px;text-wrap:pretty}
+.map-strip{flex:1 1 320px;display:flex;gap:6px;padding:0 var(--gut);min-height:300px}
+.map-door{flex:1 1 0;position:relative;overflow:hidden;border-radius:26px;color:var(--ink);text-decoration:none;isolation:isolate}
+.map-door.cur{flex-grow:1.5}.map-door b{position:absolute;left:18px;right:12px;top:18px;font-size:clamp(17px,1.45vw,22px);font-weight:700;letter-spacing:-.035em;line-height:1.08;z-index:3}
+.map-p,.map-door img{position:absolute;left:50%;bottom:-16%;height:88%;aspect-ratio:1010/1260;transform:translateX(-50%);transition:transform .42s var(--out);color:#0b0b0f;z-index:2}
+.map-door:hover .map-p,.map-door:focus-visible .map-p{transform:translateX(-50%) translateY(-5%) scale(1.04)}
+.map-door img{z-index:1;height:74%;bottom:-20%;left:12%;opacity:.5}.map-door img.b{left:90%}
+.map-door:focus-visible{outline:4px solid var(--violet);outline-offset:3px;border-radius:26px}
+.map-door.violet{background:var(--violet);color:#fff}.map-door.deep{background:var(--violet2);color:#fff}.map-door.night{background:var(--violet3);color:#fff;flex-grow:1.5}.map-door.night.cur{flex-grow:2}
+.map-door.lav{background:var(--lav)}.map-door.lime{background:var(--lime)}.map-door.lilac{background:#a78bfa}.map-door.white{background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.map-desk{position:absolute;left:18px;right:-40px;top:38%;display:grid;gap:8px}.map-desk i{height:44px;border-radius:12px;background:var(--lav2)}.map-desk i:first-child{height:74px;background:var(--lav)}
+.map-now{position:absolute;left:14px;bottom:14px;z-index:4;background:#0b0b0f;color:#fff;border-radius:12px;padding:5px 11px;font-size:13.5px;font-weight:600}
+.map-sides{display:flex;gap:6px;padding:12px var(--gut) 20px;color:var(--ink2)}.map-sides div{flex:7 1 0}.map-sides div+div{flex:1.5 1 0}.map-sides div{white-space:nowrap}.map-sides b{color:var(--ink);font-weight:650}
+.map-f{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:14px var(--gut) 18px;border-top:2px solid var(--line);font-size:14px;color:var(--mut)}
+.map-f p{margin:0;max-width:640px;text-wrap:pretty}.map-f>div{display:flex;gap:8px;flex:none}
+.map-f button{height:44px;padding:0 18px;border-radius:22px;border:0;font-weight:600;font-size:15px}
+.map-go{background:#0b0b0f;color:#fff}.map-go:hover{background:#2b2b32}.map-q{background:none;color:var(--ink2);font-weight:500!important}.map-q:hover{background:var(--panel2)}.map-q:disabled{opacity:.7;cursor:default;background:none}
+
+/* ---------- one room opens into the next, from the button that was pressed; the island changes shape in its place ---------- */
+@keyframes rm-open{from{clip-path:circle(26px at var(--ox,50%) var(--oy,calc(100% - 54px)))}to{clip-path:circle(150vmax at var(--ox,50%) var(--oy,calc(100% - 54px)))}}
+@keyframes rm-fade{from{opacity:0}}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:rm-open .62s var(--out) both;mix-blend-mode:normal}
+::view-transition-group(island){animation-duration:.4s;animation-timing-function:var(--out);z-index:2}
+::view-transition-old(island){animation-duration:.14s;height:100%;width:100%;object-fit:none;overflow:clip}
+::view-transition-new(island){animation:rm-fade .24s .08s both;height:100%;width:100%;object-fit:none;overflow:clip}
+
+@media(max-width:760px){
+  :root{--isl:86px;--gut:16px}
+  .isl{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;max-width:none;height:62px;padding:7px;justify-content:space-between}
+  .isl-stop:not(.on),.isl-sep,.isl-tip,.isl .isl-act .ico,.isl .isl-act.sec:not(:last-child){display:none!important}
+  .isl .isl-act{flex:1;padding:0 12px;min-width:104px}.isl-stop.on{padding-right:14px}.isl .isl-btn{width:44px}.isl .isl-btn.solid{width:50px}
+  .isl .isl-btn.more{display:none}.isl .isl-here{padding:0 13px}.isl .isl-here>span{display:none}
+  .rm-top{font-size:14px}.rm-ai{font-size:12px}
+  .map-h{grid-template-columns:1fr;gap:12px;padding-bottom:16px}.map-h h1{font-size:46px;margin-top:18px}.map-h p{font-size:16.5px}
+  .map-strip{flex-direction:column;flex:none}.map-door,.map-door.cur,.map-door.night,.map-door.night.cur{flex:none;height:92px;border-radius:22px}
+  .map-door b{font-size:20px;top:50%;transform:translateY(-50%);right:130px}
+  .map-p{left:auto;right:-6px;transform:none;height:210%;bottom:-128%}.map-door:hover .map-p,.map-door:focus-visible .map-p{transform:none}.map-door img{display:none}
+  .map-desk{left:60%;top:20px}.map-now{left:auto;right:12px;bottom:10px}.map-sides{display:none}
+  .map-f{flex-direction:column;align-items:stretch;position:sticky;bottom:0;background:var(--bg);z-index:5;margin-top:12px;gap:10px}.map-f>div{flex-wrap:wrap}.map-f p{font-size:13px}.map-go{flex:1 1 100%;order:-1}.map-q{flex:1;white-space:nowrap;padding:0 8px!important}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

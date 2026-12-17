@@ -69,8 +69,8 @@ a{color:inherit}
 .tgl{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.18);background:none;color:var(--pbar-ink);border-radius:8px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
 .tgl:hover{background:var(--pbar-on)}
 
-#app{min-height:calc(100vh - 44px)}
-.screen{min-height:calc(100vh - 44px);display:flex;flex-direction:column}
+#app{min-height:calc(100vh - var(--bar))}
+.screen{min-height:calc(100vh - var(--bar));display:flex;flex-direction:column}
 
 /* layout: columns that reflow instead of squashing */
 .split{display:grid;grid-template-columns:var(--cols);align-items:start}
@@ -146,12 +146,12 @@ button.chip:hover,a.chip:hover{background:var(--panel2)}
 
 /* CRM shell */
 .crm{display:grid;grid-template-columns:232px minmax(0,1fr);flex:1}
-.side{border-right:1px solid var(--line);background:var(--bg2);padding:14px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:44px;height:calc(100vh - 44px);overflow-y:auto}
+.side{border-right:1px solid var(--line);background:var(--bg2);padding:14px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto}
 .side .nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;font-size:14px;font-weight:500;color:var(--ink2);background:none;border:0;text-align:left;width:100%;white-space:nowrap}
 .side .nav:hover{background:var(--panel2);color:var(--ink)}
 .side .nav.on{background:var(--panel2);color:var(--ink)}
 .side .badge{margin-left:auto;font-family:var(--mono);font-size:11px;background:var(--panel2);color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:0 6px}
-.topb{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px var(--px);position:sticky;top:44px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);z-index:5}
+.topb{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px var(--px);position:sticky;top:var(--bar);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);z-index:5}
 .topb>*{flex:none}
 .topb .search{flex:0 1 380px}
 .search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 11px;color:var(--mut);font-size:13px;box-shadow:var(--shadow-xs);white-space:nowrap;overflow:hidden}
@@ -201,10 +201,10 @@ button.chip:hover,a.chip:hover{background:var(--panel2)}
 @media(max-width:1024px){.crm{grid-template-columns:64px minmax(0,1fr)}.side{padding:14px 10px}.side .lbl,.side .hide-s,.side>.row:first-child{display:none}.side .nav{justify-content:center;padding:9px}.pbar .grp{display:none}}
 @media(max-width:760px){
   .crm{grid-template-columns:1fr}
-  .side{position:sticky;top:44px;z-index:6;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px;scrollbar-width:none}
+  .side{position:sticky;top:var(--bar);z-index:6;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px;scrollbar-width:none}
   .side>.row:first-child{display:none}
   .side .nav{width:auto;flex:none}
-  .topb{top:94px}
+  .topb{top:calc(var(--bar) + 50px)}
   #vcard{display:none}
 }
 .tbl td:nth-child(2),.tbl td:first-child{white-space:nowrap}

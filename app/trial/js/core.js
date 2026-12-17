@@ -1,4 +1,4 @@
-/* MAYBE trial · shared helpers, theme, presenter bar. Classic script: top-level names are shared with the screen files. */
+/* MAYBE trial · shared helpers and theme. Classic script: top-level names are shared with the screen files. */
 const T = window.TRIAL;
 /* Each screen file registers SCREENS.<route> = { render(arg), enter?(arg), click?(el, dataset) -> handled, submit?(event) -> handled }.
    Route "#name-arg" renders SCREENS.name with arg (e.g. #candidate-yusuf). */
@@ -10,7 +10,7 @@ const LOG_KEY = 'maybe-trial-log';
 const trialStart = (() => { try { const v = +sessionStorage.getItem('maybe-trial-start'); if (v) return v; const n = Date.now(); sessionStorage.setItem('maybe-trial-start', n); return n; } catch { return Date.now(); } })();
 function readLog() { try { return JSON.parse(sessionStorage.getItem(LOG_KEY) || '[]'); } catch { return []; } }
 function track(type, data = {}) {
-  const e = { at: Math.round((Date.now() - trialStart) / 1000), route: (location.hash.slice(1) || 'onboarding'), type, ...data };
+  const e = { at: Math.round((Date.now() - trialStart) / 1000), route: (location.hash.slice(1) || 'start'), type, ...data };
   try { const l = readLog(); l.push(e); sessionStorage.setItem(LOG_KEY, JSON.stringify(l.slice(-500))); } catch { }
   return e;
 }
@@ -54,19 +54,8 @@ function hex(vals, axes, { size = 260, labels = true, compare = null, font = 12,
 }
 const mgrMsg = (t, time, cls = '') => `<div class="msg ${cls}">${av('katrin', 30)}<div style="flex:1"><div style="font-size:12.5px"><b>Katrin</b> ${AI} <span class="mono dim" style="font-size:11px">${time}</span></div><div style="font-size:14px;line-height:1.45;margin-top:3px;color:var(--ink2)">${t}</div></div></div>`;
 
-/* ---------- presenter bar + theme ---------- */
-const ROUTES = [['onboarding', 'Onboarding', 'Student'], ['crm', 'CRM', 'Student'], ['call', 'Live call', 'Student'], ['debrief', '1:1', 'Student'], ['results', 'Results', 'Student'], ['employer', 'Cohort', 'Employer'], ['candidate-yusuf', 'Candidate', 'Employer']];
-const getTheme = () => { try { return localStorage.getItem('maybe-trial-theme'); } catch { return null; } };
-function applyTheme(t) {
-  const theme = t || 'light'; /* light first (redesign 17-dic): dark only when chosen */
-  document.documentElement.dataset.theme = theme;
-  const b = $('#tgl'); if (b) b.innerHTML = theme === 'dark' ? `${ic('sun', 14)} Light` : `${ic('moon', 14)} Dark`;
-}
-function bar(route) {
-  let g = '';
-  return `${ROUTES.map(([r, l, grp]) => { const head = grp !== g ? `<span class="grp">${grp}</span>` : ''; g = grp; return head + `<a href="#${r}" class="${route.split('-')[0] === r.split('-')[0] ? 'on' : ''}">${l}</a>`; }).join('')}`;
-}
-
+/* One look: light. The navigation (the island and the map) is in js/rooms.js. */
+const applyTheme = () => { document.documentElement.dataset.theme = 'light'; };
 
 /* ---------- v2 (17-dic): folded sections that remember being open across repaints ---------- */
 const FOLD_OPEN = {};
