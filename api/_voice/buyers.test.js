@@ -76,9 +76,10 @@ function page({ session = { status: 200, body: { value: 'ek_test_token' } }, mic
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
     RTCPeerConnection: FakePC, Audio: FakeAudio,
     // with audio: a microphone whose level the test sets (state.micLevel); without: no audio context, as when it cannot start
-    AudioContext: audio ? class { constructor() { this.state = audioState; state.ctx = this; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { return { fftSize: 0, getFloatTimeDomainData: (arr) => arr.fill(state.track && state.track.enabled === false ? 0 : state.micLevel) }; } createMediaStreamSource() { return { connect() {} }; } } : undefined,
+    // The copy of the microphone (stream.clone) is never muted; the sent track reads 0 while it is disabled.
+    AudioContext: audio ? class { constructor() { this.state = audioState; state.ctx = this; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { const a = { fftSize: 0, src: null, getFloatTimeDomainData: (arr) => arr.fill(a.src === 'remote' ? state.remoteLevel || 0 : a.src === 'mic' && state.track && state.track.enabled === false ? 0 : state.micLevel) }; return a; } createMediaStreamSource(stream) { return { connect(an) { an.src = stream.kind || 'mic'; } }; } } : undefined,
     Float32Array,
-    navigator: { mediaDevices: { getUserMedia: async () => { state.micRequests++; if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); return { getAudioTracks: () => [track], getTracks: () => [track] }; } } },
+    navigator: { mediaDevices: { getUserMedia: async () => { state.micRequests++; if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); const probe = { enabled: true, stop() {} }; return { kind: 'mic', getAudioTracks: () => [track], getTracks: () => [track], clone: () => ({ kind: 'probe', getAudioTracks: () => [probe], getTracks: () => [probe] }) }; } } },
     fetch: async (url, init) => {
       fetches.push({ url, init });
       if (String(url).startsWith('/api/realtime-session')) return reply(session);
@@ -535,6 +536,60 @@ describe('the buyer call engine', () => {
     const [ended] = p.of('ended').at(-1);
     assert.ok(ended.turns.some((t) => t.speaker === 'candidate' && /all about Plotline/.test(t.text)), 'the monologue is in the transcript');
     assert.equal(ended.quality.phantoms, 0);
+  });
+
+  it('the student can interrupt: a clear voice over the buyer stops the buyer and becomes their turn', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'jonas');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    // the buyer starts a long answer
+    await p.server({ type: 'response.created', response: { id: 'r_long' } });
+    await p.server({ type: 'response.output_item.added', response_id: 'r_long', item: { id: 'i_long', type: 'message' } });
+    await p.server({ type: 'output_audio_buffer.started', response_id: 'r_long' });
+    assert.equal(p.track.enabled, false, 'closed while the buyer talks');
+    p.state.micLevel = 0.08; // the student talks over them
+    await p.clock.advance(250);
+    assert.ok(!p.sent.some((e) => e.type === 'output_audio_buffer.clear'), 'not on a short sound');
+    await p.clock.advance(300);
+    assert.ok(p.sent.some((e) => e.type === 'response.cancel'), 'the buyer is stopped');
+    assert.ok(p.sent.some((e) => e.type === 'output_audio_buffer.clear'), 'and goes quiet at once');
+    assert.equal(p.track.enabled, true, 'the microphone opens');
+    assert.equal(p.of('mode').at(-1)[0], 'you');
+    await p.server({ type: 'response.done', response: { id: 'r_long', status: 'cancelled', output: [{ type: 'message' }] } });
+    p.state.micLevel = 0.002;
+    await p.clock.advance(1000);
+    assert.equal(p.sentOf('input_audio_buffer.commit').length, 1, 'their words are sent as a turn');
+    await p.server({ type: 'input_audio_buffer.committed', item_id: 'item_b' });
+    await p.server({ type: 'conversation.item.input_audio_transcription.completed', item_id: 'item_b', transcript: 'Sorry, who decides with you?' });
+    await buyerSays(p, 9, 'Mara decides with me. Bye.', { endCall: true });
+    await p.clock.advance(1000);
+    const [ended] = p.of('ended').at(-1);
+    assert.equal(ended.quality.bargeIns, 1);
+    assert.equal(ended.quality.cut, 0, 'an interruption is not a cut line');
+  });
+
+  it('echo or a quiet voice under the buyer does not interrupt them', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'tom');
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    await p.server({ type: 'response.created', response: { id: 'r_e' } });
+    await p.server({ type: 'output_audio_buffer.started', response_id: 'r_e' });
+    p.state.micLevel = 0.02; // the buyer's own voice coming back, below the bar
+    await p.clock.advance(3000);
+    assert.ok(!p.sent.some((e) => e.type === 'output_audio_buffer.clear'));
+    assert.equal(p.track.enabled, false);
+  });
+
+  it('?barge=0 turns interruptions off', async () => {
+    const p = page({ audio: true, search: '?barge=0' });
+    await connected(p, 'aylin');
+    await p.server({ type: 'response.created', response: { id: 'r_n' } });
+    await p.server({ type: 'output_audio_buffer.started', response_id: 'r_n' });
+    p.state.micLevel = 0.1;
+    await p.clock.advance(2000);
+    assert.ok(!p.sent.some((e) => e.type === 'output_audio_buffer.clear'));
   });
 
   it('local turns: a click or a cough is not a turn', async () => {
