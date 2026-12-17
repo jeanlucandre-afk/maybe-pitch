@@ -109,6 +109,8 @@ function serve() {
         vercelish(req, res, url);
         const body = await readBody(req);
         if (body !== undefined) req.body = body;
+        // Fresh code on every request: a cached module once kept old buyer settings alive for hours of tests (17 Dec).
+        Object.keys(require.cache).filter((k) => k.startsWith(path.join(ROOT, 'api') + path.sep)).forEach((k) => delete require.cache[k]);
         await require(file)(req, res);
       } catch (error) {
         console.warn(`[dev] ${api[1]} threw ${error.name}`);

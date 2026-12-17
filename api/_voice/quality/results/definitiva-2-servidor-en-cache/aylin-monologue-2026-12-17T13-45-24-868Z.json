@@ -1,0 +1,468 @@
+{
+ "id": "aylin-monologue",
+ "prospect": "aylin",
+ "path": "long monologue",
+ "expect": {
+  "endReason": [
+   "monologue",
+   "declined"
+  ],
+  "agreed": false,
+  "endsSendShort": true
+ },
+ "at": "2026-12-17T13:45:24.863Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 70,
+ "rep": [
+  {
+   "text": "Hi Aylin, it is Sam's colleague from Plotline, you said to call in December.",
+   "kind": "say",
+   "t0": 3079,
+   "t1": 8335,
+   "seconds": 5.3
+  },
+  {
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies, it puts every person and every freelancer on one board, week by week, colour coded by project, and it shows overbooking in red before it ever happens, it imports your spreadsheet in about five minutes and it sends alerts to Slack whenever somebody is booked twice, and our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore, and the onboarding is really smooth, and the team behind it is fantastic, and there is a free trial for fourteen days without a credit card, and honestly I could go on for a while about all the different views and the reports and the way it handles holidays and part time staff and freelancers on hold and confirmed bookings and everything else that comes up when you are running twelve events at the same time in the busiest season of the year.",
+   "kind": "monologue",
+   "t0": 13859,
+   "t1": 78226,
+   "seconds": 64.4
+  }
+ ],
+ "events": [
+  {
+   "at": 305,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d354562c"
+  },
+  {
+   "at": 8,
+   "name": "media"
+  },
+  {
+   "at": 20,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 20,
+   "name": "turn",
+   "id": "item_Ew6455XnUK1IHsDkN5JDK",
+   "speaker": "prospect",
+   "text": "Dem",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 177,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 392,
+   "name": "turn",
+   "id": "item_Ew6455XnUK1IHsDkN5JDK",
+   "speaker": "prospect",
+   "text": "Demir.\n\nYes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 1934,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 3303,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 9001,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 9518,
+   "name": "turn",
+   "id": "item_Ew647mWHntz5GRCm4pKYb",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 9880,
+   "name": "turn",
+   "id": "item_Ew647mWHntz5GRCm4pKYb",
+   "speaker": "candidate",
+   "text": "Hi Aylin, it is Sam's colleague from Plotline. You said to call in December.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 10092,
+   "name": "turn",
+   "id": "item_Ew64E2DY0APiHGpUiPQXc",
+   "speaker": "prospect",
+   "text": "I've",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 10295,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 10623,
+   "name": "turn",
+   "id": "item_Ew64E2DY0APiHGpUiPQXc",
+   "speaker": "prospect",
+   "text": "I've got four minutes. What is it?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 12554,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 14601,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 54602,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 55255,
+   "name": "turn",
+   "id": "item_Ew64If5oe3TbcFhXJlJPb",
+   "speaker": "candidate",
+   "text": "So",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 55803,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_Ew64z0wtt4dy1t8pQEBVe",
+   "speaker": "prospect",
+   "text": "Send",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 55992,
+   "name": "mode",
+   "mode": "agent",
+   "overRep": true
+  },
+  {
+   "at": 56297,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_Ew64z0wtt4dy1t8pQEBVe",
+   "speaker": "prospect",
+   "text": "Send me something short.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 56471,
+   "name": "turn",
+   "id": "item_Ew64If5oe3TbcFhXJlJPb",
+   "speaker": "candidate",
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies. It puts every person and every freelancer on one board week by week, color-coded by project, and it shows overbooking in red before it ever happens. It imports your spreadsheet in about 5 minutes, and it sends alerts to Slack whenever somebody is booked twice. And our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 57976,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 58678,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 58678,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 58683,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 58677,
+  "buyerVersion": "2026-12-17-d354562c",
+  "cues": {
+   "monologue": true,
+   "cutIns": 1,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "phantoms": 0,
+   "log": [
+    {
+     "at": 3944,
+     "what": "response.created",
+     "id": "resp_Ew645uKO9gvla3NeQAIHR",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 177,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew645uKO9gvla3NeQAIHR"
+    },
+    {
+     "at": 400,
+     "what": "response.done",
+     "id": "resp_Ew645uKO9gvla3NeQAIHR",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 1934,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew645uKO9gvla3NeQAIHR"
+    },
+    {
+     "at": 3303,
+     "what": "localStart"
+    },
+    {
+     "at": 9001,
+     "what": "localEnd"
+    },
+    {
+     "at": 9192,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew647mWHntz5GRCm4pKYb"
+    },
+    {
+     "at": 9192,
+     "what": "response.created",
+     "id": "resp_Ew64EZMPB2kXPUfji7LvQ",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 10295,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew64EZMPB2kXPUfji7LvQ"
+    },
+    {
+     "at": 10625,
+     "what": "response.done",
+     "id": "resp_Ew64EZMPB2kXPUfji7LvQ",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 12554,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew64EZMPB2kXPUfji7LvQ"
+    },
+    {
+     "at": 14602,
+     "what": "localStart"
+    },
+    {
+     "at": 54602,
+     "what": "cutIn"
+    },
+    {
+     "at": 54760,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew64If5oe3TbcFhXJlJPb"
+    },
+    {
+     "at": 54774,
+     "what": "response.created",
+     "id": "resp_Ew64yrE6Y6N2bHWDr5Bz4",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 55346,
+     "what": "response.done",
+     "id": "resp_Ew64yrE6Y6N2bHWDr5Bz4",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 55346,
+     "what": "silentEnd",
+     "id": "resp_Ew64yrE6Y6N2bHWDr5Bz4"
+    },
+    {
+     "at": 55504,
+     "what": "response.created",
+     "id": "resp_Ew64zYi4jXcDhM87G9O2p",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 55992,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew64zYi4jXcDhM87G9O2p"
+    },
+    {
+     "at": 56297,
+     "what": "response.done",
+     "id": "resp_Ew64zYi4jXcDhM87G9O2p",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 57976,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew64zYi4jXcDhM87G9O2p"
+    }
+   ],
+   "usage": {
+    "inputAudio": 1053,
+    "inputText": 8236,
+    "cachedAudio": 448,
+    "cachedText": 7872,
+    "outputAudio": 120,
+    "outputText": 131,
+    "responses": 4
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew6455XnUK1IHsDkN5JDK",
+    "speaker": "prospect",
+    "text": "Demir.\n\nYes?",
+    "atMs": 177,
+    "endMs": 1934,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew647mWHntz5GRCm4pKYb",
+    "speaker": "candidate",
+    "text": "Hi Aylin, it is Sam's colleague from Plotline. You said to call in December.",
+    "atMs": 3202,
+    "endMs": 8201,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew64E2DY0APiHGpUiPQXc",
+    "speaker": "prospect",
+    "text": "I've got four minutes. What is it?",
+    "atMs": 10295,
+    "endMs": 12554,
+    "latencyMs": 2094
+   },
+   {
+    "id": "item_Ew64If5oe3TbcFhXJlJPb",
+    "speaker": "candidate",
+    "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies. It puts every person and every freelancer on one board week by week, color-coded by project, and it shows overbooking in red before it ever happens. It imports your spreadsheet in about 5 minutes, and it sends alerts to Slack whenever somebody is booked twice. And our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore.",
+    "atMs": 14502,
+    "endMs": 54602,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew64z0wtt4dy1t8pQEBVe",
+    "speaker": "prospect",
+    "text": "Send me something short.",
+    "atMs": 55992,
+    "endMs": 57976,
+    "latencyMs": 1390
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "aylin",
+  "mode": "live",
+  "startedAt": "2026-12-17T13:44:05.681Z",
+  "durationMs": 58677,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_Ew6455XnUK1IHsDkN5JDK",
+    "speaker": "prospect",
+    "text": "Demir.\n\nYes?",
+    "atMs": 177,
+    "endMs": 1934,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew647mWHntz5GRCm4pKYb",
+    "speaker": "candidate",
+    "text": "Hi Aylin, it is Sam's colleague from Plotline. You said to call in December.",
+    "atMs": 3202,
+    "endMs": 8201,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew64E2DY0APiHGpUiPQXc",
+    "speaker": "prospect",
+    "text": "I've got four minutes. What is it?",
+    "atMs": 10295,
+    "endMs": 12554,
+    "latencyMs": 2094
+   },
+   {
+    "id": "item_Ew64If5oe3TbcFhXJlJPb",
+    "speaker": "candidate",
+    "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies. It puts every person and every freelancer on one board week by week, color-coded by project, and it shows overbooking in red before it ever happens. It imports your spreadsheet in about 5 minutes, and it sends alerts to Slack whenever somebody is booked twice. And our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore.",
+    "atMs": 14502,
+    "endMs": 54602,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew64z0wtt4dy1t8pQEBVe",
+    "speaker": "prospect",
+    "text": "Send me something short.",
+    "atMs": 55992,
+    "endMs": 57976,
+    "latencyMs": 1390
+   }
+  ],
+  "whispers": [],
+  "notes": "test call aylin-monologue",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Thu 17",
+   "time": "09:00",
+   "who": "Aylin",
+   "stage": "Contacted"
+  },
+  "buyerVersion": "2026-12-17-d354562c",
+  "endReason": "monologue",
+  "recording": {
+   "id": "aylin-mxrm2z58",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 58659
+  }
+ }
+}
