@@ -58,8 +58,12 @@
       if (ECHO > 0) { echoGain = ctx.createGain(); echoGain.gain.value = ECHO; remoteSrc.connect(echoGain); echoGain.connect(dest); }
     } catch (e) { console.warn('[quality] cannot hear the buyer', e && e.name); }
   }
-  let onAir = false, quietSince = 0;
+  let onAir = false, quietSince = 0, lastTick = 0;
   setInterval(() => {
+    // A late tick means the page was frozen or throttled (hidden pane): the engine's own ticks were late too, and the call is suspect.
+    const gap = now() - lastTick;
+    lastTick = now();
+    if (run && gap > 400) run.events.push({ at: run.rel(), name: 'timerGap', ms: Math.round(gap) });
     if (!run || !remoteAn) return;
     remoteAn.getFloatTimeDomainData(remoteBuf);
     let sum = 0;
@@ -231,5 +235,5 @@
     return { id: r.id, endedBy: detail && detail.endedBy, endReason: detail && detail.endReason, turns: detail && detail.turns.length, problems: r.problems };
   }
 
-  window.QUALITY = { run: runScenario, ctx, tts };
+  window.QUALITY = { run: runScenario, ctx, tts, dest }; // dest: the synthetic microphone, for live-probe.js
 })();

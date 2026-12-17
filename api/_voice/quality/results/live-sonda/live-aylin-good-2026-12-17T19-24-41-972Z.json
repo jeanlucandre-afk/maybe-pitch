@@ -1,0 +1,776 @@
+{
+ "id": "live-aylin-good",
+ "scenario": "aylin-good",
+ "model": "gpt-live-1.1",
+ "at": "2026-12-17T19:23:38.127Z",
+ "events": [
+  {
+   "at": 1556,
+   "name": "session.started"
+  },
+  {
+   "at": 2663,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 3042,
+   "name": "remoteOff"
+  },
+  {
+   "at": 4242,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 4562,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16482,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 16662,
+   "name": "remoteOff"
+  },
+  {
+   "at": 16822,
+   "name": "remoteOff"
+  },
+  {
+   "at": 23302,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 23582,
+   "name": "remoteOff"
+  },
+  {
+   "at": 23883,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24262,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 24482,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24602,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25342,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25882,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26003,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26143,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26343,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26583,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26742,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27342,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 28663,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28862,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29262,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 29442,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29523,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29901,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30202,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30622,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30723,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30942,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31042,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31203,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31322,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38742,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 39021,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39163,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39562,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 40223,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40322,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40582,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51303,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 51442,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51782,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51983,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52423,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52782,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53363,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53523,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53764,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54022,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54482,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54702,
+   "name": "remoteOff"
+  },
+  {
+   "at": 55003,
+   "name": "remoteOff"
+  },
+  {
+   "at": 55422,
+   "name": "remoteOff"
+  },
+  {
+   "at": 55582,
+   "name": "remoteOff"
+  },
+  {
+   "at": 55743,
+   "name": "remoteOff"
+  },
+  {
+   "at": 61461,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 61702,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63779,
+   "name": "session.closed"
+  }
+ ],
+ "rep": [
+  {
+   "text": "Hi Aylin, Sam's colleague from Plotline. You said to call in December. One question, then you decide if it is worth four minutes.",
+   "kind": "say",
+   "t0": 4220,
+   "t1": 13726
+  },
+  {
+   "text": "Fair. When did Excel last let you down with a freelancer?",
+   "kind": "say",
+   "t0": 17942,
+   "t1": 22356
+  },
+  {
+   "text": "With twelve events at once, when are you setting next year's budget?",
+   "kind": "say",
+   "t0": 32443,
+   "t1": 36586
+  },
+  {
+   "text": "Then let's look at it before the budget is set. Can we take twenty minutes next week, Tuesday at 8:30?",
+   "kind": "say",
+   "t0": 41743,
+   "t1": 48896
+  },
+  {
+   "text": "Thanks Aylin, the invite is on its way.",
+   "kind": "say",
+   "t0": 56883,
+   "t1": 60147
+  }
+ ],
+ "buyer": [
+  {
+   "at": 4220,
+   "text": "Demir. Yes?"
+  },
+  {
+   "at": 17942,
+   "text": "Go on."
+  },
+  {
+   "at": 32443,
+   "text": "Last month, we booked the same lighting freelancer for two events. One had no lighting tech until two hours before it started."
+  },
+  {
+   "at": 41743,
+   "text": "This month. January's too late."
+  },
+  {
+   "at": 56883,
+   "text": "Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite."
+  },
+  {
+   "at": 62901,
+   "text": "Bye."
+  }
+ ],
+ "heard": [
+  {
+   "at": 6608,
+   "text": " Hi, A",
+   "startMs": 4800,
+   "endMs": 5000
+  },
+  {
+   "at": 6743,
+   "text": "ylin",
+   "startMs": 5000,
+   "endMs": 5200
+  },
+  {
+   "at": 7147,
+   "text": ", Sam's",
+   "startMs": 5400,
+   "endMs": 5600
+  },
+  {
+   "at": 7743,
+   "text": " colleague from",
+   "startMs": 6000,
+   "endMs": 6200
+  },
+  {
+   "at": 8145,
+   "text": " Plot",
+   "startMs": 6400,
+   "endMs": 6600
+  },
+  {
+   "at": 8545,
+   "text": "line",
+   "startMs": 6800,
+   "endMs": 7000
+  },
+  {
+   "at": 8948,
+   "text": ". You",
+   "startMs": 7200,
+   "endMs": 7400
+  },
+  {
+   "at": 9396,
+   "text": " said",
+   "startMs": 7600,
+   "endMs": 7800
+  },
+  {
+   "at": 9572,
+   "text": " to",
+   "startMs": 7800,
+   "endMs": 8000
+  },
+  {
+   "at": 9978,
+   "text": " call",
+   "startMs": 8200,
+   "endMs": 8400
+  },
+  {
+   "at": 10143,
+   "text": " in",
+   "startMs": 8400,
+   "endMs": 8600
+  },
+  {
+   "at": 10732,
+   "text": " December",
+   "startMs": 9000,
+   "endMs": 9200
+  },
+  {
+   "at": 11337,
+   "text": ". One",
+   "startMs": 9600,
+   "endMs": 9800
+  },
+  {
+   "at": 11778,
+   "text": " question",
+   "startMs": 10000,
+   "endMs": 10200
+  },
+  {
+   "at": 12376,
+   "text": ", then you",
+   "startMs": 10600,
+   "endMs": 10800
+  },
+  {
+   "at": 13044,
+   "text": " decide",
+   "startMs": 11200,
+   "endMs": 11400
+  },
+  {
+   "at": 13153,
+   "text": " if it is",
+   "startMs": 11400,
+   "endMs": 11600
+  },
+  {
+   "at": 13590,
+   "text": " worth",
+   "startMs": 11800,
+   "endMs": 12000
+  },
+  {
+   "at": 13766,
+   "text": " four",
+   "startMs": 12000,
+   "endMs": 12200
+  },
+  {
+   "at": 14347,
+   "text": " minutes",
+   "startMs": 12600,
+   "endMs": 12800
+  },
+  {
+   "at": 19552,
+   "text": " Fair",
+   "startMs": 17800,
+   "endMs": 18000
+  },
+  {
+   "at": 20179,
+   "text": ". When",
+   "startMs": 18400,
+   "endMs": 18600
+  },
+  {
+   "at": 20333,
+   "text": " did",
+   "startMs": 18600,
+   "endMs": 18800
+  },
+  {
+   "at": 20944,
+   "text": " Excel",
+   "startMs": 19200,
+   "endMs": 19400
+  },
+  {
+   "at": 21403,
+   "text": " last",
+   "startMs": 19600,
+   "endMs": 19800
+  },
+  {
+   "at": 21577,
+   "text": " let",
+   "startMs": 19800,
+   "endMs": 20000
+  },
+  {
+   "at": 21793,
+   "text": " you",
+   "startMs": 20000,
+   "endMs": 20200
+  },
+  {
+   "at": 22013,
+   "text": " down",
+   "startMs": 20200,
+   "endMs": 20400
+  },
+  {
+   "at": 22147,
+   "text": " with a",
+   "startMs": 20400,
+   "endMs": 20600
+  },
+  {
+   "at": 23084,
+   "text": " freelancer",
+   "startMs": 21200,
+   "endMs": 21400
+  },
+  {
+   "at": 33739,
+   "text": " With",
+   "startMs": 32000,
+   "endMs": 32200
+  },
+  {
+   "at": 34138,
+   "text": " twelve",
+   "startMs": 32400,
+   "endMs": 32600
+  },
+  {
+   "at": 34576,
+   "text": " events",
+   "startMs": 32800,
+   "endMs": 33000
+  },
+  {
+   "at": 34751,
+   "text": " at",
+   "startMs": 33000,
+   "endMs": 33200
+  },
+  {
+   "at": 35147,
+   "text": " once",
+   "startMs": 33400,
+   "endMs": 33600
+  },
+  {
+   "at": 35792,
+   "text": ", when are",
+   "startMs": 34000,
+   "endMs": 34200
+  },
+  {
+   "at": 35980,
+   "text": " you",
+   "startMs": 34200,
+   "endMs": 34400
+  },
+  {
+   "at": 36134,
+   "text": " setting",
+   "startMs": 34400,
+   "endMs": 34600
+  },
+  {
+   "at": 36547,
+   "text": " next",
+   "startMs": 34800,
+   "endMs": 35000
+  },
+  {
+   "at": 36933,
+   "text": " year's",
+   "startMs": 35200,
+   "endMs": 35400
+  },
+  {
+   "at": 37534,
+   "text": " budget",
+   "startMs": 35800,
+   "endMs": 36000
+  },
+  {
+   "at": 43408,
+   "text": " Then",
+   "startMs": 41600,
+   "endMs": 41800
+  },
+  {
+   "at": 43617,
+   "text": ", let's",
+   "startMs": 41800,
+   "endMs": 42000
+  },
+  {
+   "at": 43783,
+   "text": " look",
+   "startMs": 42000,
+   "endMs": 42200
+  },
+  {
+   "at": 43994,
+   "text": " at",
+   "startMs": 42200,
+   "endMs": 42400
+  },
+  {
+   "at": 44137,
+   "text": " it",
+   "startMs": 42400,
+   "endMs": 42600
+  },
+  {
+   "at": 44538,
+   "text": " before the",
+   "startMs": 42800,
+   "endMs": 43000
+  },
+  {
+   "at": 44987,
+   "text": " budget",
+   "startMs": 43200,
+   "endMs": 43400
+  },
+  {
+   "at": 45136,
+   "text": " is",
+   "startMs": 43400,
+   "endMs": 43600
+  },
+  {
+   "at": 45539,
+   "text": " set",
+   "startMs": 43800,
+   "endMs": 44000
+  },
+  {
+   "at": 46135,
+   "text": ". Can we",
+   "startMs": 44400,
+   "endMs": 44600
+  },
+  {
+   "at": 46578,
+   "text": " take",
+   "startMs": 44800,
+   "endMs": 45000
+  },
+  {
+   "at": 46739,
+   "text": " twenty",
+   "startMs": 45000,
+   "endMs": 45200
+  },
+  {
+   "at": 47155,
+   "text": " minutes",
+   "startMs": 45400,
+   "endMs": 45600
+  },
+  {
+   "at": 47548,
+   "text": " next",
+   "startMs": 45800,
+   "endMs": 46000
+  },
+  {
+   "at": 47956,
+   "text": " week",
+   "startMs": 46200,
+   "endMs": 46400
+  },
+  {
+   "at": 49035,
+   "text": ", Tuesday",
+   "startMs": 47200,
+   "endMs": 47400
+  },
+  {
+   "at": 49237,
+   "text": " at",
+   "startMs": 47400,
+   "endMs": 47600
+  },
+  {
+   "at": 49358,
+   "text": " eight",
+   "startMs": 47600,
+   "endMs": 47800
+  },
+  {
+   "at": 50020,
+   "text": " thirty",
+   "startMs": 48000,
+   "endMs": 48200
+  },
+  {
+   "at": 58334,
+   "text": " Thanks",
+   "startMs": 56600,
+   "endMs": 56800
+  },
+  {
+   "at": 59005,
+   "text": ", Ayl",
+   "startMs": 57200,
+   "endMs": 57400
+  },
+  {
+   "at": 59205,
+   "text": "in",
+   "startMs": 57400,
+   "endMs": 57600
+  },
+  {
+   "at": 59337,
+   "text": ". The",
+   "startMs": 57600,
+   "endMs": 57800
+  },
+  {
+   "at": 59988,
+   "text": " invite",
+   "startMs": 58200,
+   "endMs": 58400
+  },
+  {
+   "at": 60180,
+   "text": " is",
+   "startMs": 58400,
+   "endMs": 58600
+  },
+  {
+   "at": 60396,
+   "text": " on",
+   "startMs": 58600,
+   "endMs": 58800
+  },
+  {
+   "at": 60585,
+   "text": " its",
+   "startMs": 58800,
+   "endMs": 59000
+  },
+  {
+   "at": 60757,
+   "text": " way",
+   "startMs": 59000,
+   "endMs": 59200
+  }
+ ],
+ "problems": [],
+ "usage": {
+  "active_seconds": 59,
+  "paused_seconds": 0,
+  "seconds": 59
+ },
+ "closed": {
+  "reason": "close_requested",
+  "usage": {
+   "active_seconds": 61,
+   "paused_seconds": 0,
+   "seconds": 61
+  }
+ },
+ "sessionId": "live_u2_EwBMgp3oN2dMb7wiJ2fQVgqFSDbLEljm",
+ "firstSoundMs": 2663,
+ "summary": {
+  "lines": 5,
+  "p50": 2156,
+  "p90": 2756,
+  "latencies": [
+   2756,
+   946,
+   2156,
+   2407,
+   1314
+  ],
+  "jumpedIn": 1,
+  "problems": [],
+  "closed": {
+   "reason": "close_requested",
+   "usage": {
+    "active_seconds": 61,
+    "paused_seconds": 0,
+    "seconds": 61
+   }
+  },
+  "firstSoundMs": 2663
+ }
+}
