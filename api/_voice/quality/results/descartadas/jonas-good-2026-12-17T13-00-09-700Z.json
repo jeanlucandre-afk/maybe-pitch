@@ -1,0 +1,23 @@
+{
+ "id": "jonas-good",
+ "prospect": "jonas",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed"
+  ],
+  "agreed": true,
+  "asksAi": true
+ },
+ "at": "2026-12-17T13:00:09.695Z",
+ "problems": [
+  "no pick-up (timeout)"
+ ],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 0,
+ "rep": [],
+ "events": [],
+ "engine": null,
+ "detail": null
+}

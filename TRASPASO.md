@@ -31,6 +31,11 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
   saludo del comprador fallaba, la llamada quedaba muerta en vez de pasar al guion. Ahora «descuelga» con el primer sonido.
 - Pruebas: 75 de los compradores y 139 de Mara, en verde.
 
+- Barrera de calidad de voz (encargo de la planificación, 17-dic tarde): banco de pruebas con estudiante TTS por WebRTC
+  (`api/_voice/quality/`), llamadas reales con OpenAI, arreglos de lo que fallaba (atascos del detector de turnos, cuelgue
+  sin voz, turnos fantasma con línea inventada, respuestas dobles), red de seguridad (guion si la línea no vuelve, botón
+  Push to talk, avisos de micrófono). Informe y tabla: `CALIDAD-VOZ.md`.
+
 ## Falta
 
 - La prueba hablando de verdad (Boris, con `PRUEBA-VOZ.md`) cuando ponga la clave en `.env.local`.

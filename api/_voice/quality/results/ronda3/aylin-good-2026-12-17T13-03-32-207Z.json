@@ -1,0 +1,34 @@
+{
+ "id": "aylin-good",
+ "prospect": "aylin",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed",
+   "email"
+  ],
+  "agreed": true
+ },
+ "at": "2026-12-17T13:03:32.203Z",
+ "problems": [
+  "no pick-up (cancelled)"
+ ],
+ "repHungUp": false,
+ "unavailable": "cancelled",
+ "ttsSeconds": 0,
+ "rep": [],
+ "events": [
+  {
+   "at": 305,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 2035,
+   "name": "unavailable",
+   "reason": "cancelled"
+  }
+ ],
+ "engine": null,
+ "detail": null
+}
