@@ -226,3 +226,7 @@ section.panel .cx-task{padding-left:16px;padding-right:16px}
 @media(max-width:1024px){.crm{background:linear-gradient(90deg,var(--bg2) 0 64px,transparent 64px)}}
 @media(max-width:760px){.crm{background:none}}
 .side{border-right:1px solid var(--line)}
+
+.cx-ev.done{opacity:1;filter:saturate(.4)}
+.cx-li .mut{color:var(--mut)}
+:root[data-theme=dark] .side .nav:hover{background:var(--panel2)}

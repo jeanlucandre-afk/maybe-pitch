@@ -204,7 +204,7 @@
         </button>`; }).join('')}</div></section>
       <div class="cx-g3">
        <section class="panel"><div class="cx-ph row">${ic('cal', 15)} Today<button class="chip" data-view="cal" style="margin-left:auto">Calendar</button></div>
-        ${today.map(e => { const st = `${two(Math.floor(e.h))}:${two(Math.round(e.h % 1 * 60))}`, now = wmin() >= e.h * 60 && wmin() < (e.h + e.len) * 60; return `<div class="cx-li ${now ? "cx-isnow" : ""}" style="${e.done ? 'opacity:.55' : ''}"><span class="mono" style="font-size:12.5px;width:44px">${st}</span><span class="cx-evbar ${now ? 'now' : ''}"></span><span style="flex:1;font-size:14px">${e.t}<br><span class="mut" style="font-size:12.5px">${e.who}</span></span>${now ? '<span class="tag brand" style="font-size:11px">now</span>' : ''}</div>`; }).join('')}
+        ${today.map(e => { const st = `${two(Math.floor(e.h))}:${two(Math.round(e.h % 1 * 60))}`, now = wmin() >= e.h * 60 && wmin() < (e.h + e.len) * 60; return `<div class="cx-li ${now ? "cx-isnow" : ""}" style="${e.done ? 'color:var(--mut)' : ''}"><span class="mono" style="font-size:12.5px;width:44px">${st}</span><span class="cx-evbar ${now ? 'now' : ''}"></span><span style="flex:1;font-size:14px">${e.t}<br><span class="mut" style="font-size:12.5px">${e.who}</span></span>${now ? '<span class="tag brand" style="font-size:11px">now</span>' : ''}</div>`; }).join('')}
        </section>
        <section class="panel"><div class="cx-ph row">${ic('task', 15)} Tasks<button class="chip" data-view="tasks" style="margin-left:auto">All tasks</button></div>
         ${ts.map(t => taskRow(t, true)).join('')}
@@ -318,7 +318,7 @@
       <div class="cx-wg" style="height:${(H1 - H0) * 60}px"><div class="cx-hrs">${Array.from({ length: H1 - H0 }, (_, i) => `<span style="top:${i * 60}px">${two(H0 + i)}:00</span>`).join('')}</div>
        ${days.map((_, d) => `<div class="cx-day ${d === 2 ? 'today' : ''}">${ev.filter(e => e.d === d).map(e => `<div class="cx-ev ${e.mine ? 'mine in' : ''} ${e.done ? 'done' : ''} ${e.len < .6 ? 'short' : ''}" style="top:${(e.h - H0) * 60 + 1}px;height:${Math.max(20, e.len * 60 - 2)}px" title="${esc(e.t)}"><b>${esc(e.t)}</b><span>${hh(e.h)} · ${esc(e.who)}</span></div>`).join('')}${d === 2 ? `<i class="cx-now" style="top:${now}px"></i>` : ''}</div>`).join('')}
       </div></div>
-     <div class="cx-agenda">${[2, 3, 4].map(d => `<section class="panel"><div class="cx-ph">${['', '', 'Today', 'Tomorrow', 'Friday'][d]} · ${days[d]}</div>${ev.filter(e => e.d === d).sort((a, b) => a.h - b.h).map(e => `<div class="cx-li ${e.mine ? 'cx-mine' : ''}" style="${e.done ? 'opacity:.55' : ''}"><span class="mono" style="font-size:12px;width:44px">${hh(e.h)}</span><span style="flex:1;font-size:13.5px">${esc(e.t)}<br><span class="mut" style="font-size:12px">${esc(e.who)}</span></span></div>`).join('')}</section>`).join('')}</div>`);
+     <div class="cx-agenda">${[2, 3, 4].map(d => `<section class="panel"><div class="cx-ph">${['', '', 'Today', 'Tomorrow', 'Friday'][d]} · ${days[d]}</div>${ev.filter(e => e.d === d).sort((a, b) => a.h - b.h).map(e => `<div class="cx-li ${e.mine ? 'cx-mine' : ''}" style="${e.done ? 'color:var(--mut)' : ''}"><span class="mono" style="font-size:12px;width:44px">${hh(e.h)}</span><span style="flex:1;font-size:13.5px">${esc(e.t)}<br><span class="mut" style="font-size:12px">${esc(e.who)}</span></span></div>`).join('')}</section>`).join('')}</div>`);
   }
 
   /* deals: board / table */

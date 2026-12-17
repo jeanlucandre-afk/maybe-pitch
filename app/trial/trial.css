@@ -246,7 +246,7 @@ button.chip:hover,a.chip:hover{background:var(--panel2)}
    means a result. Results keep their own colours: green = booked / met, amber = advanced / partly, red = alert / missed. ===== */
 :root{
   --bg:#fbfaf6;--bg2:#f3f2ec;--panel:#ffffff;--panel2:#f4f4f5;--line:#e7e6df;--line2:#efeee8;--line-strong:#d6d6cf;
-  --ink:#0b0b0f;--ink2:#3f3f46;--mut:#66666e;--dim:#71717a;
+  --ink:#0b0b0f;--ink2:#3f3f46;--mut:#5f5f67;--dim:#66666e;
   --brand:#7c3aed;--accent:#7c3aed;--accent-ink:#5b21b6;--accent-soft:#f5f3ff;--accent-subtle:#ede9fe;--accent-line:#ddd6fe;--accent-strong:#7c3aed;
   --hex-fill:rgba(124,58,237,.14);--hex-grid:#e4e4e7;
   --lime:#d4f53c;--lime-ink:#0b0b0f;--lime-soft:#f1fbc7;--lime-deep:#3f4a12;
