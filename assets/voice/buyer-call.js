@@ -31,6 +31,17 @@
   // Local: one judge, no races. The server's turn detection is off; the page sends the turn when the microphone has carried
   // no voice for END_MS, and falls back to the server's detection by itself when it cannot measure the microphone.
   const END_MS = STALL_MS, MIN_VOICE_MS = 250;
+  // Echo and interruptions (voice v2, after Luc's test on 17 Dec):
+  // - the microphone reopens only when the buyer's voice has been quiet in the speakers for REOPEN_MS, not when the server
+  //   says it finished sending (the speakers may still be playing: with laptop speakers the buyer could hear itself);
+  // - the student can interrupt: a clear voice for BARGE_MS over the buyer stops the buyer and opens the microphone.
+  //   Heard on a copy of the microphone that is never sent, so nothing reaches the server until the student really talks.
+  // REMOTE_ON is a voice, not the line's own hiss (OpenAI's stream sits around 0.01 between words: a real test call kept the
+  // microphone shut with 0.01). REOPEN_CAP_MS: never wait longer than this after the server's stop, whatever the speakers do.
+  const REOPEN_MS = 250, REMOTE_ON = 0.03, REOPEN_CAP_MS = 1200, BARGE_MS = 300, BARGE_MIN = 0.03;
+  // The wait adapts to the student: each time they go on right after a turn was sent (they were mid-thought), it grows by
+  // END_STEP_MS, up to END_MAX_MS. Someone who thinks in long pauses stops being talked over after the first time.
+  const END_STEP_MS = 300, END_MAX_MS = 1700, MIDTHOUGHT_MS = 3000;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -79,6 +90,7 @@
   let manual = params.get('ptt') === '1', talking = false;
   const PTT_KEYS = params.has('ptt'); // a stray T must not switch a student's call to push to talk
   const TURNS = params.get('turns') === 'server' || VAD_OVERRIDE ? 'server' : 'local';
+  const BARGE = params.get('barge') !== '0';
 
   const now = () => performance.now();
   const elapsed = c => Math.max(0, Math.round(now() - c.startedAt));
@@ -171,7 +183,9 @@
   function updateMic(c) {
     const track = c.link && c.link.track;
     if (!track) return;
-    const open = manual ? talking || !!c.talkTail : !c.agentSpeaking && !c.micHold;
+    // what the speakers play, not what the server sent; capped, so a hissing line can never keep the microphone shut
+    const quiet = c.barging || now() - (c.remoteAt || 0) > REOPEN_MS || now() - (c.agentStoppedAt || 0) > REOPEN_CAP_MS;
+    const open = manual ? talking || !!c.talkTail : (!c.agentSpeaking && !c.micHold && quiet) || c.barging;
     track.enabled = c.phase === 'live' && c.answered && !c.hangingUp && !c.muted && !c.held && open;
   }
   function refreshMode(c) {
@@ -319,6 +333,7 @@
   function speakingStopped(c, immediate, responseId) {
     if (!c.agentSpeaking) return;
     c.agentSpeaking = false;
+    c.agentStoppedAt = now();
     c.lastActivity = now();
     const said = responseId || c.lastResponse;
     if (said && !c.audioEnd.has(said)) c.audioEnd.set(said, elapsed(c));
@@ -378,8 +393,8 @@
     const id = response.id, status = response.status, output = Array.isArray(response.output) ? response.output : [];
     addUsage(c, response.usage);
     if (!c.spoken.has(response.id) && !c.agentSpeaking && status !== 'in_progress') resumeDetection(c); // no sound came: listen again
-    // A line that started to sound and did not finish: what the student heard was cut.
-    if (status !== 'completed' && c.spoken.has(id)) c.quality.cut += 1;
+    // A line that started to sound and did not finish: what the student heard was cut (not when the student interrupted it).
+    if (status !== 'completed' && c.spoken.has(id) && id !== c.bargedResponse) c.quality.cut += 1;
     const calls = output.filter(item => item.type === 'function_call');
     const hasMessage = output.some(item => item.type === 'message');
     calls.filter(item => item.name === 'wait_for_user' && item.call_id).forEach(item => {
@@ -601,6 +616,67 @@
     refreshMode(c);
   }
 
+  function rawLevel(analyser, data) {
+    if (!analyser) return 0;
+    analyser.getFloatTimeDomainData(data);
+    let sum = 0;
+    for (const x of data) sum += x * x;
+    return Math.sqrt(sum / data.length);
+  }
+  // Ten times a second: is the buyer audible in the speakers, and is the student talking over them?
+  // Laptop speakers: the buyer's own voice comes back into the microphone (Luc's test, 17 Dec). How much is learnt in each
+  // call, while only the buyer talks; an interruption has to be clearly above that echo, not only above the room.
+  // The bar sits ECHO_MARGIN times above 80 % of the echo's own peaks (as in buyer-live.js).
+  const ECHO_MARGIN = 2, ECHO_PCT = 0.8, ECHO_START = 0.6, ECHO_MIN_SAMPLES = 15;
+  const pctOf = (list, q) => { if (!list.length) return 0; const s = list.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+  const medianOf = list => pctOf(list, 0.5);
+  function listenRoom(c) {
+    const link = c.link;
+    if (!link || !link.ctx || link.ctx.state !== 'running') return;
+    const remote = link.remoteAnalyser ? rawLevel(link.remoteAnalyser, link.remoteData) : 0;
+    if (remote > REMOTE_ON) c.remoteAt = now();
+    c.remoteHist = (c.remoteHist || []).concat(remote).slice(-3); // the echo arrives a little late
+    updateMic(c);
+    if (!BARGE || !c.localTurns || manual || !c.agentSpeaking || c.muted || c.held || c.hangingUp || !link.voiceAnalyser) { c.bargeTicks = 0; return; }
+    const level = rawLevel(link.voiceAnalyser, link.voiceData);
+    const room = medianOf((c.noise || []).map(x => x[1]));
+    const buyerNow = Math.max(...c.remoteHist);
+    if (remote > REMOTE_ON && !c.barging) { c.echo = (c.echo || []).concat(Math.max(0, level - room) / buyerNow).slice(-200); }
+    c.coupling = c.echo && c.echo.length >= ECHO_MIN_SAMPLES ? pctOf(c.echo, ECHO_PCT) : ECHO_START;
+    const bar = Math.max(BARGE_MIN, room * 4, c.coupling * buyerNow * ECHO_MARGIN);
+    c.bargeTicks = level > bar ? (c.bargeTicks || 0) + 1 : Math.max(0, (c.bargeTicks || 0) - 1);
+    if (c.bargeTicks * VOICE_TICK_MS >= BARGE_MS) bargeIn(c);
+  }
+  function waitLonger(c) {
+    const before = c.endMs || END_MS;
+    c.endMs = Math.min(END_MAX_MS, before + END_STEP_MS);
+    if (c.endMs !== before) note(c, 'endMs', { ms: c.endMs });
+  }
+  // The student talks over the buyer: the buyer stops, the microphone opens, and this is the student's turn.
+  function bargeIn(c) {
+    if (now() - (c.lastSentAt || 0) < MIDTHOUGHT_MS) waitLonger(c); // they were still talking: the buyer came in too early
+    c.bargeTicks = 0;
+    c.bargedResponse = c.lastResponse;
+    c.quality.bargeIns += 1;
+    note(c, 'bargeIn');
+    send(c, { type: 'response.cancel' });
+    send(c, { type: 'output_audio_buffer.clear' });
+    speakingStopped(c, true);
+    send(c, { type: 'input_audio_buffer.clear' });
+    c.barging = true;
+    const t = now();
+    c.userSpeaking = true;
+    c.localStart = t - BARGE_MS;
+    c.voiceAt = t;
+    c.talkStartedAt = Math.max(0, elapsed(c) - BARGE_MS);
+    c.lastActivity = t;
+    c.silenceNudged = c.silenceEnding = false;
+    clearTimeout(c.monologueTimer);
+    c.monologueTimer = setTimeout(() => cutIn(c), c.opts.monologueMs);
+    updateMic(c);
+    refreshMode(c);
+  }
+
   // Is the student's microphone carrying a voice right now? Measured against the room's own noise, so a quiet room
   // and a noisy one both work; null when it cannot tell (no audio context running), and then nothing is decided from it.
   function localVoice(c) {
@@ -622,7 +698,7 @@
   }
   // Local turns: the student starts when the microphone carries a voice, and has finished after END_MS without one.
   function localTurns(c) {
-    if (manual || c.agentSpeaking || c.micHold || c.muted || c.cuttingIn || !(c.link && c.link.track && c.link.track.enabled)) { if (!c.userSpeaking) c.voiceAt = now(); return; }
+    if (manual || (c.agentSpeaking && !c.barging) || c.micHold || c.muted || c.cuttingIn || !(c.link && c.link.track && c.link.track.enabled)) { if (!c.userSpeaking) c.voiceAt = now(); return; }
     const voice = localVoice(c);
     if (voice === null) {
       // cannot hear any more (audio context stopped): hand the turns back to the server
@@ -636,6 +712,7 @@
       if (!c.userSpeaking) {
         // They go on after a pause, before the buyer has made a sound: the reply on its way is cancelled, as the server would.
         if (c.responseActive && !c.agentSpeaking) { send(c, { type: 'response.cancel' }); clearTimeout(c.replyTimer); note(c, 'localResume'); }
+        if (t - (c.lastSentAt || 0) < MIDTHOUGHT_MS) waitLonger(c);
         c.userSpeaking = true;
         c.localStart = t;
         c.talkStartedAt = Math.max(0, elapsed(c) - VOICE_TICK_MS);
@@ -648,12 +725,14 @@
       }
       return;
     }
-    if (!c.userSpeaking || t - c.voiceAt < END_MS) return;
+    if (!c.userSpeaking || t - c.voiceAt < (c.endMs || END_MS)) return;
     c.userSpeaking = false;
     clearTimeout(c.monologueTimer);
     c.lastActivity = t;
     refreshMode(c);
-    if (c.voiceAt - c.localStart < MIN_VOICE_MS) { c.talkStartedAt = null; note(c, 'localBlip'); return; } // a click or a cough
+    if (c.voiceAt - c.localStart < MIN_VOICE_MS) { c.talkStartedAt = null; c.barging = false; note(c, 'localBlip'); return; } // a click or a cough
+    c.barging = false;
+    c.lastSentAt = t;
     c.localEndMs = Math.max(0, Math.round(c.voiceAt - c.startedAt));
     c.replyFrom = c.localEndMs;
     c.expectCommit = true;
@@ -765,6 +844,7 @@
     cancelAnimationFrame(link.raf);
     if (link.track) link.track.onended = null;
     if (link.stream) link.stream.getTracks().forEach(track => track.stop());
+    if (link.probe && link.probe !== link.stream) link.probe.getTracks().forEach(track => track.stop());
     if (link.audio) { link.audio.pause(); link.audio.srcObject = null; }
     if (link.ctx) link.ctx.close().catch(() => {});
   }
@@ -809,7 +889,9 @@
       const mic = listen(link, stream);
       link.micAnalyser = mic.analyser;
       link.micData = mic.data;
-      const voice = listen(link, stream, 4096); // about 85 ms per look, ten looks a second
+      link.probe = stream.clone ? stream.clone() : stream; // a copy that is never muted: the student can be heard over the buyer
+      if (link.probe !== stream) link.probe.getAudioTracks().forEach(t => { t.enabled = true; }); // a clone copies the muted state: the first v2 test heard nothing
+      const voice = listen(link, link.probe, 4096); // about 85 ms per look, ten looks a second
       link.voiceAnalyser = voice.analyser;
       link.voiceData = voice.data;
       link.micStream = stream;
@@ -925,7 +1007,7 @@
     c.lastActivity = now();
     c.turns.forEach(t => { t.atMs = Math.max(0, t.atMs - base); if (t.endMs != null) t.endMs = Math.max(0, t.endMs - base); });
     c.ticker = setInterval(() => tick(c), TICK_MS);
-    c.voiceTicker = setInterval(() => { if (c.phase === 'live' && c.answered && !c.hangingUp && !c.held) stallGuard(c); }, VOICE_TICK_MS);
+    c.voiceTicker = setInterval(() => { if (c.phase !== 'live' || !c.answered || c.hangingUp) return; listenRoom(c); if (!c.held) stallGuard(c); }, VOICE_TICK_MS);
     armTimers(c);
     emit(c, 'pickup', { startedAt: c.startedAtIso, buyerVersion: c.buyerVersion });
     if (c.link && c.link.remoteStream) emit(c, 'media', { mic: c.link.micStream, remote: c.link.remoteStream });
@@ -1037,7 +1119,7 @@
     emit(c, 'ended', {
       turns: finalTurns(c), endedBy: c.endedBy, durationMs: c.durationMs, startedAt: c.startedAtIso, buyerVersion: c.buyerVersion || null,
       cues: { monologue: !!c.monologueEnding, cutIns: c.cutIns || 0, silence: !!c.silenceEnding, wrapAsked: !!c.timeUp },
-      quality: JSON.parse(JSON.stringify(c.quality)),
+      quality: JSON.parse(JSON.stringify(Object.assign(c.quality, { echo: Math.round((c.coupling || 0) * 1000) / 1000 }))),
     });
   }
 
@@ -1059,9 +1141,11 @@
       audioAt: new Map(), audioEnd: new Map(), latency: new Map(), replyFrom: null, lastResponse: null, buyerVersion: null,
       emptyOpenings: 0, wrapPending: false, latencyFrom: new Map(), localTurns: false, deafTicks: 0, expectCommit: false, localEndMs: null,
       heardStart: new Set(), askedAt: 0, phantomAt: 0,
-      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, phantoms: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
+      remoteAt: 0, barging: false, bargeTicks: 0,
+      quality: { cut: 0, cleared: 0, overlaps: 0, reconnects: 0, stalls: 0, silentEnds: 0, phantoms: 0, bargeIns: 0, log: [], usage: { inputAudio: 0, inputText: 0, cachedAudio: 0, cachedText: 0, outputAudio: 0, outputText: 0, responses: 0 } },
     };
     call = c;
+    if (DEBUG) window.__voiceCall = c; // rehearsals only: the call's state, for the console
     openLink(c);
     return {
       hangUp: () => { if (c.phase === 'ending' || c.ended) return; c.hangingUp ? endCall(c, true, c.closer || 'prospect') : endCall(c, true, 'candidate'); },

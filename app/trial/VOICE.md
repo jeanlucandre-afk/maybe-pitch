@@ -7,11 +7,15 @@ In the trial hour the student calls three AI buyers from the CRM: **Jonas Weber*
 | The buyers' instructions, voices and words (facts from Luc's brief, sections 05-07 and 09; shape from research package 2) | `api/_voice/buyers.js` |
 | Short-lived Realtime key, per buyer: `POST /api/realtime-session?prospect=jonas\|aylin\|tom` (no parameter: Mara, for the deck) | `api/realtime-session.js` |
 | Katrin's whispers: `POST /api/katrin-whisper` → `{ reply }`, one line of text | `api/katrin-whisper.js` |
-| The voice engine in the browser (Mara's, without the slide) | `assets/voice/buyer-call.js` (loaded by `js/call.js`) |
+| The voice engine in the browser, OpenAI Realtime (Mara's, without the slide) | `assets/voice/buyer-call.js` (loaded by `js/call.js`) |
+| The voice engine in the browser, GPT-Live (`gpt-live-1.1`, full duplex; voice v2b, 17 Dec), same interface; picks the engine with `?engine=live\|realtime` | `assets/voice/buyer-live.js` (loaded by `js/call.js` after `buyer-call.js`) |
+| GPT-Live session, made on the server (no short-lived keys for GPT-Live over WebRTC): `POST /api/live-session?prospect=…` with `{ sdp }` → `{ sdp, buyerVersion }` | `api/live-session.js` |
 | The call screen: `#call`, `#call-jonas`, `#call-aylin`, `#call-tom` | `js/call.js`, `css/call.css` |
 | Fallback scripts for the three calls | `data/call.js` (`T.calls`) |
 | Dialing from the CRM, the call on the deal, calendar, tasks | `js/crm.js` |
 | Tests: fake Realtime, microphone, network and clock; no credits | `node --test api/_voice/buyers.test.js` |
+| Tests of the GPT-Live engine and its endpoint; no credits | `node --test api/_voice/live.test.js` |
+| The quality bench: a TTS student calls the buyers through this screen (spends credits; see `CALIDAD-VOZ.md`, `CALIDAD-VOZ-v2.md`) | `api/_voice/quality/` |
 | Local server with the endpoints (this computer only) | `node api/_voice/dev-server.js` → http://localhost:3010/app/trial/ |
 | Simulated rep, in text, against each buyer's prompt (spends credits) | `node api/_voice/simulate-buyers.js [runs]` |
 
@@ -133,12 +137,17 @@ The student types; Katrin answers in one line of text, never to the buyer. She i
 | `?ptt=1` | Start in push to talk (hold T) |
 | `?vad=server` | Volume-based turn detection instead of semantic |
 | `?noise=near` / `far` / `off` | Noise reduction for a headset / a laptop mic / none |
-| `?voicedebug` | Log every Realtime event in the console (Verbose level) |
+| `?voicedebug` | Log every Realtime event in the console (Verbose level); the call's state in `window.__voiceCall` |
+| `?engine=live` / `?engine=realtime` | GPT-Live or OpenAI Realtime for the buyers (the default is `ENGINE_DEFAULT` in `assets/voice/buyer-live.js`). If GPT-Live cannot start, the dial goes on with Realtime by itself |
+| `?duplex=1` | GPT-Live only: always send the microphone, even when this call has speaker echo (by default, with echo, it is sent while the buyer talks only for a clear interruption) |
+| `?barge=0` | Realtime only: the student cannot interrupt the buyer (the microphone stays shut while the buyer speaks) |
+| `?endms=1000` | Realtime only: the silence that ends the student's turn (default 0.8 s, growing to 1.7 s for a student who pauses mid-thought) |
 
 Put them before the hash: `http://localhost:3010/app/trial/?ptt=1#crm`.
 
 ## Not verified yet
 
-- **Nothing here has run against the real OpenAI API.** The settings are Mara's (checked against the docs on 2026-11-02); the voices `cedar`, `coral`, `ash` and the `eagerness` values are from the Realtime docs. If OpenAI refuses a buyer's voice, the server retries once with `marin`. Choose the voices by ear before the demo.
+- Both engines have run against the real OpenAI API with a simulated student (`CALIDAD-VOZ.md`, `CALIDAD-VOZ-v2.md`), not yet with a human voice and a real microphone. Choose the voices by ear before the demo (Realtime: `cedar`, `marin`, `ash`; GPT-Live: `cinder`, `marin`, `meridian`, set with `OPENAI_LIVE_VOICE_JONAS|AYLIN|TOM`).
+- GPT-Live: whether `session.instructions.append` makes the buyer speak when the line is silent is not in the docs (measured in `CALIDAD-VOZ-v2.md`); if it does not, the page hangs up after the silence by itself.
 - How well each model follows its reveal ladder and its "says yes when" rules: only real calls will tell. The instructions are in `api/_voice/buyers.js`.
 - The cut-in after 40 seconds commits the student's audio while voice detection is on; the docs do not say how that combines with semantic detection.

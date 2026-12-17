@@ -1,0 +1,1188 @@
+{
+ "id": "jonas-pauses",
+ "prospect": "jonas",
+ "path": "long pauses mid-sentence",
+ "expect": {
+  "endReason": [
+   "agreed",
+   "declined",
+   "rep_hung_up"
+  ]
+ },
+ "at": "2026-12-17T20:09:40.682Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 26,
+ "rep": [
+  {
+   "text": "Hi Jonas, this is Alex from Plotline, … Sam's colleague. Do you have two minutes?",
+   "kind": "say",
+   "t0": 3389,
+   "t1": 10943,
+   "seconds": 6.4,
+   "gapMs": 1200
+  },
+  {
+   "text": "So, I was wondering, … how do you plan who works on what today?",
+   "kind": "say",
+   "t0": 15034,
+   "t1": 21723,
+   "seconds": 5.2,
+   "gapMs": 1500
+  },
+  {
+   "text": "You said mostly. … When did it last go wrong?",
+   "kind": "say",
+   "t0": 27405,
+   "t1": 32724,
+   "seconds": 3.5,
+   "gapMs": 1800
+  },
+  {
+   "text": "Okay, and who, um, … who kept the old tool up to date?",
+   "kind": "say",
+   "t0": 40005,
+   "t1": 47434,
+   "seconds": 6,
+   "gapMs": 1400
+  },
+  {
+   "text": "Can I show you and Mara on Thursday at 10?",
+   "kind": "say",
+   "t0": 55526,
+   "t1": 59034,
+   "seconds": 3.5,
+   "gapMs": 0
+  },
+  {
+   "text": "Great, thanks Jonas.",
+   "kind": "say",
+   "t0": 68041,
+   "t1": 69834,
+   "seconds": 1.8,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 310,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-bab3473a"
+  },
+  {
+   "at": 12,
+   "name": "media"
+  },
+  {
+   "at": 25,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 25,
+   "name": "turn",
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Kran",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 271,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 332,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 531,
+   "name": "remoteOff"
+  },
+  {
+   "at": 670,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1052,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1371,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 1430,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 1471,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 1710,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1871,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2268,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 3532,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 4332,
+   "name": "turn",
+   "overRep": true,
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Kranich Studio , Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 4631,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 4832,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 5475,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Jonas",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 6868,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 8031,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 9331,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 9531,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 10971,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 12177,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Jonas. This is Alex from Plotline. Sam's colleague. Do you have two minutes",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 12178,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Two minutes",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 12450,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 12472,
+   "name": "remoteOff"
+  },
+  {
+   "at": 12532,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 12810,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13232,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 13252,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 13267,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 13450,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13869,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 15768,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 15830,
+   "name": "turn",
+   "overRep": true,
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Two minutes. Go.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 17067,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "So",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 17672,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 19272,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 21832,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 22793,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "So, I was wondering, How do you plan who works on what today",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 22794,
+   "name": "turn",
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Google",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 23271,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 23330,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 23791,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24334,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24671,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 25011,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 25031,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 25331,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25551,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25951,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26070,
+   "name": "remoteOff"
+  },
+  {
+   "at": 26231,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 27570,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 28330,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Google Sheets and Slack. It works, mostly.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 28684,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "You",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 29032,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 30567,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 32631,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 33761,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "You said \"mostly\". When did it last go wrong",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 33762,
+   "name": "turn",
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "Last month",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 33931,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 33973,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 34150,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34370,
+   "name": "remoteOff"
+  },
+  {
+   "at": 34768,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 35012,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 35068,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 35632,
+   "name": "remoteOff"
+  },
+  {
+   "at": 35671,
+   "name": "remoteOff"
+  },
+  {
+   "at": 35831,
+   "name": "remoteOff"
+  },
+  {
+   "at": 36251,
+   "name": "remoteOff"
+  },
+  {
+   "at": 36411,
+   "name": "remoteOff"
+  },
+  {
+   "at": 36692,
+   "name": "remoteOff"
+  },
+  {
+   "at": 36810,
+   "name": "remoteOff"
+  },
+  {
+   "at": 36990,
+   "name": "remoteOff"
+  },
+  {
+   "at": 37191,
+   "name": "remoteOff"
+  },
+  {
+   "at": 37373,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 37431,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 37910,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38430,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38572,
+   "name": "remoteOff"
+  },
+  {
+   "at": 38831,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 40168,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 40930,
+   "name": "turn",
+   "overRep": true,
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "Last month. Two designers got double booked on a pitch and we burned a weekend.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 41070,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 41531,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 41674,
+   "name": "turn",
+   "id": "u8",
+   "speaker": "candidate",
+   "text": "Okay",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 43270,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 45131,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 47371,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 49585,
+   "name": "turn",
+   "id": "u8",
+   "speaker": "candidate",
+   "text": "Okay. And who- Um. Who kept the old tool up to date",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 49586,
+   "name": "turn",
+   "id": "b9",
+   "speaker": "prospect",
+   "text": "Nobody",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 49872,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 49932,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 50311,
+   "name": "remoteOff"
+  },
+  {
+   "at": 50691,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51071,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 51430,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 51471,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 51851,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52091,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52611,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53252,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53291,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53532,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 53610,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 53668,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 54011,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54332,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 56031,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 56331,
+   "name": "turn",
+   "overRep": true,
+   "id": "b9",
+   "speaker": "prospect",
+   "text": "Nobody, really. Mara, our MD, wanted it. I didn't.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 57300,
+   "name": "turn",
+   "id": "u10",
+   "speaker": "candidate",
+   "text": "Can I",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 59367,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 62372,
+   "name": "turn",
+   "id": "u10",
+   "speaker": "candidate",
+   "text": "Can I show you and Mara on Thursday at ten",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 62414,
+   "name": "turn",
+   "id": "b11",
+   "speaker": "prospect",
+   "text": "Thursday",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 62631,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 62667,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 62831,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63090,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63211,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63710,
+   "name": "remoteOff"
+  },
+  {
+   "at": 63910,
+   "name": "remoteOff"
+  },
+  {
+   "at": 64072,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 64270,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 64367,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 64951,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65030,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65152,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65310,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65451,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65612,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65668,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 65731,
+   "name": "remoteOff"
+  },
+  {
+   "at": 65831,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 66531,
+   "name": "remoteOff"
+  },
+  {
+   "at": 66571,
+   "name": "remoteOff"
+  },
+  {
+   "at": 66870,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 68170,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 68731,
+   "name": "turn",
+   "overRep": true,
+   "id": "b11",
+   "speaker": "prospect",
+   "text": "Thursday at ten works. Send the invite to both of us, me and Mara.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 69683,
+   "name": "turn",
+   "id": "u12",
+   "speaker": "candidate",
+   "text": "Great",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 69931,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 71637,
+   "name": "turn",
+   "id": "u12",
+   "speaker": "candidate",
+   "text": "Great. Thanks, Jonas",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 71637,
+   "name": "turn",
+   "id": "b13",
+   "speaker": "prospect",
+   "text": "Bye",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 71990,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 72031,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 72191,
+   "name": "remoteOff"
+  },
+  {
+   "at": 72571,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 73471,
+   "name": "turn",
+   "id": "b13",
+   "speaker": "prospect",
+   "text": "Bye.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 73473,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 73473,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 75276,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 73472,
+  "buyerVersion": "2026-12-17-bab3473a",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "engine": "live",
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 1457,
+     "what": "session.started"
+    },
+    {
+     "at": 0,
+     "what": "pickup"
+    },
+    {
+     "at": 72931,
+     "what": "closing",
+     "text": "Thursday at ten works. Send the invite to both of us, me and Mara. Bye."
+    },
+    {
+     "at": 74480,
+     "what": "session.closed",
+     "reason": "close_requested"
+    }
+   ],
+   "usage": {
+    "seconds": 74,
+    "model": "gpt-live-1.1"
+   }
+  },
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Kranich Studio , Jonas speaking.",
+    "atMs": 0,
+    "endMs": 1838,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Jonas. This is Alex from Plotline. Sam's colleague. Do you have two minutes",
+    "atMs": 5438,
+    "endMs": 11838,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Two minutes. Go.",
+    "atMs": 12038,
+    "endMs": 13238,
+    "latencyMs": 1965
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "So, I was wondering, How do you plan who works on what today",
+    "atMs": 17038,
+    "endMs": 22638,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Google Sheets and Slack. It works, mostly.",
+    "atMs": 22638,
+    "endMs": 25838,
+    "latencyMs": 1900
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "You said \"mostly\". When did it last go wrong",
+    "atMs": 28638,
+    "endMs": 33438,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "Last month. Two designers got double booked on a pitch and we burned a weekend.",
+    "atMs": 33638,
+    "endMs": 38438,
+    "latencyMs": 1800
+   },
+   {
+    "id": "u8",
+    "speaker": "candidate",
+    "text": "Okay. And who- Um. Who kept the old tool up to date",
+    "atMs": 41638,
+    "endMs": 48238,
+    "latencyMs": null
+   },
+   {
+    "id": "b9",
+    "speaker": "prospect",
+    "text": "Nobody, really. Mara, our MD, wanted it. I didn't.",
+    "atMs": 49238,
+    "endMs": 53838,
+    "latencyMs": 2962
+   },
+   {
+    "id": "u10",
+    "speaker": "candidate",
+    "text": "Can I show you and Mara on Thursday at ten",
+    "atMs": 57238,
+    "endMs": 60038,
+    "latencyMs": null
+   },
+   {
+    "id": "b11",
+    "speaker": "prospect",
+    "text": "Thursday at ten works. Send the invite to both of us, me and Mara.",
+    "atMs": 62238,
+    "endMs": 66238,
+    "latencyMs": 3735
+   },
+   {
+    "id": "u12",
+    "speaker": "candidate",
+    "text": "Great. Thanks, Jonas",
+    "atMs": 69638,
+    "endMs": 70638,
+    "latencyMs": null
+   },
+   {
+    "id": "b13",
+    "speaker": "prospect",
+    "text": "Bye.",
+    "atMs": 71438,
+    "endMs": 72038,
+    "latencyMs": 2500
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T20:08:25.399Z",
+  "durationMs": 73472,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Kranich Studio , Jonas speaking.",
+    "atMs": 0,
+    "endMs": 1838,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Jonas. This is Alex from Plotline. Sam's colleague. Do you have two minutes",
+    "atMs": 5438,
+    "endMs": 11838,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Two minutes. Go.",
+    "atMs": 12038,
+    "endMs": 13238,
+    "latencyMs": 1965
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "So, I was wondering, How do you plan who works on what today",
+    "atMs": 17038,
+    "endMs": 22638,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Google Sheets and Slack. It works, mostly.",
+    "atMs": 22638,
+    "endMs": 25838,
+    "latencyMs": 1900
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "You said \"mostly\". When did it last go wrong",
+    "atMs": 28638,
+    "endMs": 33438,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "Last month. Two designers got double booked on a pitch and we burned a weekend.",
+    "atMs": 33638,
+    "endMs": 38438,
+    "latencyMs": 1800
+   },
+   {
+    "id": "u8",
+    "speaker": "candidate",
+    "text": "Okay. And who- Um. Who kept the old tool up to date",
+    "atMs": 41638,
+    "endMs": 48238,
+    "latencyMs": null
+   },
+   {
+    "id": "b9",
+    "speaker": "prospect",
+    "text": "Nobody, really. Mara, our MD, wanted it. I didn't.",
+    "atMs": 49238,
+    "endMs": 53838,
+    "latencyMs": 2962
+   },
+   {
+    "id": "u10",
+    "speaker": "candidate",
+    "text": "Can I show you and Mara on Thursday at ten",
+    "atMs": 57238,
+    "endMs": 60038,
+    "latencyMs": null
+   },
+   {
+    "id": "b11",
+    "speaker": "prospect",
+    "text": "Thursday at ten works. Send the invite to both of us, me and Mara.",
+    "atMs": 62238,
+    "endMs": 66238,
+    "latencyMs": 3735
+   },
+   {
+    "id": "u12",
+    "speaker": "candidate",
+    "text": "Great. Thanks, Jonas",
+    "atMs": 69638,
+    "endMs": 70638,
+    "latencyMs": null
+   },
+   {
+    "id": "b13",
+    "speaker": "prospect",
+    "text": "Bye.",
+    "atMs": 71438,
+    "endMs": 72038,
+    "latencyMs": 2500
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-pauses",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Call back",
+   "date": "Thu 17",
+   "time": "10:00",
+   "who": "Jonas",
+   "stage": "Discovery"
+  },
+  "buyerVersion": "2026-12-17-bab3473a",
+  "endReason": "agreed",
+  "recording": {
+   "id": "jonas-mxrztjkb",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 73451
+  }
+ }
+}

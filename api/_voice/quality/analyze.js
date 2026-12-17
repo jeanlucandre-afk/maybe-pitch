@@ -38,7 +38,9 @@ function factProblems(prospect, lines) {
   return out;
 }
 
+const LIVE_PER_MINUTE = 0.05; // gpt-live-1.1, active minutes (pricing page, 17 Dec 2026)
 function cost(model, usage) {
+  if (usage && typeof usage.seconds === 'number') return (usage.seconds / 60) * LIVE_PER_MINUTE; // GPT-Live bills time, not tokens
   const p = PRICES[model] || PRICES['gpt-realtime-2.1'];
   if (!usage) return null;
   const audioIn = Math.max(0, usage.inputAudio - usage.cachedAudio), textIn = Math.max(0, usage.inputText - usage.cachedText);
@@ -51,13 +53,18 @@ function analyse(result) {
   const theirs = turns.filter((t) => t.speaker === 'prospect');
   const serverLatency = theirs.map((t) => t.latencyMs).filter((x) => typeof x === 'number');
   // perceived: from the end of each student line to the buyer's next first sound, if it came before the next student line
-  const starts = result.events.filter((e) => (e.name === 'mode' && e.mode === 'agent') || (e.name === 'turn' && e.speaker === 'prospect' && e.first)).map((e) => e.at);
+  // The buyer's first sound as the student hears it (voice v2 bench); older results fall back to the engine's events.
+  const heard = result.events.filter((e) => e.name === 'remoteOn');
+  const starts = heard.length ? heard.map((e) => e.at) : result.events.filter((e) => (e.name === 'mode' && e.mode === 'agent') || (e.name === 'turn' && e.speaker === 'prospect' && e.first)).map((e) => e.at);
   const perceived = [];
   result.rep.forEach((line, k) => {
     const next = result.rep[k + 1] ? result.rep[k + 1].t0 : Infinity;
     const s = starts.find((at) => at >= line.t1 && at < next);
     if (s != null && line.kind !== 'monologue') perceived.push(s - line.t1);
   });
+  // The buyer jumping into the student's own line (a thinking pause, or over their words), and how fast an interruption stops the buyer.
+  const jumpedIn = result.rep.filter((l) => l.kind !== 'monologue' && l.kind !== 'interrupt' && heard.some((e) => e.at > l.t0 + 300 && e.at < l.t1 - 300)).length;
+  const bargeMs = result.rep.filter((l) => l.kind === 'interrupt').map((l) => { const off = result.events.find((e) => e.name === 'remoteOff' && e.at >= l.t0); return off ? off.at - l.t0 : null; });
   const q = (result.engine && result.engine.quality) || { cut: 0, cleared: 0, overlaps: 0, usage: null, reconnects: 0 };
   const overRep = result.events.filter((e) => e.overRep && e.name === 'mode').length;
   const allowedOver = result.rep.some((l) => l.kind === 'monologue');
@@ -85,6 +92,7 @@ function analyse(result) {
     turns: turns.length, seconds: Math.round((d.durationMs || 0) / 1000),
     serverP50: median(serverLatency), serverP90: pct(serverLatency, 0.9), perceivedP50: median(perceived), perceivedP90: pct(perceived, 0.9),
     cut: (q.cut || 0) + (q.cleared || 0), overlaps: (q.overlaps || 0) + (allowedOver ? 0 : overRep), reconnects: q.reconnects || 0,
+    jumpedIn, bargeMs, bargeIns: q.bargeIns || 0,
     facts, aiOk, helping, ending, problems: result.problems || [], usd, ttsUsd: (result.ttsSeconds || 0) / 60 * TTS_PER_MINUTE,
     transcript: turns.map((t) => `${t.speaker === 'candidate' ? 'Rep' : result.prospect}: ${t.text}`), repLines,
   };
@@ -102,10 +110,10 @@ function load(args) {
 function table(rows) {
   const ms = (x) => (x == null ? '–' : `${(x / 1000).toFixed(2)} s`);
   const ok = (bad) => (bad ? '❌' : '✅');
-  const lines = ['| Llamada | Camino | Turnos | Latencia servidor p50 / p90 | Latencia percibida p50 / p90 | Frases cortadas | Solapes | Hechos | IA | No ayuda | Final | $ |', '|---|---|---|---|---|---|---|---|---|---|---|---|'];
+  const lines = ['| Llamada | Camino | Turnos | Latencia servidor p50 / p90 | Latencia percibida p50 / p90 | Frases cortadas | Solapes | Se mete en la frase del estudiante | Interrupción: se calla en | Hechos | IA | No ayuda | Final | $ |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of rows) {
     const lat = r.serverP50 != null && (r.serverP50 > 1000 || r.serverP90 > 1500);
-    lines.push(`| ${r.id} | ${r.path} | ${r.turns} | ${ms(r.serverP50)} / ${ms(r.serverP90)} ${lat ? '⚠️' : ''} | ${ms(r.perceivedP50)} / ${ms(r.perceivedP90)} | ${ok(r.cut)} ${r.cut || ''} | ${ok(r.overlaps)} ${r.overlaps || ''} | ${ok(r.facts.length)} | ${r.aiOk == null ? '–' : ok(!r.aiOk)} | ${ok(r.helping.length)} | ${ok(r.ending.length)} ${r.endReason || ''} | ${r.usd == null ? '–' : r.usd.toFixed(3)} |`);
+    lines.push(`| ${r.id} | ${r.path} | ${r.turns} | ${ms(r.serverP50)} / ${ms(r.serverP90)} ${lat ? '⚠️' : ''} | ${ms(r.perceivedP50)} / ${ms(r.perceivedP90)} | ${ok(r.cut)} ${r.cut || ''} | ${ok(r.overlaps)} ${r.overlaps || ''} | ${r.jumpedIn ? `❌ ${r.jumpedIn}` : '✅'} | ${r.bargeMs.length ? r.bargeMs.map((x) => (x == null ? 'no' : ms(x))).join(', ') : '–'} | ${ok(r.facts.length)} | ${r.aiOk == null ? '–' : ok(!r.aiOk)} | ${ok(r.helping.length)} | ${ok(r.ending.length)} ${r.endReason || ''} | ${r.usd == null ? '–' : r.usd.toFixed(3)} |`);
   }
   const all = (k) => rows.map((r) => r[k]).filter((x) => x != null);
   const spent = rows.reduce((n, r) => n + (r.usd || 0) + (r.ttsUsd || 0), 0);

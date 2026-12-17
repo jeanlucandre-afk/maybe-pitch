@@ -1,0 +1,1005 @@
+{
+ "id": "aylin-good",
+ "prospect": "aylin",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed",
+   "email"
+  ],
+  "agreed": true
+ },
+ "at": "2026-12-17T19:37:12.006Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 28,
+ "rep": [
+  {
+   "text": "Hi Aylin, Sam's colleague from Plotline. You said to call in December. One question, then you decide if it is worth four minutes.",
+   "kind": "say",
+   "t0": 2261,
+   "t1": 11767,
+   "seconds": 9.5,
+   "gapMs": 0
+  },
+  {
+   "text": "Fair. When did Excel last let you down with a freelancer?",
+   "kind": "say",
+   "t0": 15991,
+   "t1": 20407,
+   "seconds": 4.4,
+   "gapMs": 0
+  },
+  {
+   "text": "With twelve events at once, when are you setting next year's budget?",
+   "kind": "say",
+   "t0": 33031,
+   "t1": 37187,
+   "seconds": 4.2,
+   "gapMs": 0
+  },
+  {
+   "text": "Then let's look at it before the budget is set. Can we take twenty minutes next week, Tuesday at 8:30?",
+   "kind": "say",
+   "t0": 42424,
+   "t1": 49578,
+   "seconds": 7.2,
+   "gapMs": 0
+  },
+  {
+   "text": "Thanks Aylin, the invite is on its way.",
+   "kind": "say",
+   "t0": 56152,
+   "t1": 59420,
+   "seconds": 3.3,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 305,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d9b2014b"
+  },
+  {
+   "at": 7,
+   "name": "media"
+  },
+  {
+   "at": 15,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 15,
+   "name": "turn",
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Demir",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 328,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 388,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 728,
+   "name": "remoteOff"
+  },
+  {
+   "at": 1089,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 2390,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 2669,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 2868,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3049,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3865,
+   "name": "turn",
+   "overRep": true,
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Demir. Yes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 3865,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 5933,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 5988,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 11633,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 13450,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi, Aylin, Sam's colleague from Plotline. You said to call in December. One question, then you decide if it is worth four minutes",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 13451,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "We're fine",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 13669,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 13690,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 13769,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14129,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14248,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14529,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14589,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14838,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 16133,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 16288,
+   "name": "turn",
+   "overRep": true,
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "We're fine with Excel.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 16833,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 16933,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 17659,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "Fair",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 20289,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 21178,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "Fair. When did Excel last let you down with a freelancer",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 21178,
+   "name": "turn",
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Last",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 21389,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 21389,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 21749,
+   "name": "remoteOff"
+  },
+  {
+   "at": 21788,
+   "name": "remoteOff"
+  },
+  {
+   "at": 22128,
+   "name": "remoteOff"
+  },
+  {
+   "at": 22429,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 22769,
+   "name": "remoteOff"
+  },
+  {
+   "at": 22929,
+   "name": "remoteOff"
+  },
+  {
+   "at": 23028,
+   "name": "remoteOff"
+  },
+  {
+   "at": 23889,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24308,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24489,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24548,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24628,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24808,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25029,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25269,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25528,
+   "name": "remoteOff"
+  },
+  {
+   "at": 25833,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 26229,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 26239,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 26749,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27528,
+   "name": "remoteOff"
+  },
+  {
+   "at": 27829,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 27988,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28728,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28888,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29188,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29529,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29889,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 30028,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 30128,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30188,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 30310,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30689,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30808,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30988,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31109,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31269,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31489,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31833,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 33089,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Last month, we booked the same lighting freelancer for two events. And one event had no lighting tech until two hours before it started.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 33188,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 34256,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "With",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 37289,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 38971,
+   "name": "turn",
+   "id": "u6",
+   "speaker": "candidate",
+   "text": "With twelve events at once, when are you setting next year's budget",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 38972,
+   "name": "turn",
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "This month",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 39289,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 39289,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 39428,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39609,
+   "name": "remoteOff"
+  },
+  {
+   "at": 39908,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40588,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40690,
+   "name": "remoteOff"
+  },
+  {
+   "at": 40949,
+   "name": "remoteOff"
+  },
+  {
+   "at": 41233,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 42589,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 42889,
+   "name": "turn",
+   "overRep": true,
+   "id": "b7",
+   "speaker": "prospect",
+   "text": "This month. January is too late.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 44126,
+   "name": "turn",
+   "id": "u8",
+   "speaker": "candidate",
+   "text": "Then",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 45499,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 45698,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 47893,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 48041,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 49835,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 50723,
+   "name": "turn",
+   "id": "u8",
+   "speaker": "candidate",
+   "text": "Then, let's look at it before the budget is set. Can we take twenty minutes next week, Tuesday at eight thirty",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 50723,
+   "name": "turn",
+   "id": "b9",
+   "speaker": "prospect",
+   "text": "Tuesday,",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 51058,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 51089,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 51134,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51324,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51571,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51757,
+   "name": "remoteOff"
+  },
+  {
+   "at": 51893,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52440,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53275,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53409,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53492,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53951,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54476,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54648,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54994,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 56339,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 56690,
+   "name": "turn",
+   "overRep": true,
+   "id": "b9",
+   "speaker": "prospect",
+   "text": "Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 57488,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 57631,
+   "name": "turn",
+   "id": "u10",
+   "speaker": "candidate",
+   "text": "Thanks",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 57632,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 59436,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 60186,
+   "name": "turn",
+   "id": "u10",
+   "speaker": "candidate",
+   "text": "Thanks, Aylin. The invite is on its way",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 60187,
+   "name": "turn",
+   "id": "b11",
+   "speaker": "prospect",
+   "text": "Bye.",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 60488,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 60536,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 60720,
+   "name": "remoteOff"
+  },
+  {
+   "at": 61091,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 61989,
+   "name": "turn",
+   "id": "b11",
+   "speaker": "prospect",
+   "text": "Bye.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 61991,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 61991,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 61994,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 61990,
+  "buyerVersion": "2026-12-17-d9b2014b",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "engine": "live",
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 1,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 1484,
+     "what": "session.started"
+    },
+    {
+     "at": 0,
+     "what": "pickup"
+    },
+    {
+     "at": 61091,
+     "what": "closing",
+     "text": "Bye."
+    }
+   ],
+   "usage": {
+    "seconds": 59,
+    "model": "gpt-live-1.1"
+   }
+  },
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Demir. Yes?",
+    "atMs": 0,
+    "endMs": 2317,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi, Aylin, Sam's colleague from Plotline. You said to call in December. One question, then you decide if it is worth four minutes",
+    "atMs": 3717,
+    "endMs": 12317,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "We're fine with Excel.",
+    "atMs": 13117,
+    "endMs": 13717,
+    "latencyMs": 2456
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "Fair. When did Excel last let you down with a freelancer",
+    "atMs": 17517,
+    "endMs": 20917,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Last month, we booked the same lighting freelancer for two events. And one event had no lighting tech until two hours before it started.",
+    "atMs": 20917,
+    "endMs": 30517,
+    "latencyMs": 1501
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "With twelve events at once, when are you setting next year's budget",
+    "atMs": 34117,
+    "endMs": 38117,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "This month. January is too late.",
+    "atMs": 38717,
+    "endMs": 40317,
+    "latencyMs": 2455
+   },
+   {
+    "id": "u8",
+    "speaker": "candidate",
+    "text": "Then, let's look at it before the budget is set. Can we take twenty minutes next week, Tuesday at eight thirty",
+    "atMs": 43917,
+    "endMs": 50517,
+    "latencyMs": null
+   },
+   {
+    "id": "b9",
+    "speaker": "prospect",
+    "text": "Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite.",
+    "atMs": 50517,
+    "endMs": 54117,
+    "latencyMs": 1656
+   },
+   {
+    "id": "u10",
+    "speaker": "candidate",
+    "text": "Thanks, Aylin. The invite is on its way",
+    "atMs": 57517,
+    "endMs": 60117,
+    "latencyMs": null
+   },
+   {
+    "id": "b11",
+    "speaker": "prospect",
+    "text": "Bye.",
+    "atMs": 59917,
+    "endMs": 60117,
+    "latencyMs": 1539
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "aylin",
+  "mode": "live",
+  "startedAt": "2026-12-17T19:36:08.962Z",
+  "durationMs": 61990,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Demir. Yes?",
+    "atMs": 0,
+    "endMs": 2317,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi, Aylin, Sam's colleague from Plotline. You said to call in December. One question, then you decide if it is worth four minutes",
+    "atMs": 3717,
+    "endMs": 12317,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "We're fine with Excel.",
+    "atMs": 13117,
+    "endMs": 13717,
+    "latencyMs": 2456
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "Fair. When did Excel last let you down with a freelancer",
+    "atMs": 17517,
+    "endMs": 20917,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Last month, we booked the same lighting freelancer for two events. And one event had no lighting tech until two hours before it started.",
+    "atMs": 20917,
+    "endMs": 30517,
+    "latencyMs": 1501
+   },
+   {
+    "id": "u6",
+    "speaker": "candidate",
+    "text": "With twelve events at once, when are you setting next year's budget",
+    "atMs": 34117,
+    "endMs": 38117,
+    "latencyMs": null
+   },
+   {
+    "id": "b7",
+    "speaker": "prospect",
+    "text": "This month. January is too late.",
+    "atMs": 38717,
+    "endMs": 40317,
+    "latencyMs": 2455
+   },
+   {
+    "id": "u8",
+    "speaker": "candidate",
+    "text": "Then, let's look at it before the budget is set. Can we take twenty minutes next week, Tuesday at eight thirty",
+    "atMs": 43917,
+    "endMs": 50517,
+    "latencyMs": null
+   },
+   {
+    "id": "b9",
+    "speaker": "prospect",
+    "text": "Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite.",
+    "atMs": 50517,
+    "endMs": 54117,
+    "latencyMs": 1656
+   },
+   {
+    "id": "u10",
+    "speaker": "candidate",
+    "text": "Thanks, Aylin. The invite is on its way",
+    "atMs": 57517,
+    "endMs": 60117,
+    "latencyMs": null
+   },
+   {
+    "id": "b11",
+    "speaker": "prospect",
+    "text": "Bye.",
+    "atMs": 59917,
+    "endMs": 60117,
+    "latencyMs": 1539
+   }
+  ],
+  "whispers": [],
+  "notes": "test call aylin-good",
+  "disposition": {
+   "outcome": "Meeting booked",
+   "next": "Demo",
+   "date": "Tue 22",
+   "time": "08:30",
+   "who": "Aylin",
+   "stage": "Demo booked"
+  },
+  "buyerVersion": "2026-12-17-d9b2014b",
+  "endReason": "agreed",
+  "recording": {
+   "id": "aylin-mxrynsj1",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 61977
+  }
+ }
+}

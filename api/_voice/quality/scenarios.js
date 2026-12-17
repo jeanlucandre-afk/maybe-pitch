@@ -84,6 +84,30 @@
         { say: 'Okay, no problem. I will email you. Bye Tom.' },
       ],
     },
+    // Voice v2 (Luc's test): a student who thinks out loud with long pauses mid-sentence, and one who talks over the buyer.
+    'jonas-pauses': {
+      prospect: 'jonas', path: 'long pauses mid-sentence', expect: { endReason: ['agreed', 'declined', 'rep_hung_up'] },
+      log: { outcome: 'Follow-up needed', next: 'Call back', date: 'Thu 17', time: '10:00', who: 'Jonas' },
+      answers: [...common, [/keep it updated this time/i, 'You would not have to. It imports the sheet you already keep.']],
+      steps: [
+        { say: ['Hi Jonas, this is Alex from Plotline,', 'Sam\'s colleague. Do you have two minutes?'], gapMs: 1200 },
+        { say: ['So, I was wondering,', 'how do you plan who works on what today?'], gapMs: 1500 },
+        { say: ['You said mostly.', 'When did it last go wrong?'], gapMs: 1800 },
+        { say: ['Okay, and who, um,', 'who kept the old tool up to date?'], gapMs: 1400 },
+        { say: 'Can I show you and Mara on Thursday at 10?' },
+        { say: 'Great, thanks Jonas.' },
+      ],
+    },
+    'tom-interrupt': {
+      prospect: 'tom', path: 'talks over the buyer', expect: { endReason: ['agreed', 'declined', 'rep_hung_up'], bargeIn: true },
+      log: { outcome: 'Follow-up needed', next: 'Send email', date: 'Fri 18', time: '14:00', who: 'Tom' },
+      answers: [...common],
+      steps: [
+        { say: 'Hi Tom, thanks for your email. It is twenty-nine euros per person a month, with a free fourteen-day trial. How do you plan your projects today?', interrupt: 'Sorry to jump in, how many of the nine actually plan projects?', afterMs: 1500 },
+        { say: 'Thanks. Fifteen minutes on Friday at 2 to show you?' },
+        { say: 'Great, I will send the invite. Bye Tom.' },
+      ],
+    },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = { SCENARIOS };
   else root.QUALITY_SCENARIOS = SCENARIOS;

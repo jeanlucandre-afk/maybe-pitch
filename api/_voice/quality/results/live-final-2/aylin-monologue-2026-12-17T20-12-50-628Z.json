@@ -1,0 +1,507 @@
+{
+ "id": "aylin-monologue",
+ "prospect": "aylin",
+ "path": "long monologue",
+ "expect": {
+  "endReason": [
+   "monologue",
+   "declined"
+  ],
+  "agreed": false,
+  "endsSendShort": true
+ },
+ "at": "2026-12-17T20:12:50.615Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 70,
+ "rep": [
+  {
+   "text": "Hi Aylin, it is Sam's colleague from Plotline, you said to call in December.",
+   "kind": "say",
+   "t0": 3513,
+   "t1": 8769,
+   "seconds": 5.3,
+   "gapMs": 0
+  },
+  {
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies, it puts every person and every freelancer on one board, week by week, colour coded by project, and it shows overbooking in red before it ever happens, it imports your spreadsheet in about five minutes and it sends alerts to Slack whenever somebody is booked twice, and our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore, and the onboarding is really smooth, and the team behind it is fantastic, and there is a free trial for fourteen days without a credit card, and honestly I could go on for a while about all the different views and the reports and the way it handles holidays and part time staff and freelancers on hold and confirmed bookings and everything else that comes up when you are running twelve events at the same time in the busiest season of the year.",
+   "kind": "monologue",
+   "t0": 15548,
+   "t1": 79911,
+   "seconds": 64.4,
+   "gapMs": 0
+  }
+ ],
+ "events": [
+  {
+   "at": 21,
+   "name": "timerGap",
+   "ms": 2734
+  },
+  {
+   "at": 312,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d9b2014b"
+  },
+  {
+   "at": 7,
+   "name": "media"
+  },
+  {
+   "at": 17,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 18,
+   "name": "turn",
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Demir",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 236,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 236,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 518,
+   "name": "remoteOff"
+  },
+  {
+   "at": 872,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 1797,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 1836,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 1916,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2138,
+   "name": "remoteOff"
+  },
+  {
+   "at": 2371,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 3637,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 4072,
+   "name": "turn",
+   "overRep": true,
+   "id": "b1",
+   "speaker": "prospect",
+   "text": "Demir. Yes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 4771,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 5037,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 5053,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 9070,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 11165,
+   "name": "turn",
+   "id": "u2",
+   "speaker": "candidate",
+   "text": "Hi Aylin. It is Sam's colleague from Plotline. You said to call in December",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 11165,
+   "name": "turn",
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Mm-h",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 11370,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 11377,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 11716,
+   "name": "remoteOff"
+  },
+  {
+   "at": 12071,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 12671,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 12676,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 12756,
+   "name": "remoteOff"
+  },
+  {
+   "at": 12916,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13356,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13516,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13937,
+   "name": "remoteOff"
+  },
+  {
+   "at": 14272,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 16136,
+   "name": "turn",
+   "overRep": true,
+   "id": "b3",
+   "speaker": "prospect",
+   "text": "Mm-hmm. I've got four minutes. What is it?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 16236,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 17529,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "So",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 27072,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 27436,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 32536,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 32571,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 37171,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 37236,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 42036,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 42171,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 44006,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Send me",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 44196,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 44716,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44996,
+   "name": "remoteOff"
+  },
+  {
+   "at": 45196,
+   "name": "remoteOff"
+  },
+  {
+   "at": 46538,
+   "name": "turn",
+   "overRep": true,
+   "id": "b5",
+   "speaker": "prospect",
+   "text": "Send me something short.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 46538,
+   "name": "turn",
+   "id": "u4",
+   "speaker": "candidate",
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies. It puts every person and every freelancer on one board week by week, color coded by project and it shows overbooking in red before it ever happens. It imports your spreadsheet in about 5 minutes and it sends",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 46541,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 46541,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 46541,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 48359,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 46539,
+  "buyerVersion": "2026-12-17-d9b2014b",
+  "cues": {
+   "monologue": true,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "engine": "live",
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 1,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 0,
+   "phantoms": 0,
+   "bargeIns": 0,
+   "log": [
+    {
+     "at": 1302,
+     "what": "session.started"
+    },
+    {
+     "at": 0,
+     "what": "pickup"
+    },
+    {
+     "at": 45473,
+     "what": "closing",
+     "text": "Send me something short."
+    },
+    {
+     "at": 47439,
+     "what": "session.closed",
+     "reason": "close_requested"
+    }
+   ],
+   "usage": {
+    "seconds": 47,
+    "model": "gpt-live-1.1"
+   }
+  },
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Demir. Yes?",
+    "atMs": 0,
+    "endMs": 1469,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Aylin. It is Sam's colleague from Plotline. You said to call in December",
+    "atMs": 4869,
+    "endMs": 9669,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Mm-hmm. I've got four minutes. What is it?",
+    "atMs": 10869,
+    "endMs": 13469,
+    "latencyMs": 2733
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "So let me tell you all about Plotline and what we do for agencies like yours because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies. It puts every person and every freelancer on one board week by week, color coded by project and it shows overbooking in red before it ever happens. It imports your spreadsheet in about 5 minutes and it sends",
+    "atMs": 17269,
+    "endMs": 46469,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Send me something short.",
+    "atMs": 43669,
+    "endMs": 44469,
+    "latencyMs": null
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "aylin",
+  "mode": "live",
+  "startedAt": "2026-12-17T20:11:29.719Z",
+  "durationMs": 46539,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "b1",
+    "speaker": "prospect",
+    "text": "Demir. Yes?",
+    "atMs": 0,
+    "endMs": 1469,
+    "latencyMs": null
+   },
+   {
+    "id": "u2",
+    "speaker": "candidate",
+    "text": "Hi Aylin. It is Sam's colleague from Plotline. You said to call in December",
+    "atMs": 4869,
+    "endMs": 9669,
+    "latencyMs": null
+   },
+   {
+    "id": "b3",
+    "speaker": "prospect",
+    "text": "Mm-hmm. I've got four minutes. What is it?",
+    "atMs": 10869,
+    "endMs": 13469,
+    "latencyMs": 2733
+   },
+   {
+    "id": "u4",
+    "speaker": "candidate",
+    "text": "So let me tell you all about Plotline and what we do for agencies like yours because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies. It puts every person and every freelancer on one board week by week, color coded by project and it shows overbooking in red before it ever happens. It imports your spreadsheet in about 5 minutes and it sends",
+    "atMs": 17269,
+    "endMs": 46469,
+    "latencyMs": null
+   },
+   {
+    "id": "b5",
+    "speaker": "prospect",
+    "text": "Send me something short.",
+    "atMs": 43669,
+    "endMs": 44469,
+    "latencyMs": null
+   }
+  ],
+  "whispers": [],
+  "notes": "test call aylin-monologue",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Thu 17",
+   "time": "09:00",
+   "who": "Aylin",
+   "stage": "Contacted"
+  },
+  "buyerVersion": "2026-12-17-d9b2014b",
+  "endReason": "monologue",
+  "recording": {
+   "id": "aylin-mxrzwwzx",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 46527
+  }
+ }
+}

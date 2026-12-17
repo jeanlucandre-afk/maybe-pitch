@@ -1,0 +1,671 @@
+{
+ "id": "live-jonas-pauses",
+ "scenario": "jonas-pauses",
+ "model": "gpt-live-1.1",
+ "at": "2026-12-17T19:18:56.043Z",
+ "events": [
+  {
+   "at": 1258,
+   "name": "session.started"
+  },
+  {
+   "at": 2283,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 2563,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3023,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3423,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3563,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3784,
+   "name": "remoteOff"
+  },
+  {
+   "at": 12643,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 12903,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13122,
+   "name": "remoteOff"
+  },
+  {
+   "at": 13383,
+   "name": "remoteOff"
+  },
+  {
+   "at": 21843,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 22243,
+   "name": "remoteOff"
+  },
+  {
+   "at": 23424,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 23923,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24342,
+   "name": "remoteOff"
+  },
+  {
+   "at": 24522,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28123,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 28343,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28622,
+   "name": "remoteOff"
+  },
+  {
+   "at": 28943,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29544,
+   "name": "remoteOff"
+  },
+  {
+   "at": 29883,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30004,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30423,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30583,
+   "name": "remoteOff"
+  },
+  {
+   "at": 30823,
+   "name": "remoteOff"
+  },
+  {
+   "at": 31543,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 31903,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32124,
+   "name": "remoteOff"
+  },
+  {
+   "at": 32463,
+   "name": "remoteOff"
+  },
+  {
+   "at": 41722,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 42543,
+   "name": "remoteOff"
+  },
+  {
+   "at": 42983,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 44224,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44342,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44784,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 44904,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44982,
+   "name": "remoteOff"
+  },
+  {
+   "at": 45122,
+   "name": "remoteOff"
+  },
+  {
+   "at": 52682,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 52863,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53083,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53582,
+   "name": "remoteOff"
+  },
+  {
+   "at": 53844,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54582,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54704,
+   "name": "remoteOff"
+  },
+  {
+   "at": 54843,
+   "name": "remoteOff"
+  },
+  {
+   "at": 55223,
+   "name": "remoteOff"
+  },
+  {
+   "at": 56003,
+   "name": "remoteOff"
+  },
+  {
+   "at": 60483,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 60682,
+   "name": "remoteOff"
+  },
+  {
+   "at": 62797,
+   "name": "session.closed"
+  }
+ ],
+ "rep": [
+  {
+   "text": "Hi Jonas, this is Alex from Plotline, … Sam's colleague. Do you have two minutes?",
+   "kind": "say",
+   "t0": 4956,
+   "t1": 11314
+  },
+  {
+   "text": "So, I was wondering, … how do you plan who works on what today?",
+   "kind": "say",
+   "t0": 14570,
+   "t1": 19754
+  },
+  {
+   "text": "You said mostly. … When did it last go wrong?",
+   "kind": "say",
+   "t0": 23411,
+   "t1": 26915
+  },
+  {
+   "text": "Okay, and who, um, … who kept the old tool up to date?",
+   "kind": "say",
+   "t0": 33701,
+   "t1": 39725
+  },
+  {
+   "text": "Can I show you and Mara on Thursday at 10?",
+   "kind": "say",
+   "t0": 46295,
+   "t1": 49805
+  },
+  {
+   "text": "Great, thanks Jonas.",
+   "kind": "say",
+   "t0": 57111,
+   "t1": 58905
+  }
+ ],
+ "buyer": [
+  {
+   "at": 4946,
+   "text": "Kranich Studio, Jonas speaking."
+  },
+  {
+   "at": 14544,
+   "text": "Two minutes. Go."
+  },
+  {
+   "at": 23403,
+   "text": "Hmm. Google Sheets"
+  },
+  {
+   "at": 33587,
+   "text": "and Slack. Last month, two designers double booked on a pitch. We lost a weekend."
+  },
+  {
+   "at": 46287,
+   "text": "Nobody, really. Mara, our MD, wanted it, I didn't."
+  },
+  {
+   "at": 57105,
+   "text": "Thursday at 10 works. Send the invite to both of us, me and Mara."
+  },
+  {
+   "at": 61842,
+   "text": "Bye."
+  }
+ ],
+ "heard": [
+  {
+   "at": 6350,
+   "text": " Hi",
+   "startMs": 5000,
+   "endMs": 5200
+  },
+  {
+   "at": 6732,
+   "text": " Jonas",
+   "startMs": 5400,
+   "endMs": 5600
+  },
+  {
+   "at": 7583,
+   "text": ". This is",
+   "startMs": 6200,
+   "endMs": 6400
+  },
+  {
+   "at": 8205,
+   "text": " Alex",
+   "startMs": 6800,
+   "endMs": 7000
+  },
+  {
+   "at": 8368,
+   "text": " from",
+   "startMs": 7000,
+   "endMs": 7200
+  },
+  {
+   "at": 8973,
+   "text": " Plotline",
+   "startMs": 7600,
+   "endMs": 7800
+  },
+  {
+   "at": 9768,
+   "text": ", Sam's",
+   "startMs": 8400,
+   "endMs": 8600
+  },
+  {
+   "at": 10344,
+   "text": " colleague",
+   "startMs": 9000,
+   "endMs": 9200
+  },
+  {
+   "at": 10979,
+   "text": ". Do you",
+   "startMs": 9600,
+   "endMs": 9800
+  },
+  {
+   "at": 11137,
+   "text": " have",
+   "startMs": 9800,
+   "endMs": 10000
+  },
+  {
+   "at": 11535,
+   "text": " two",
+   "startMs": 10200,
+   "endMs": 10400
+  },
+  {
+   "at": 12125,
+   "text": " minutes",
+   "startMs": 10600,
+   "endMs": 10800
+  },
+  {
+   "at": 16542,
+   "text": " So",
+   "startMs": 15200,
+   "endMs": 15400
+  },
+  {
+   "at": 16990,
+   "text": ", I",
+   "startMs": 15600,
+   "endMs": 15800
+  },
+  {
+   "at": 17139,
+   "text": " was",
+   "startMs": 15800,
+   "endMs": 16000
+  },
+  {
+   "at": 17769,
+   "text": " wondering",
+   "startMs": 16400,
+   "endMs": 16600
+  },
+  {
+   "at": 18387,
+   "text": ", how do",
+   "startMs": 17000,
+   "endMs": 17200
+  },
+  {
+   "at": 18535,
+   "text": " you",
+   "startMs": 17200,
+   "endMs": 17400
+  },
+  {
+   "at": 18975,
+   "text": " plan",
+   "startMs": 17600,
+   "endMs": 17800
+  },
+  {
+   "at": 19151,
+   "text": " who",
+   "startMs": 17800,
+   "endMs": 18000
+  },
+  {
+   "at": 19576,
+   "text": " works",
+   "startMs": 18200,
+   "endMs": 18400
+  },
+  {
+   "at": 19804,
+   "text": " on",
+   "startMs": 18400,
+   "endMs": 18600
+  },
+  {
+   "at": 19957,
+   "text": " what",
+   "startMs": 18600,
+   "endMs": 18800
+  },
+  {
+   "at": 20345,
+   "text": " today",
+   "startMs": 19000,
+   "endMs": 19200
+  },
+  {
+   "at": 24942,
+   "text": " You said",
+   "startMs": 23600,
+   "endMs": 23800
+  },
+  {
+   "at": 25545,
+   "text": " mostly",
+   "startMs": 24200,
+   "endMs": 24400
+  },
+  {
+   "at": 26011,
+   "text": ", when",
+   "startMs": 24600,
+   "endMs": 24800
+  },
+  {
+   "at": 26155,
+   "text": " did it",
+   "startMs": 24800,
+   "endMs": 25000
+  },
+  {
+   "at": 26535,
+   "text": " last",
+   "startMs": 25200,
+   "endMs": 25400
+  },
+  {
+   "at": 26935,
+   "text": " go",
+   "startMs": 25600,
+   "endMs": 25800
+  },
+  {
+   "at": 27345,
+   "text": " wrong",
+   "startMs": 26000,
+   "endMs": 26200
+  },
+  {
+   "at": 35134,
+   "text": " Okay",
+   "startMs": 33800,
+   "endMs": 34000
+  },
+  {
+   "at": 36131,
+   "text": ", and",
+   "startMs": 34800,
+   "endMs": 35000
+  },
+  {
+   "at": 36738,
+   "text": " who",
+   "startMs": 35400,
+   "endMs": 35600
+  },
+  {
+   "at": 37566,
+   "text": ", um",
+   "startMs": 36200,
+   "endMs": 36400
+  },
+  {
+   "at": 38340,
+   "text": ", who",
+   "startMs": 37000,
+   "endMs": 37200
+  },
+  {
+   "at": 38786,
+   "text": " kept",
+   "startMs": 37400,
+   "endMs": 37600
+  },
+  {
+   "at": 39015,
+   "text": " the",
+   "startMs": 37600,
+   "endMs": 37800
+  },
+  {
+   "at": 39137,
+   "text": " old",
+   "startMs": 37800,
+   "endMs": 38000
+  },
+  {
+   "at": 39600,
+   "text": " tool",
+   "startMs": 38200,
+   "endMs": 38400
+  },
+  {
+   "at": 39771,
+   "text": " up",
+   "startMs": 38400,
+   "endMs": 38600
+  },
+  {
+   "at": 39937,
+   "text": " to",
+   "startMs": 38600,
+   "endMs": 38800
+  },
+  {
+   "at": 40335,
+   "text": " date",
+   "startMs": 39000,
+   "endMs": 39200
+  },
+  {
+   "at": 47792,
+   "text": " Can",
+   "startMs": 46400,
+   "endMs": 46600
+  },
+  {
+   "at": 47966,
+   "text": " I",
+   "startMs": 46600,
+   "endMs": 46800
+  },
+  {
+   "at": 48122,
+   "text": " show",
+   "startMs": 46800,
+   "endMs": 47000
+  },
+  {
+   "at": 48534,
+   "text": " you and",
+   "startMs": 47200,
+   "endMs": 47400
+  },
+  {
+   "at": 49171,
+   "text": " Mara",
+   "startMs": 47800,
+   "endMs": 48000
+  },
+  {
+   "at": 49343,
+   "text": " on",
+   "startMs": 48000,
+   "endMs": 48200
+  },
+  {
+   "at": 49979,
+   "text": " Thursday",
+   "startMs": 48600,
+   "endMs": 48800
+  },
+  {
+   "at": 50133,
+   "text": " at",
+   "startMs": 48800,
+   "endMs": 49000
+  },
+  {
+   "at": 50531,
+   "text": " ten",
+   "startMs": 49200,
+   "endMs": 49400
+  },
+  {
+   "at": 58528,
+   "text": " Great",
+   "startMs": 57200,
+   "endMs": 57400
+  },
+  {
+   "at": 59148,
+   "text": ". Thanks",
+   "startMs": 57800,
+   "endMs": 58000
+  },
+  {
+   "at": 59541,
+   "text": " Jonas",
+   "startMs": 58200,
+   "endMs": 58400
+  }
+ ],
+ "problems": [],
+ "usage": {
+  "active_seconds": 59,
+  "paused_seconds": 0,
+  "seconds": 59
+ },
+ "closed": {
+  "reason": "close_requested",
+  "usage": {
+   "active_seconds": 60,
+   "paused_seconds": 0,
+   "seconds": 60
+  }
+ },
+ "sessionId": "live_u1_EwBI8p3oNRT9SnkGzeVoKFRDcZD4Ev4C",
+ "firstSoundMs": 2283,
+ "summary": {
+  "lines": 6,
+  "p50": 1997,
+  "p90": 2877,
+  "latencies": [
+   1329,
+   2089,
+   1208,
+   1997,
+   2877,
+   1578
+  ],
+  "jumpedIn": 1,
+  "problems": [],
+  "closed": {
+   "reason": "close_requested",
+   "usage": {
+    "active_seconds": 60,
+    "paused_seconds": 0,
+    "seconds": 60
+   }
+  },
+  "firstSoundMs": 2283
+ }
+}

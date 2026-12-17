@@ -1,0 +1,1320 @@
+{
+ "id": "live-aylin-monologue",
+ "scenario": "aylin-monologue",
+ "model": "gpt-live-1.1",
+ "at": "2026-12-17T19:21:11.088Z",
+ "events": [
+  {
+   "at": 1317,
+   "name": "session.started"
+  },
+  {
+   "at": 2183,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 2443,
+   "name": "remoteOff"
+  },
+  {
+   "at": 3903,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 4204,
+   "name": "remoteOff"
+  },
+  {
+   "at": 11103,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 11144,
+   "name": "remoteOff"
+  },
+  {
+   "at": 11303,
+   "name": "remoteOff"
+  },
+  {
+   "at": 11824,
+   "name": "remoteOff"
+  },
+  {
+   "at": 11984,
+   "name": "remoteOff"
+  },
+  {
+   "at": 12744,
+   "name": "remoteOff"
+  },
+  {
+   "at": 43764,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 44244,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44524,
+   "name": "remoteOff"
+  },
+  {
+   "at": 44724,
+   "name": "remoteOff"
+  },
+  {
+   "at": 58424,
+   "name": "remoteOn",
+   "overRep": true
+  },
+  {
+   "at": 58984,
+   "name": "remoteOff"
+  },
+  {
+   "at": 59523,
+   "name": "remoteOff"
+  },
+  {
+   "at": 80124,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 80683,
+   "name": "remoteOff"
+  },
+  {
+   "at": 81224,
+   "name": "remoteOff"
+  },
+  {
+   "at": 89144,
+   "name": "remoteOn",
+   "overRep": false
+  },
+  {
+   "at": 89624,
+   "name": "remoteOff"
+  },
+  {
+   "at": 90144,
+   "name": "remoteOff"
+  },
+  {
+   "at": 92236,
+   "name": "session.closed"
+  }
+ ],
+ "rep": [
+  {
+   "text": "Hi Aylin, it is Sam's colleague from Plotline, you said to call in December.",
+   "kind": "say",
+   "t0": 3644,
+   "t1": 8901
+  },
+  {
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies, it puts every person and every freelancer on one board, week by week, colour coded by project, and it shows overbooking in red before it ever happens, it imports your spreadsheet in about five minutes and it sends alerts to Slack whenever somebody is booked twice, and our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore, and the onboarding is really smooth, and the team behind it is fantastic, and there is a free trial for fourteen days without a credit card, and honestly I could go on for a while about all the different views and the reports and the way it handles holidays and part time staff and freelancers on hold and confirmed bookings and everything else that comes up when you are running twelve events at the same time in the busiest season of the year.",
+   "kind": "say",
+   "t0": 13959,
+   "t1": 78323
+  },
+  {
+   "text": "Sorry, so, would you like a demo?",
+   "kind": "say",
+   "t0": 84099,
+   "t1": 86813
+  }
+ ],
+ "buyer": [
+  {
+   "at": 3644,
+   "text": "Demir."
+  },
+  {
+   "at": 13959,
+   "text": "Yes? I've got four minutes. What is it?"
+  },
+  {
+   "at": 82400,
+   "text": "Send me something short. Send me something short. Send me something short."
+  },
+  {
+   "at": 91324,
+   "text": "Send me something short."
+  }
+ ],
+ "heard": [
+  {
+   "at": 5022,
+   "text": " Hi",
+   "startMs": 3600,
+   "endMs": 3800
+  },
+  {
+   "at": 5384,
+   "text": " Aylin",
+   "startMs": 4000,
+   "endMs": 4200
+  },
+  {
+   "at": 6202,
+   "text": ". It is",
+   "startMs": 4800,
+   "endMs": 5000
+  },
+  {
+   "at": 6602,
+   "text": " Sam's",
+   "startMs": 5200,
+   "endMs": 5400
+  },
+  {
+   "at": 7201,
+   "text": " colleague from",
+   "startMs": 5800,
+   "endMs": 6000
+  },
+  {
+   "at": 7823,
+   "text": " Plotline",
+   "startMs": 6400,
+   "endMs": 6600
+  },
+  {
+   "at": 8437,
+   "text": ". You",
+   "startMs": 7000,
+   "endMs": 7200
+  },
+  {
+   "at": 8656,
+   "text": " said",
+   "startMs": 7200,
+   "endMs": 7400
+  },
+  {
+   "at": 8847,
+   "text": " to",
+   "startMs": 7400,
+   "endMs": 7600
+  },
+  {
+   "at": 9044,
+   "text": " call",
+   "startMs": 7600,
+   "endMs": 7800
+  },
+  {
+   "at": 9185,
+   "text": " in",
+   "startMs": 7800,
+   "endMs": 8000
+  },
+  {
+   "at": 9800,
+   "text": " December",
+   "startMs": 8400,
+   "endMs": 8600
+  },
+  {
+   "at": 15871,
+   "text": " So",
+   "startMs": 14400,
+   "endMs": 14600
+  },
+  {
+   "at": 15990,
+   "text": " let me",
+   "startMs": 14600,
+   "endMs": 14800
+  },
+  {
+   "at": 16482,
+   "text": " tell",
+   "startMs": 15000,
+   "endMs": 15200
+  },
+  {
+   "at": 16590,
+   "text": " you",
+   "startMs": 15200,
+   "endMs": 15400
+  },
+  {
+   "at": 17058,
+   "text": " all",
+   "startMs": 15600,
+   "endMs": 15800
+  },
+  {
+   "at": 17216,
+   "text": " about",
+   "startMs": 15800,
+   "endMs": 16000
+  },
+  {
+   "at": 18057,
+   "text": " Plotline",
+   "startMs": 16600,
+   "endMs": 16800
+  },
+  {
+   "at": 18282,
+   "text": " and",
+   "startMs": 16800,
+   "endMs": 17000
+  },
+  {
+   "at": 18520,
+   "text": " what",
+   "startMs": 17000,
+   "endMs": 17200
+  },
+  {
+   "at": 18659,
+   "text": " we",
+   "startMs": 17200,
+   "endMs": 17400
+  },
+  {
+   "at": 18857,
+   "text": " do",
+   "startMs": 17400,
+   "endMs": 17600
+  },
+  {
+   "at": 19012,
+   "text": " for",
+   "startMs": 17600,
+   "endMs": 17800
+  },
+  {
+   "at": 19655,
+   "text": " agencies",
+   "startMs": 18200,
+   "endMs": 18400
+  },
+  {
+   "at": 19799,
+   "text": " like",
+   "startMs": 18400,
+   "endMs": 18600
+  },
+  {
+   "at": 20204,
+   "text": " yours",
+   "startMs": 18800,
+   "endMs": 19000
+  },
+  {
+   "at": 20850,
+   "text": " because I",
+   "startMs": 19400,
+   "endMs": 19600
+  },
+  {
+   "at": 21066,
+   "text": " think",
+   "startMs": 19600,
+   "endMs": 19800
+  },
+  {
+   "at": 21195,
+   "text": " it is",
+   "startMs": 19800,
+   "endMs": 20000
+  },
+  {
+   "at": 21585,
+   "text": " really",
+   "startMs": 20200,
+   "endMs": 20400
+  },
+  {
+   "at": 22475,
+   "text": " exciting",
+   "startMs": 21000,
+   "endMs": 21200
+  },
+  {
+   "at": 22677,
+   "text": " and I",
+   "startMs": 21200,
+   "endMs": 21400
+  },
+  {
+   "at": 22866,
+   "text": " want",
+   "startMs": 21400,
+   "endMs": 21600
+  },
+  {
+   "at": 23034,
+   "text": " you to",
+   "startMs": 21600,
+   "endMs": 21800
+  },
+  {
+   "at": 23274,
+   "text": " get",
+   "startMs": 21800,
+   "endMs": 22000
+  },
+  {
+   "at": 23462,
+   "text": " the",
+   "startMs": 22000,
+   "endMs": 22200
+  },
+  {
+   "at": 23606,
+   "text": " full",
+   "startMs": 22200,
+   "endMs": 22400
+  },
+  {
+   "at": 24213,
+   "text": " picture",
+   "startMs": 22800,
+   "endMs": 23000
+  },
+  {
+   "at": 24640,
+   "text": " before",
+   "startMs": 23200,
+   "endMs": 23400
+  },
+  {
+   "at": 24810,
+   "text": " you",
+   "startMs": 23400,
+   "endMs": 23600
+  },
+  {
+   "at": 25214,
+   "text": " decide",
+   "startMs": 23800,
+   "endMs": 24000
+  },
+  {
+   "at": 25650,
+   "text": " anything",
+   "startMs": 24200,
+   "endMs": 24400
+  },
+  {
+   "at": 25848,
+   "text": " at",
+   "startMs": 24400,
+   "endMs": 24600
+  },
+  {
+   "at": 25988,
+   "text": " all",
+   "startMs": 24600,
+   "endMs": 24800
+  },
+  {
+   "at": 27274,
+   "text": ". Plotline",
+   "startMs": 25800,
+   "endMs": 26000
+  },
+  {
+   "at": 27480,
+   "text": " is a",
+   "startMs": 26000,
+   "endMs": 26200
+  },
+  {
+   "at": 27982,
+   "text": " capacity",
+   "startMs": 26600,
+   "endMs": 26800
+  },
+  {
+   "at": 28411,
+   "text": " planning",
+   "startMs": 27000,
+   "endMs": 27200
+  },
+  {
+   "at": 29019,
+   "text": " platform",
+   "startMs": 27600,
+   "endMs": 27800
+  },
+  {
+   "at": 29415,
+   "text": " for",
+   "startMs": 28000,
+   "endMs": 28200
+  },
+  {
+   "at": 29789,
+   "text": " creative",
+   "startMs": 28400,
+   "endMs": 28600
+  },
+  {
+   "at": 30473,
+   "text": " agencies",
+   "startMs": 29000,
+   "endMs": 29200
+  },
+  {
+   "at": 30661,
+   "text": " and",
+   "startMs": 29200,
+   "endMs": 29400
+  },
+  {
+   "at": 30804,
+   "text": " event",
+   "startMs": 29400,
+   "endMs": 29600
+  },
+  {
+   "at": 31603,
+   "text": " agencies",
+   "startMs": 30200,
+   "endMs": 30400
+  },
+  {
+   "at": 32037,
+   "text": ". It",
+   "startMs": 30600,
+   "endMs": 30800
+  },
+  {
+   "at": 32202,
+   "text": " puts",
+   "startMs": 30800,
+   "endMs": 31000
+  },
+  {
+   "at": 32599,
+   "text": " every",
+   "startMs": 31200,
+   "endMs": 31400
+  },
+  {
+   "at": 33013,
+   "text": " person",
+   "startMs": 31600,
+   "endMs": 31800
+  },
+  {
+   "at": 33401,
+   "text": " and",
+   "startMs": 32000,
+   "endMs": 32200
+  },
+  {
+   "at": 33783,
+   "text": " every",
+   "startMs": 32400,
+   "endMs": 32600
+  },
+  {
+   "at": 34382,
+   "text": " freelancer on",
+   "startMs": 33000,
+   "endMs": 33200
+  },
+  {
+   "at": 34789,
+   "text": " one",
+   "startMs": 33400,
+   "endMs": 33600
+  },
+  {
+   "at": 35189,
+   "text": " board",
+   "startMs": 33800,
+   "endMs": 34000
+  },
+  {
+   "at": 35646,
+   "text": ", week",
+   "startMs": 34200,
+   "endMs": 34400
+  },
+  {
+   "at": 35789,
+   "text": " by",
+   "startMs": 34400,
+   "endMs": 34600
+  },
+  {
+   "at": 36205,
+   "text": " week",
+   "startMs": 34800,
+   "endMs": 35000
+  },
+  {
+   "at": 37275,
+   "text": ", color-coded",
+   "startMs": 35800,
+   "endMs": 36000
+  },
+  {
+   "at": 37413,
+   "text": " by",
+   "startMs": 36000,
+   "endMs": 36200
+  },
+  {
+   "at": 37797,
+   "text": " project",
+   "startMs": 36400,
+   "endMs": 36600
+  },
+  {
+   "at": 38262,
+   "text": " and",
+   "startMs": 36800,
+   "endMs": 37000
+  },
+  {
+   "at": 38477,
+   "text": " it",
+   "startMs": 37000,
+   "endMs": 37200
+  },
+  {
+   "at": 38600,
+   "text": " shows",
+   "startMs": 37200,
+   "endMs": 37400
+  },
+  {
+   "at": 39237,
+   "text": " overbooking",
+   "startMs": 37800,
+   "endMs": 38000
+  },
+  {
+   "at": 39435,
+   "text": " in",
+   "startMs": 38000,
+   "endMs": 38200
+  },
+  {
+   "at": 39604,
+   "text": " red",
+   "startMs": 38200,
+   "endMs": 38400
+  },
+  {
+   "at": 40046,
+   "text": " before",
+   "startMs": 38600,
+   "endMs": 38800
+  },
+  {
+   "at": 40236,
+   "text": " it",
+   "startMs": 38800,
+   "endMs": 39000
+  },
+  {
+   "at": 40416,
+   "text": " ever",
+   "startMs": 39000,
+   "endMs": 39200
+  },
+  {
+   "at": 40990,
+   "text": " happens",
+   "startMs": 39600,
+   "endMs": 39800
+  },
+  {
+   "at": 41609,
+   "text": ". It",
+   "startMs": 40200,
+   "endMs": 40400
+  },
+  {
+   "at": 42048,
+   "text": " imports",
+   "startMs": 40600,
+   "endMs": 40800
+  },
+  {
+   "at": 42194,
+   "text": " your",
+   "startMs": 40800,
+   "endMs": 41000
+  },
+  {
+   "at": 42854,
+   "text": " spreadsheet in",
+   "startMs": 41400,
+   "endMs": 41600
+  },
+  {
+   "at": 43002,
+   "text": " about",
+   "startMs": 41600,
+   "endMs": 41800
+  },
+  {
+   "at": 43558,
+   "text": " five",
+   "startMs": 42000,
+   "endMs": 42200
+  },
+  {
+   "at": 43962,
+   "text": " minutes",
+   "startMs": 42400,
+   "endMs": 42600
+  },
+  {
+   "at": 44350,
+   "text": " and",
+   "startMs": 42800,
+   "endMs": 43000
+  },
+  {
+   "at": 44551,
+   "text": " it",
+   "startMs": 43000,
+   "endMs": 43200
+  },
+  {
+   "at": 44940,
+   "text": " sends",
+   "startMs": 43400,
+   "endMs": 43600
+  },
+  {
+   "at": 45248,
+   "text": " alerts to",
+   "startMs": 43800,
+   "endMs": 44000
+  },
+  {
+   "at": 45781,
+   "text": " Slack",
+   "startMs": 44400,
+   "endMs": 44600
+  },
+  {
+   "at": 46396,
+   "text": " whenever",
+   "startMs": 45000,
+   "endMs": 45200
+  },
+  {
+   "at": 46801,
+   "text": " somebody is",
+   "startMs": 45400,
+   "endMs": 45600
+  },
+  {
+   "at": 47188,
+   "text": " booked",
+   "startMs": 45800,
+   "endMs": 46000
+  },
+  {
+   "at": 47598,
+   "text": " twice",
+   "startMs": 46200,
+   "endMs": 46400
+  },
+  {
+   "at": 48184,
+   "text": " and our",
+   "startMs": 46800,
+   "endMs": 47000
+  },
+  {
+   "at": 48866,
+   "text": " customers",
+   "startMs": 47400,
+   "endMs": 47600
+  },
+  {
+   "at": 49053,
+   "text": " tell",
+   "startMs": 47600,
+   "endMs": 47800
+  },
+  {
+   "at": 49201,
+   "text": " us",
+   "startMs": 47800,
+   "endMs": 48000
+  },
+  {
+   "at": 49595,
+   "text": " that they",
+   "startMs": 48200,
+   "endMs": 48400
+  },
+  {
+   "at": 49999,
+   "text": " save",
+   "startMs": 48600,
+   "endMs": 48800
+  },
+  {
+   "at": 50415,
+   "text": " hours",
+   "startMs": 49000,
+   "endMs": 49200
+  },
+  {
+   "at": 50813,
+   "text": " every",
+   "startMs": 49400,
+   "endMs": 49600
+  },
+  {
+   "at": 51288,
+   "text": " single",
+   "startMs": 49800,
+   "endMs": 50000
+  },
+  {
+   "at": 51412,
+   "text": " Monday",
+   "startMs": 50000,
+   "endMs": 50200
+  },
+  {
+   "at": 51996,
+   "text": " morning",
+   "startMs": 50600,
+   "endMs": 50800
+  },
+  {
+   "at": 52386,
+   "text": " because",
+   "startMs": 51000,
+   "endMs": 51200
+  },
+  {
+   "at": 52847,
+   "text": " nobody",
+   "startMs": 51400,
+   "endMs": 51600
+  },
+  {
+   "at": 53040,
+   "text": " has",
+   "startMs": 51600,
+   "endMs": 51800
+  },
+  {
+   "at": 53274,
+   "text": " to",
+   "startMs": 51800,
+   "endMs": 52000
+  },
+  {
+   "at": 53398,
+   "text": " ask",
+   "startMs": 52000,
+   "endMs": 52200
+  },
+  {
+   "at": 53805,
+   "text": " around",
+   "startMs": 52400,
+   "endMs": 52600
+  },
+  {
+   "at": 54189,
+   "text": " anymore",
+   "startMs": 52800,
+   "endMs": 53000
+  },
+  {
+   "at": 54785,
+   "text": ". And the",
+   "startMs": 53400,
+   "endMs": 53600
+  },
+  {
+   "at": 55600,
+   "text": " onboarding is",
+   "startMs": 54200,
+   "endMs": 54400
+  },
+  {
+   "at": 55990,
+   "text": " really",
+   "startMs": 54600,
+   "endMs": 54800
+  },
+  {
+   "at": 56404,
+   "text": " smooth",
+   "startMs": 55000,
+   "endMs": 55200
+  },
+  {
+   "at": 56845,
+   "text": " and",
+   "startMs": 55400,
+   "endMs": 55600
+  },
+  {
+   "at": 57029,
+   "text": " the",
+   "startMs": 55600,
+   "endMs": 55800
+  },
+  {
+   "at": 57189,
+   "text": " team",
+   "startMs": 55800,
+   "endMs": 56000
+  },
+  {
+   "at": 57683,
+   "text": " behind",
+   "startMs": 56200,
+   "endMs": 56400
+  },
+  {
+   "at": 58042,
+   "text": " it is",
+   "startMs": 56400,
+   "endMs": 56600
+  },
+  {
+   "at": 58931,
+   "text": " fantastic",
+   "startMs": 57400,
+   "endMs": 57600
+  },
+  {
+   "at": 59363,
+   "text": " and",
+   "startMs": 57800,
+   "endMs": 58000
+  },
+  {
+   "at": 59447,
+   "text": " there is a",
+   "startMs": 58000,
+   "endMs": 58200
+  },
+  {
+   "at": 59801,
+   "text": " free",
+   "startMs": 58400,
+   "endMs": 58600
+  },
+  {
+   "at": 60207,
+   "text": " trial for",
+   "startMs": 58800,
+   "endMs": 59000
+  },
+  {
+   "at": 60785,
+   "text": " fourteen",
+   "startMs": 59400,
+   "endMs": 59600
+  },
+  {
+   "at": 61191,
+   "text": " days",
+   "startMs": 59800,
+   "endMs": 60000
+  },
+  {
+   "at": 61801,
+   "text": " without a",
+   "startMs": 60400,
+   "endMs": 60600
+  },
+  {
+   "at": 62262,
+   "text": " credit",
+   "startMs": 60800,
+   "endMs": 61000
+  },
+  {
+   "at": 62400,
+   "text": " card",
+   "startMs": 61000,
+   "endMs": 61200
+  },
+  {
+   "at": 62991,
+   "text": ". And",
+   "startMs": 61600,
+   "endMs": 61800
+  },
+  {
+   "at": 63659,
+   "text": " honestly",
+   "startMs": 62200,
+   "endMs": 62400
+  },
+  {
+   "at": 63844,
+   "text": ", I",
+   "startMs": 62400,
+   "endMs": 62600
+  },
+  {
+   "at": 64059,
+   "text": " could",
+   "startMs": 62600,
+   "endMs": 62800
+  },
+  {
+   "at": 64252,
+   "text": " go",
+   "startMs": 62800,
+   "endMs": 63000
+  },
+  {
+   "at": 64476,
+   "text": " on",
+   "startMs": 63000,
+   "endMs": 63200
+  },
+  {
+   "at": 64587,
+   "text": " for a",
+   "startMs": 63200,
+   "endMs": 63400
+  },
+  {
+   "at": 65046,
+   "text": " while",
+   "startMs": 63600,
+   "endMs": 63800
+  },
+  {
+   "at": 65203,
+   "text": " about",
+   "startMs": 63800,
+   "endMs": 64000
+  },
+  {
+   "at": 65592,
+   "text": " all the",
+   "startMs": 64200,
+   "endMs": 64400
+  },
+  {
+   "at": 66008,
+   "text": " different",
+   "startMs": 64600,
+   "endMs": 64800
+  },
+  {
+   "at": 66432,
+   "text": " views and",
+   "startMs": 65000,
+   "endMs": 65200
+  },
+  {
+   "at": 66591,
+   "text": " the",
+   "startMs": 65200,
+   "endMs": 65400
+  },
+  {
+   "at": 67249,
+   "text": " reports",
+   "startMs": 65800,
+   "endMs": 66000
+  },
+  {
+   "at": 67464,
+   "text": " and",
+   "startMs": 66000,
+   "endMs": 66200
+  },
+  {
+   "at": 67645,
+   "text": " the way",
+   "startMs": 66200,
+   "endMs": 66400
+  },
+  {
+   "at": 67781,
+   "text": " it",
+   "startMs": 66400,
+   "endMs": 66600
+  },
+  {
+   "at": 68191,
+   "text": " handles",
+   "startMs": 66800,
+   "endMs": 67000
+  },
+  {
+   "at": 68783,
+   "text": " holidays",
+   "startMs": 67400,
+   "endMs": 67600
+  },
+  {
+   "at": 69184,
+   "text": " and",
+   "startMs": 67800,
+   "endMs": 68000
+  },
+  {
+   "at": 69599,
+   "text": " part-time",
+   "startMs": 68200,
+   "endMs": 68400
+  },
+  {
+   "at": 70211,
+   "text": " staff",
+   "startMs": 68800,
+   "endMs": 69000
+  },
+  {
+   "at": 70598,
+   "text": " and",
+   "startMs": 69200,
+   "endMs": 69400
+  },
+  {
+   "at": 71254,
+   "text": " freelancers",
+   "startMs": 69800,
+   "endMs": 70000
+  },
+  {
+   "at": 71399,
+   "text": " on",
+   "startMs": 70000,
+   "endMs": 70200
+  },
+  {
+   "at": 71853,
+   "text": " hold",
+   "startMs": 70400,
+   "endMs": 70600
+  },
+  {
+   "at": 71993,
+   "text": " and",
+   "startMs": 70600,
+   "endMs": 70800
+  },
+  {
+   "at": 72588,
+   "text": " confirmed",
+   "startMs": 71200,
+   "endMs": 71400
+  },
+  {
+   "at": 73067,
+   "text": " bookings",
+   "startMs": 71600,
+   "endMs": 71800
+  },
+  {
+   "at": 73220,
+   "text": " and",
+   "startMs": 71800,
+   "endMs": 72000
+  },
+  {
+   "at": 73850,
+   "text": " everything",
+   "startMs": 72400,
+   "endMs": 72600
+  },
+  {
+   "at": 74045,
+   "text": " else",
+   "startMs": 72600,
+   "endMs": 72800
+  },
+  {
+   "at": 74253,
+   "text": " that",
+   "startMs": 72800,
+   "endMs": 73000
+  },
+  {
+   "at": 74439,
+   "text": " comes",
+   "startMs": 73000,
+   "endMs": 73200
+  },
+  {
+   "at": 74584,
+   "text": " up",
+   "startMs": 73200,
+   "endMs": 73400
+  },
+  {
+   "at": 75053,
+   "text": " when",
+   "startMs": 73600,
+   "endMs": 73800
+  },
+  {
+   "at": 75199,
+   "text": " you are",
+   "startMs": 73800,
+   "endMs": 74000
+  },
+  {
+   "at": 75613,
+   "text": " running",
+   "startMs": 74200,
+   "endMs": 74400
+  },
+  {
+   "at": 76037,
+   "text": " twelve",
+   "startMs": 74600,
+   "endMs": 74800
+  },
+  {
+   "at": 76275,
+   "text": " events",
+   "startMs": 74800,
+   "endMs": 75000
+  },
+  {
+   "at": 76396,
+   "text": " at the",
+   "startMs": 75000,
+   "endMs": 75200
+  },
+  {
+   "at": 76795,
+   "text": " same",
+   "startMs": 75400,
+   "endMs": 75600
+  },
+  {
+   "at": 77236,
+   "text": " time",
+   "startMs": 75800,
+   "endMs": 76000
+  },
+  {
+   "at": 77436,
+   "text": " in",
+   "startMs": 76000,
+   "endMs": 76200
+  },
+  {
+   "at": 77612,
+   "text": " the",
+   "startMs": 76200,
+   "endMs": 76400
+  },
+  {
+   "at": 78023,
+   "text": " busiest",
+   "startMs": 76600,
+   "endMs": 76800
+  },
+  {
+   "at": 78436,
+   "text": " season of",
+   "startMs": 77000,
+   "endMs": 77200
+  },
+  {
+   "at": 78636,
+   "text": " the",
+   "startMs": 77200,
+   "endMs": 77400
+  },
+  {
+   "at": 78991,
+   "text": " year",
+   "startMs": 77600,
+   "endMs": 77800
+  },
+  {
+   "at": 85993,
+   "text": " Sorry",
+   "startMs": 84600,
+   "endMs": 84800
+  },
+  {
+   "at": 86382,
+   "text": ", so",
+   "startMs": 85000,
+   "endMs": 85200
+  },
+  {
+   "at": 86860,
+   "text": " would you",
+   "startMs": 85400,
+   "endMs": 85600
+  },
+  {
+   "at": 86992,
+   "text": " like a",
+   "startMs": 85600,
+   "endMs": 85800
+  },
+  {
+   "at": 87589,
+   "text": " demo",
+   "startMs": 86200,
+   "endMs": 86400
+  }
+ ],
+ "problems": [],
+ "usage": {
+  "active_seconds": 89,
+  "paused_seconds": 0,
+  "seconds": 89
+ },
+ "closed": {
+  "reason": "close_requested",
+  "usage": {
+   "active_seconds": 90,
+   "paused_seconds": 0,
+   "seconds": 90
+  }
+ },
+ "sessionId": "live_u1_EwBKJp3oMU6PDnMoFrnAXpvKzlfz1LmG",
+ "firstSoundMs": 2183,
+ "summary": {
+  "lines": 3,
+  "p50": 2202,
+  "p90": 2331,
+  "latencies": [
+   2202,
+   1801,
+   2331
+  ],
+  "jumpedIn": 3,
+  "problems": [],
+  "closed": {
+   "reason": "close_requested",
+   "usage": {
+    "active_seconds": 90,
+    "paused_seconds": 0,
+    "seconds": 90
+   }
+  },
+  "firstSoundMs": 2183
+ }
+}
