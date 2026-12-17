@@ -22,7 +22,9 @@ estudiante al primer sonido del comprador **tal como suena** en el ordenador.
   literal y el cuelgue. Más el silencio («Hello? Still there?» y despedida) y el eco.
 - Una **revisión independiente** del motor nuevo encontró 8 fallos; todos arreglados con su prueba, y la ronda final con el
   motor definitivo (7 llamadas) sale correcta (§2, «Ronda final»).
-- **Gasto de esta ronda v2: ≈ 4,0 $** (tope 5 $). GPT-Live cuesta por minuto (0,05 $/min) y sale más barato que Realtime por llamada.
+- **Altavoces del portátil** (como probó Luc): los dos motores miden el eco en cada llamada y no mandan al comprador su propia
+  voz; con eco fuerte, GPT-Live pasa de frases cortadas y preguntas sin contestar a llamadas correctas (§2b).
+- **Gasto de esta ronda v2: ≈ 4,5 $** (tope 5 $). GPT-Live cuesta por minuto (0,05 $/min) y sale más barato que Realtime por llamada.
 
 ## 2. Antes / después
 
@@ -70,6 +72,31 @@ Por llamada, con GPT-Live (pantalla real, `node api/_voice/quality/analyze.js ap
 | tom-interrupt | 1,73 / 1,80 s | ✅ agreed, cuelga él | se calla en 0,46 s al interrumpirle |
 | tom-good | 1,80 / 2,53 s | ✅ agreed, pero no colgó | dijo el «sí» después de que el comercial simulado se despidiera, y nadie dijo adiós: arreglado después (tras un acuerdo, el silencio pide solo la despedida y cuelga; con prueba, no visto aún en llamada real) |
 
+## 2b. Altavoces del portátil (Luc probó sin cascos)
+
+Simulación: el audio del comprador vuelve al micrófono atenuado (15 % y 40 %) y con 60 ms de retraso, **sin** la cancelación
+de eco de Chrome (peor caso: con Chrome el eco real es menor, pero no cero, sobre todo con el volumen alto).
+`?echo=0.4&echodelay=60` en el banco de pruebas.
+
+**Qué hace ahora cada motor con altavoces** (`echoCancellation`, `noiseSuppression` y `autoGainControl` siguen activos):
+- Mide en cada llamada cuánto del comprador vuelve al micrófono (mientras habla solo el comprador; el saludo basta).
+- Lo que suena mientras habla el comprador **no cuenta como turno del estudiante ni se le envía**, salvo una interrupción
+  clara: voz del estudiante durante 0,3 s y por encima de su propio eco (2 × el 80 % de los picos de eco).
+- GPT-Live: este «modo altavoz» solo se activa si detecta eco en esa llamada; con cascos sigue en dúplex completo, como en
+  las 8/8 medidas. `?duplex=1` lo desactiva.
+
+| Eco 40 %, sin cancelación | Llamada normal (jonas-good) | Interrumpir (tom-interrupt) |
+|---|---|---|
+| GPT-Live sin protección (`eco40-live`) | **2 frases cortadas a medias**, «Are you an AI?» **sin respuesta**, el «sí» literal cortado («…me and»); la pantalla marca al estudiante mientras habla el comprador | balbucea («adds - it adds up») y corta una frase |
+| **GPT-Live con protección** (`eco40-live-altavoz`, `-2`) | contesta a todo, «sí» literal entero, acepta y cuelga (2/2 rondas); en la 1.ª versión del umbral quedó 1 frase cortada, en la 2.ª ninguna | acepta y cuelga (2/2); se calla al interrumpirle |
+| Realtime v2 con protección (`eco40-realtime-proteccion`) | – | **0 falsas interrupciones**, se calla en 0,72 s, acepta y cuelga |
+| Con cascos (sin eco) y la protección puesta (`live-sin-eco-con-proteccion`) | 2/2 correctas, p50 1,40 s | jonas-pauses: no se mete en ninguna pausa, p50 1,85 s |
+
+Con el 15 % de eco GPT-Live ya funcionaba bien sin protección (`live-eco`). Realtime v1, lo que probó Luc, cerraba el micrófono
+mientras hablaba el comprador y lo reabría cuando el servidor decía «terminé», no cuando callaban los altavoces: con altavoces,
+el final de la voz del comprador podía entrar como turno del estudiante, y lo que Luc decía encima se perdía (b y c).
+Esto último es la explicación más probable, no está comprobado con las llamadas de Luc.
+
 ## 3. Las hipótesis, en el orden pedido
 
 1. **Eco.** Sí era un riesgo en Realtime: el micrófono se reabría cuando el servidor decía «terminé de enviar», no cuando los
@@ -100,7 +127,7 @@ Por llamada, con GPT-Live (pantalla real, `node api/_voice/quality/analyze.js ap
 | Colgar | GPT-Live no tiene herramienta para colgar: la página cuelga cuando el comprador ha dicho su despedida o su frase de cierre y se ha callado (≈ 1,3 s) |
 | Voces GPT-Live | Jonas `cinder`, Aylin `marin`, Tom `meridian` (masculinas para ellos, como en Realtime). **No elegidas de oído**: Boris puede probar otras con `?livevoice=stone` (solo fuera de producción) y fijarlas con `OPENAI_LIVE_VOICE_JONAS|AYLIN|TOM` |
 | `call:ended` | Igual que antes (mismos campos); `buyerVersion` cambia porque el motor y la voz forman parte de la versión |
-| Pruebas sin red | `node --test api/_voice/live.test.js` (29), `buyers.test.js` (94), `mara.test.js` (139), `quality.test.js` (5): todas en verde |
+| Pruebas sin red | `node --test api/_voice/live.test.js` (31), `buyers.test.js` (95), `mara.test.js` (139), `quality.test.js` (5): todas en verde |
 
 **Variables de entorno**: ninguna nueva obligatoria. Opcionales: `OPENAI_LIVE_MODEL`, `OPENAI_LIVE_VOICE_JONAS|AYLIN|TOM`.
 La función nueva `api/live-session.js` tiene que estar desplegada (va en el mismo push).
@@ -132,16 +159,18 @@ La función nueva `api/live-session.js` tiene que estar desplegada (va en el mis
 
 ## 6. Gasto
 
-v2 (esta noche): ≈ 4,0 $ — Realtime ≈ 2,1 $ (24 llamadas: casos de Luc, `minimal`, `low`), GPT-Live ≈ 1,8 $ (34 llamadas:
-sonda, pantalla, silencio, eco, confirmación, pruebas de prompt, ronda final), voz sintética ≈ 0,1 $. Tope 5 $. El exacto, en el
+v2 (esta noche): ≈ 4,5 $ — Realtime ≈ 2,2 $ (25 llamadas: casos de Luc, `minimal`, `low`, eco), GPT-Live ≈ 2,2 $ (42 llamadas:
+sonda, pantalla, silencio, eco, confirmación, pruebas de prompt, ronda final, altavoces), voz sintética ≈ 0,1 $. Tope 5 $. El exacto, en el
 panel de uso de OpenAI.
 
 ## 7. Para Luc (13:00 y 15:00)
 
-1. **Cascos con micrófono** (mejor con cable o USB) y **Chrome** actualizado. GPT-Live aguantó el eco en la prueba, pero los
-   cascos lo quitan del todo y la sala no se cuela.
+1. **Para la presentación, cascos con micrófono** (mejor con cable o USB) y **Chrome** actualizado. Con los altavoces del
+   portátil ahora también funciona (el motor detecta el eco y no se lo manda al comprador), pero los cascos lo quitan del todo
+   y la sala no se cuela. Si no hay cascos: volumen moderado y el portátil delante, no a un lado.
 2. **Red**: la del sitio y, de reserva, el móvil compartiendo datos.
-3. Habla normal. **Puedes hacer pausas** para pensar: espera. **Puedes interrumpirle**: se calla y te escucha.
+3. Habla normal. **Puedes hacer pausas** para pensar: espera. **Puedes interrumpirle**: se calla y te escucha (con altavoces,
+   interrúmpele con voz clara: lo primero que digas encima, unos 0,3 s, no le llega).
 4. La pestaña de la llamada, **delante** (no cambies de pestaña durante la llamada).
 5. Si algo va raro: cuelga y vuelve a marcar. Si GPT-Live fallara entero, la llamada pasa sola a Realtime; para forzarlo, añade
    `?engine=realtime` a la dirección (antes del `#`). Plan B sin voz: `?voice=off`.

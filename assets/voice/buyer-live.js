@@ -19,6 +19,7 @@
   const params = new URLSearchParams(location.search);
   const ENGINE = (params.get('engine') || ENGINE_DEFAULT).toLowerCase() === 'live' ? 'live' : 'realtime';
   const DEBUG = params.has('voicedebug');
+  const SPEAKER_SAFE = params.get('duplex') !== '1';
 
   const REQUEST_MS = 10000, CONNECT_MS = 12000, LINK_GRACE_MS = 6000, RETRY_MS = 600, OPENING_GIVE_UP_MS = 12000, MIC_PROMPT_MS = 700;
   const TICK_MS = 50, HOLD_NOTICE_MS = 8000, MIN_AFTER_RETRY_MS = 60000;
@@ -27,6 +28,14 @@
   const REMOTE_ON = 0.025, MIC_MIN = 0.006, HANG_MS = 400, ONSET_QUIET_MS = 300;
   // A line is over when its speaker has been quiet and sent no words for this long, or when the other one starts a line.
   const TURN_IDLE_MS = 2500, SPLIT_GAP_MS = 900;
+  // Laptop speakers (Luc's test, 17 Dec): the buyer comes back into the microphone. GPT-Live then hears itself and cuts its own
+  // lines short (measured with 40 % echo: "…team lost", "…me and", a question left unanswered). So, by default, while the
+  // buyer is audible the microphone is sent only when the student has the floor: they were already talking, or they talk
+  // over the buyer clearly (BARGE_MS of voice above the room and above the buyer's own echo). ?duplex=1: always sent.
+  // The echo is learnt in each call: how much of the buyer's level comes back into the microphone while only the buyer talks.
+  // The bar sits ECHO_MARGIN times above 80 % of the echo's own peaks (a median let 2 echo peaks through at 40 % echo, 17 Dec).
+  // The gate only works when this call has an echo (ECHO_GATE): with a headset the line stays full duplex, as measured 8/8.
+  const REOPEN_MS = 250, BARGE_MS = 300, ECHO_MARGIN = 2, ECHO_PCT = 0.8, ECHO_START = 0.6, ECHO_MIN_SAMPLES = 15, ECHO_GATE = 0.08;
   // Hang up: the buyer's goodbye or ending sentence has been said, no words for HANGUP_WORDS_MS and the speakers quiet for HANGUP_QUIET_MS.
   const HANGUP_WORDS_MS = 900, HANGUP_QUIET_MS = 1300, HANGUP_MAX_MS = 15000;
   const MONOLOGUE_GAP_MS = 1500; // a student "talking without a break": no pause longer than this
@@ -188,6 +197,8 @@
     return Math.sqrt(sum / data.length);
   }
   const orb = x => Math.max(0, Math.min(1, (x - 0.012) * 7));
+  const percentile = (list, q) => { if (!list.length) return 0; const s = list.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+  const median = list => percentile(list, 0.5);
   function listen(link, stream, size) {
     if (!link.ctx) return {};
     try {
@@ -200,7 +211,10 @@
   function updateMic(c) {
     const track = c.link && c.link.track;
     if (!track) return;
-    track.enabled = c.phase === 'live' && c.everLive && !c.muted && !c.held && !c.hangingUp && (!c.manual || c.talking); // as on Realtime: nobody hears you before the pick-up
+    const listening = c.phase === 'live' && c.everLive && !c.muted && !c.held && !c.hangingUp && (!c.manual || c.talking); // nobody hears you before the pick-up
+    const buyerAudible = now() - (c.buyerAt || -1e9) < REOPEN_MS;
+    const gate = SPEAKER_SAFE && !c.manual && (c.coupling == null ? ECHO_START : c.coupling) > ECHO_GATE; // speakers heard in this call
+    track.enabled = listening && (!gate || !buyerAudible || c.floor);
   }
   function refreshMode(c) {
     if (c.ended) return;
@@ -214,6 +228,8 @@
     const t = now();
     if (link.ctx && link.ctx.state === 'running') {
       const remote = c.held ? 0 : level(link.remoteAnalyser, link.remoteData);
+      c.remoteHist.push(remote);
+      if (c.remoteHist.length > 4) c.remoteHist.shift(); // the echo arrives a little late: the last 200 ms of the buyer
       if (remote > REMOTE_ON) {
         if (!c.buyerOn && t - (c.buyerOffAt || 0) > ONSET_QUIET_MS) onBuyerSound(c, t);
         c.buyerAt = t;
@@ -221,18 +237,33 @@
       const wasBuyer = c.buyerOn;
       c.buyerOn = t - (c.buyerAt || -1e9) < HANG_MS;
       if (wasBuyer && !c.buyerOn) c.buyerOffAt = c.buyerAt;
-      const enabled = link.track && link.track.enabled;
-      const mic = enabled ? level(link.micAnalyser, link.micData) : 0;
-      if (enabled && !c.studentOn && !c.buyerOn) { c.noise.push(mic); if (c.noise.length > 200) c.noise.shift(); }
-      const sorted = c.noise.slice().sort((a, b) => a - b);
-      const room = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
-      if (enabled && mic > Math.max(MIC_MIN, room * 2.5)) {
+      // the student, heard on a copy of the microphone that is never muted by the gate
+      const listening = c.everLive && !c.muted && !c.held && !c.hangingUp && (!c.manual || c.talking);
+      const mic = listening ? level(link.voiceAnalyser, link.voiceData) : 0;
+      if (listening && !c.studentOn && !c.buyerOn) { c.noise.push(mic); if (c.noise.length > 200) c.noise.shift(); }
+      const room = median(c.noise);
+      const buyerNow = Math.max(...c.remoteHist);
+      // learnt whenever the buyer is audible and the student does not have the floor (a short try at interrupting barely moves the median)
+      if (listening && remote > REMOTE_ON && !c.floor) { c.echo.push(Math.max(0, mic - room) / buyerNow); if (c.echo.length > 200) c.echo.shift(); }
+      const coupling = c.echo.length >= ECHO_MIN_SAMPLES ? percentile(c.echo, ECHO_PCT) : ECHO_START;
+      c.coupling = coupling;
+      const voice = listening && mic > Math.max(MIC_MIN, room * 2.5, coupling * buyerNow * ECHO_MARGIN);
+      if (voice) {
         if (!c.studentOn) onStudentSound(c, t);
         c.studentAt = t;
       }
       const wasStudent = c.studentOn;
       c.studentOn = t - (c.studentAt || -1e9) < HANG_MS;
       if (wasStudent && !c.studentOn) c.studentOffAt = c.studentAt;
+      // the floor: the student started while the buyer was quiet, or talked over the buyer clearly for BARGE_MS
+      const buyerAudible = t - (c.buyerAt || -1e9) < REOPEN_MS;
+      c.bargeRun = voice ? (c.bargeRun || 0) + TICK_MS : Math.max(0, (c.bargeRun || 0) - TICK_MS);
+      if (!c.floor && c.studentOn && (!buyerAudible || c.bargeRun >= BARGE_MS)) {
+        c.floor = true;
+        if (buyerAudible) { c.quality.bargeIns += 1; note(c, 'bargeIn'); }
+      }
+      if (!c.studentOn) c.floor = false;
+      updateMic(c);
       if (c.buyerOn || c.studentOn) c.lastActivity = t;
       if (c.buyerOn && c.studentOn && !c.overlapping) { c.overlapping = true; c.quality.overlaps += 1; }
       if (!(c.buyerOn && c.studentOn)) c.overlapping = false;
@@ -285,7 +316,6 @@
     }
   }
   function onStudentSound(c, t) {
-    if (c.buyerOn) { c.quality.bargeIns += 1; note(c, 'overBuyer'); }
     if (!c.studentStreakStart || t - (c.studentAt || 0) > MONOLOGUE_GAP_MS) { c.studentStreakStart = t; c.cutInSent = false; }
     c.silenceNudged = c.silenceEnding = false;
   }
@@ -370,6 +400,7 @@
     clearInterval(link.ticker);
     if (link.track) link.track.onended = null;
     if (link.stream) link.stream.getTracks().forEach(track => track.stop());
+    if (link.probe && link.probe !== link.stream) link.probe.getTracks().forEach(track => track.stop());
     if (link.audio) { link.audio.pause(); link.audio.srcObject = null; }
     if (link.ctx) link.ctx.close().catch(() => {});
   }
@@ -408,6 +439,11 @@
       const mic = listen(link, stream, 2048);
       link.micAnalyser = mic.analyser;
       link.micData = mic.data;
+      link.probe = stream.clone ? stream.clone() : stream; // a copy the gate never mutes: the student is heard over the buyer
+      if (link.probe !== stream) link.probe.getAudioTracks().forEach(track => { track.enabled = true; }); // a clone copies the muted state
+      const voice = listen(link, link.probe, 4096); // about 85 ms a look: steadier than single syllables
+      link.voiceAnalyser = voice.analyser;
+      link.voiceData = voice.data;
 
       const pc = link.pc = new RTCPeerConnection();
       link.audio = new Audio();
@@ -596,6 +632,8 @@
     if (c.inTurn) closeTurn(c, c.inTurn);
     const seconds = Object.values(c.usageSeconds).reduce((a, b) => a + b, 0);
     c.quality.usage = { seconds, model: 'gpt-live-1.1' };
+    c.quality.echo = Math.round((c.coupling || 0) * 1000) / 1000; // how much of the buyer came back into the microphone
+    c.quality.speakerGate = (c.coupling || 0) > ECHO_GATE;
     const all = c.latencies.slice().sort((a, b) => a - b);
     if (all.length) console.info(`[voice-live] reply latency p50 ${all[Math.floor(all.length / 2)]} ms · p90 ${all[Math.min(all.length - 1, Math.floor(all.length * 0.9))]} ms · ${all.length} replies`);
     emit(c, 'ended', {
@@ -617,6 +655,7 @@
       turns: [], seq: 0, outTurn: null, inTurn: null, pendingLatency: null, latencies: [],
       phase: 'connecting', mode: 'idle', link: null, links: 0, everLive: false, autoRetried: false,
       buyerOn: false, studentOn: false, buyerAt: 0, studentAt: 0, buyerOffAt: 0, studentOffAt: 0, noise: [],
+      remoteHist: [], echo: [], coupling: ECHO_START, floor: false, bargeRun: 0,
       studentStreakStart: 0, cutInSent: false, cutIns: 0, overlapping: false,
       muted: !!opts.muted, held: false, manual: params.get('ptt') === '1', talking: false,
       lastActivity: now(), silenceNudged: false, silenceEnding: false, timeUp: false, wrapPending: false, monologueEnding: false,

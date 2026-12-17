@@ -40,11 +40,12 @@ function fakeClock() {
   };
 }
 
-function page({ search = '?engine=live', session = { status: 200, body: { sdp: 'answer-sdp', buyerVersion: '2026-12-17-live0001' } }, mic = 'ok', withRealtime = false } = {}) {
+function page({ search = '?engine=live', session = { status: 200, body: { sdp: 'answer-sdp', buyerVersion: '2026-12-17-live0001' } }, mic = 'ok', withRealtime = false, echo = 0 } = {}) {
   const clock = fakeClock();
   const fetches = [], sent = [], warnings = [];
-  const state = { pcs: [], channels: [], micLevel: 0, remoteLevel: 0 };
+  const state = { pcs: [], channels: [], micLevel: 0, remoteLevel: 0, echo };
   const track = { enabled: true, stop() { this.stopped = true; } };
+  const probe = { enabled: true, stop() {} };
   class FakeChannel {
     constructor() { this.readyState = 'connecting'; state.channels.push(this); }
     send(text) { if (this.readyState !== 'open') throw new Error('closed'); sent.push(JSON.parse(text)); }
@@ -69,9 +70,10 @@ function page({ search = '?engine=live', session = { status: 200, body: { sdp: '
     setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
     RTCPeerConnection: FakePC, Audio: FakeAudio,
-    // the microphone reads 0 while its track is disabled, as in a browser
-    AudioContext: class { constructor() { this.state = 'running'; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { const a = { fftSize: 0, src: null, getFloatTimeDomainData: (arr) => arr.fill(a.src === 'remote' ? state.remoteLevel : track.enabled ? state.micLevel : 0) }; return a; } createMediaStreamSource(stream) { return { connect(an) { an.src = stream.kind; } }; } },
-    navigator: { mediaDevices: { getUserMedia: async () => { if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); return { kind: 'mic', getAudioTracks: () => [track], getTracks: () => [track] }; } } },
+    // the microphone reads 0 while its track is disabled, as in a browser; its copy (clone) is never disabled by the engine.
+    // With echo (state.echo), what the speakers play comes back into the microphone at that share.
+    AudioContext: class { constructor() { this.state = 'running'; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createAnalyser() { const heard = () => state.micLevel + (state.echo || 0) * state.remoteLevel; const a = { fftSize: 0, src: null, getFloatTimeDomainData: (arr) => arr.fill(a.src === 'remote' ? state.remoteLevel : a.src === 'probe' ? (probe.enabled ? heard() : 0) : track.enabled ? heard() : 0) }; return a; } createMediaStreamSource(stream) { return { connect(an) { an.src = stream.kind; } }; } },
+    navigator: { mediaDevices: { getUserMedia: async () => { if (mic !== 'ok') throw Object.assign(new Error(mic), { name: mic }); probe.enabled = track.enabled; return { kind: 'mic', getAudioTracks: () => [track], getTracks: () => [track], clone: () => ({ kind: 'probe', getAudioTracks: () => [probe], getTracks: () => [probe] }) }; } } },
     fetch: async (url, init) => {
       fetches.push({ url, body: init && init.body ? JSON.parse(init.body) : null });
       if (String(url).startsWith('/api/live-session') && session === 'hang') return new Promise((_, no) => init.signal.addEventListener('abort', () => no(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
@@ -127,7 +129,13 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.equal(p.of('pickup').length, 1);
     assert.equal(p.of('pickup')[0][0].buyerVersion, '2026-12-17-live0001');
     assert.equal(p.of('media').length, 1, 'the streams for the recording');
-    assert.ok(p.track.enabled, 'full duplex: the microphone is open');
+    assert.equal(p.track.enabled, false, 'not sent during the opening, before the echo is known');
+    p.state.remoteLevel = 0;
+    await p.clock.advance(400);
+    assert.ok(p.track.enabled, 'sent once the buyer is quiet');
+    p.state.remoteLevel = 0.1; // no echo comes back (a headset): once that is known, full duplex
+    await p.clock.advance(1200);
+    assert.ok(p.track.enabled, 'a headset stays full duplex');
   });
 
   it('anything before the pick-up is unavailable(), so the screen plays the script', async () => {
@@ -381,6 +389,32 @@ describe('GPT-Live engine (buyer-live.js)', () => {
     assert.equal(p.track.enabled, false);
     p.state.remoteLevel = 0.1;
     await p.clock.advance(200);
+    p.state.remoteLevel = 0;
+    await p.clock.advance(400);
+    assert.equal(p.track.enabled, true);
+  });
+
+  it('laptop speakers: the buyer\'s own echo is not the student, and is not sent; a clear interruption is', async () => {
+    const { p } = await connected({ echo: 0.4 }); // the opening line already came back into the microphone: the echo is learnt
+    p.state.remoteLevel = 0.1; // the buyer talks; 0.04 of it comes back into the microphone
+    await p.server({ type: 'session.output_transcript.delta', delta: ' Last month two designers were double-booked on a pitch' });
+    await p.clock.advance(3000);
+    assert.equal(p.track.enabled, false, 'the echo is not sent');
+    assert.ok(!p.of('mode').some((m) => m[0] === 'you'), 'the screen does not show the student talking');
+    p.state.micLevel = 0.25; // the student talks over the buyer
+    await p.clock.advance(500);
+    assert.equal(p.track.enabled, true, 'a clear interruption opens the microphone');
+    assert.equal(p.of('mode').pop()[0], 'you');
+    p.state.micLevel = 0;
+    p.state.remoteLevel = 0;
+    await p.clock.advance(1000);
+    assert.equal(p.track.enabled, true);
+  });
+
+  it('?duplex=1: the microphone is sent while the buyer talks too', async () => {
+    const { p } = await connected({ search: '?engine=live&duplex=1' });
+    p.state.remoteLevel = 0.1;
+    await p.clock.advance(1000);
     assert.equal(p.track.enabled, true);
   });
 

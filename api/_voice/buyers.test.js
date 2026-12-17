@@ -582,6 +582,25 @@ describe('the buyer call engine', () => {
     assert.equal(p.track.enabled, false);
   });
 
+  it('laptop speakers: a loud echo of the buyer does not interrupt them (learnt in the call); the student talking over it does', async () => {
+    const p = page({ audio: true });
+    await connected(p, 'tom');
+    p.state.pcs.at(-1).ontrack({ streams: [{ kind: 'remote', getAudioTracks: () => [{}] }] }); // the speakers, measured
+    p.state.micLevel = 0.002;
+    await p.clock.advance(2000);
+    await p.server({ type: 'response.created', response: { id: 'r_echo' } });
+    await p.server({ type: 'response.output_item.added', response_id: 'r_echo', item: { id: 'i_echo', type: 'message' } });
+    await p.server({ type: 'output_audio_buffer.started', response_id: 'r_echo' });
+    p.state.remoteLevel = 0.1;
+    p.state.micLevel = 0.042; // 40 % of the buyer comes back: above the old bar (0.03)
+    await p.clock.advance(4000);
+    assert.ok(!p.sent.some((e) => e.type === 'output_audio_buffer.clear'), 'the echo does not stop the buyer');
+    assert.equal(p.track.enabled, false, 'and is not sent');
+    p.state.micLevel = 0.25; // the student, clearly over the buyer
+    await p.clock.advance(500);
+    assert.ok(p.sent.some((e) => e.type === 'output_audio_buffer.clear'), 'a real interruption still works');
+  });
+
   it('the microphone waits for the speakers to go quiet, but a hissing line cannot keep it shut', async () => {
     const p = page({ audio: true });
     p.start({ prospect: 'jonas' });

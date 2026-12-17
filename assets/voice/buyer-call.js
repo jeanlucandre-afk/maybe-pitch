@@ -624,16 +624,27 @@
     return Math.sqrt(sum / data.length);
   }
   // Ten times a second: is the buyer audible in the speakers, and is the student talking over them?
+  // Laptop speakers: the buyer's own voice comes back into the microphone (Luc's test, 17 Dec). How much is learnt in each
+  // call, while only the buyer talks; an interruption has to be clearly above that echo, not only above the room.
+  // The bar sits ECHO_MARGIN times above 80 % of the echo's own peaks (as in buyer-live.js).
+  const ECHO_MARGIN = 2, ECHO_PCT = 0.8, ECHO_START = 0.6, ECHO_MIN_SAMPLES = 15;
+  const pctOf = (list, q) => { if (!list.length) return 0; const s = list.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+  const medianOf = list => pctOf(list, 0.5);
   function listenRoom(c) {
     const link = c.link;
     if (!link || !link.ctx || link.ctx.state !== 'running') return;
-    if (link.remoteAnalyser && rawLevel(link.remoteAnalyser, link.remoteData) > REMOTE_ON) c.remoteAt = now();
+    const remote = link.remoteAnalyser ? rawLevel(link.remoteAnalyser, link.remoteData) : 0;
+    if (remote > REMOTE_ON) c.remoteAt = now();
+    c.remoteHist = (c.remoteHist || []).concat(remote).slice(-3); // the echo arrives a little late
     updateMic(c);
     if (!BARGE || !c.localTurns || manual || !c.agentSpeaking || c.muted || c.held || c.hangingUp || !link.voiceAnalyser) { c.bargeTicks = 0; return; }
     const level = rawLevel(link.voiceAnalyser, link.voiceData);
-    const sorted = (c.noise || []).map(x => x[1]).sort((a, b) => a - b);
-    const room = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
-    c.bargeTicks = level > Math.max(BARGE_MIN, room * 4) ? (c.bargeTicks || 0) + 1 : Math.max(0, (c.bargeTicks || 0) - 1);
+    const room = medianOf((c.noise || []).map(x => x[1]));
+    const buyerNow = Math.max(...c.remoteHist);
+    if (remote > REMOTE_ON && !c.barging) { c.echo = (c.echo || []).concat(Math.max(0, level - room) / buyerNow).slice(-200); }
+    c.coupling = c.echo && c.echo.length >= ECHO_MIN_SAMPLES ? pctOf(c.echo, ECHO_PCT) : ECHO_START;
+    const bar = Math.max(BARGE_MIN, room * 4, c.coupling * buyerNow * ECHO_MARGIN);
+    c.bargeTicks = level > bar ? (c.bargeTicks || 0) + 1 : Math.max(0, (c.bargeTicks || 0) - 1);
     if (c.bargeTicks * VOICE_TICK_MS >= BARGE_MS) bargeIn(c);
   }
   function waitLonger(c) {
@@ -1108,7 +1119,7 @@
     emit(c, 'ended', {
       turns: finalTurns(c), endedBy: c.endedBy, durationMs: c.durationMs, startedAt: c.startedAtIso, buyerVersion: c.buyerVersion || null,
       cues: { monologue: !!c.monologueEnding, cutIns: c.cutIns || 0, silence: !!c.silenceEnding, wrapAsked: !!c.timeUp },
-      quality: JSON.parse(JSON.stringify(c.quality)),
+      quality: JSON.parse(JSON.stringify(Object.assign(c.quality, { echo: Math.round((c.coupling || 0) * 1000) / 1000 }))),
     });
   }
 

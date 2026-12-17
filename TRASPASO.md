@@ -58,7 +58,10 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
   - `call.js` carga los dos motores; `vercel.json` gana `api/live-session.js` con `maxDuration` 20 (una clave, carril de B).
   - Revisión independiente del motor nuevo: 8 fallos, arreglados con prueba. Después: tras un acuerdo el silencio solo pide
     la despedida (no la frase de cierre, que B leería como «sin acuerdo»); las frases dichas a la vez no se parten.
-  - Pruebas: `live.test.js` 29, `buyers.test.js` 94, `mara.test.js` 139, `quality.test.js` 5, en verde.
+  - Altavoces (Luc probó sin cascos): los dos motores miden el eco en cada llamada; lo que suena mientras habla el comprador no
+    se le manda salvo una interrupción clara por encima del eco. GPT-Live solo lo activa si hay eco (con cascos, dúplex completo;
+    `?duplex=1` lo quita). Medido con 40 % de eco: de frases cortadas y preguntas sin contestar a llamadas correctas.
+  - Pruebas: `live.test.js` 31, `buyers.test.js` 95, `mara.test.js` 139, `quality.test.js` 5, en verde.
 
 ## Falta
 

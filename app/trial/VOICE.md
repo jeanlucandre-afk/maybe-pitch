@@ -139,6 +139,7 @@ The student types; Katrin answers in one line of text, never to the buyer. She i
 | `?noise=near` / `far` / `off` | Noise reduction for a headset / a laptop mic / none |
 | `?voicedebug` | Log every Realtime event in the console (Verbose level); the call's state in `window.__voiceCall` |
 | `?engine=live` / `?engine=realtime` | GPT-Live or OpenAI Realtime for the buyers (the default is `ENGINE_DEFAULT` in `assets/voice/buyer-live.js`). If GPT-Live cannot start, the dial goes on with Realtime by itself |
+| `?duplex=1` | GPT-Live only: always send the microphone, even when this call has speaker echo (by default, with echo, it is sent while the buyer talks only for a clear interruption) |
 | `?barge=0` | Realtime only: the student cannot interrupt the buyer (the microphone stays shut while the buyer speaks) |
 | `?endms=1000` | Realtime only: the silence that ends the student's turn (default 0.8 s, growing to 1.7 s for a student who pauses mid-thought) |
 

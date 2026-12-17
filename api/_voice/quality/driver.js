@@ -55,7 +55,14 @@
       remoteAn.fftSize = 1024;
       remoteBuf = new Float32Array(remoteAn.fftSize);
       remoteSrc.connect(remoteAn);
-      if (ECHO > 0) { echoGain = ctx.createGain(); echoGain.gain.value = ECHO; remoteSrc.connect(echoGain); echoGain.connect(dest); }
+      if (ECHO > 0) {
+        // laptop speakers: the buyer comes back into the microphone, quieter and a little late (?echodelay=, ms; 60 by default)
+        echoGain = ctx.createGain();
+        echoGain.gain.value = ECHO;
+        const delay = ctx.createDelay(1);
+        delay.delayTime.value = Number(new URLSearchParams(location.search).get('echodelay') || 60) / 1000;
+        remoteSrc.connect(delay); delay.connect(echoGain); echoGain.connect(dest);
+      }
     } catch (e) { console.warn('[quality] cannot hear the buyer', e && e.name); }
   }
   let onAir = false, quietSince = 0, lastTick = 0;
