@@ -797,7 +797,7 @@ describe('server', () => {
         const res = await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=jonas', '9.9.9.9');
         const { session } = calls[1].body;
         assert.equal(session.model, 'gpt-realtime-2.1-mini');
-        assert.deepEqual(session.reasoning, { effort: 'low' });
+        assert.deepEqual(session.reasoning, { effort: 'minimal' });
         assert.equal(session.audio.output.voice, 'verse');
         assert.notEqual(res.body.buyerVersion, before);
         assert.equal(res.body.model, 'gpt-realtime-2.1-mini');
