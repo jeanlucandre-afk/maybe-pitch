@@ -17,11 +17,14 @@ const [out, routes, widths = '1440,375', themes = 'light', base = 'http://localh
     await page.waitForTimeout(800);
     if (sim === '1') { await page.evaluate(() => window.MAYBE_HOUR && MAYBE_HOUR.simulate && MAYBE_HOUR.simulate('good', { audio: true })); await page.waitForTimeout(2500); }
     for (const r of routes.split(',')) {
-      await page.evaluate(h => { location.hash = h; }, r);
-      await page.waitForTimeout(1800);
+      const [hash, view] = r.split(':');
+      await page.evaluate(h => { location.hash = h; }, hash);
+      await page.waitForTimeout(1500);
+      if (view) { await page.click(view === 'deal' ? '[data-view="deal"][data-deal="kranich"]' : `.side [data-view="${view}"]`); await page.waitForTimeout(900); }
+      await page.waitForTimeout(300);
       await page.addStyleTag({ content: '*{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}' });
       await page.waitForTimeout(300);
-      const f = path.join(out, `${r.replace(/[^a-z0-9-]/gi, '')}-${w}-${theme}.png`);
+      const f = path.join(out, `${r.replace(':', '-').replace(/[^a-z0-9-]/gi, '')}-${w}-${theme}.png`);
       await page.screenshot({ path: f, fullPage: true });
       const over = await page.evaluate(() => { const W = document.documentElement.clientWidth; return [...document.querySelectorAll('#app *')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.right > W + 1 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5).map(e => e.className || e.tagName); });
       console.log(f, over.length ? 'OVERFLOW: ' + over.join(' | ') : '');

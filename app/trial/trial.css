@@ -291,7 +291,6 @@ body{font-size:14.5px;letter-spacing:-.005em}
 .btn{border-radius:999px;font-weight:600;box-shadow:none}
 .btn.ghost{background:var(--panel);border-color:var(--line-strong);color:var(--ink)}
 .btn.ghost:hover{background:var(--bg2)}
-.btn.ink{background:var(--ink);color:#fff}.btn.ink:hover{background:#27272a}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 :root[data-theme=dark] .chip.on{background:var(--lime);color:#0b0b0f;border-color:var(--lime)}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
@@ -312,3 +311,5 @@ body{font-size:14.5px;letter-spacing:-.005em}
 .tag.lime{background:var(--lime);color:#0b0b0f}
 .tag.ink{background:var(--ink);color:#fff}
 .pv.rule::before{background:var(--pr-rule)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.ink:hover{background:var(--ink2)}

@@ -155,3 +155,7 @@
 .onb-lvl.idle i,.onb-lvl.asking i,.onb-lvl.quiet i,.onb-lvl.denied i,.onb-lvl.none i{background:var(--line-strong)}
 .onb-lvl.ok i{background:var(--ok);transform:scaleY(.3)}
 @media (prefers-reduced-motion:reduce){.onb-lvl i{transition:none}}
+
+/* v3 (17-dic): Katrin's video sits on the MAYBE stage */
+.video{background:var(--stage-grad);border:0;isolation:isolate}
+.video::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:linear-gradient(140deg,#000,transparent 70%);mask-image:linear-gradient(140deg,#000,transparent 70%)}

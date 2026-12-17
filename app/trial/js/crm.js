@@ -435,11 +435,11 @@
     return page(`${head('Reports', 'Agencies DACH · this week')}
      <div class="cx-g2">
       <section class="panel"><div class="cx-ph">Team activity · Mon to today</div>
-       <div class="cx-leg"><span><i style="background:var(--ink)"></i>Dials</span><span><i style="background:var(--mut)"></i>Connects</span><span><i style="background:var(--line-strong)"></i>Meetings</span></div>
-       ${rows.map(([p, a, b, c]) => `<div class="cx-rrow">${pav(p, 24)}<span style="width:92px" class="cx-clip">${p === 'you' ? 'You · today' : pname(p)}</span><div class="cx-bars">${[[a, 'var(--ink)'], [b, 'var(--mut)'], [c, 'var(--line-strong)']].map(([v, col]) => `<div class="row" style="gap:6px"><i style="width:${Math.max(1, v / max * 100)}%;background:${p === 'you' && col === 'var(--ink)' ? 'var(--accent-strong)' : col}"></i><span class="mono" style="font-size:11.5px">${v}</span></div>`).join('')}</div></div>`).join('')}
+       <div class="cx-leg"><span><i style="background:var(--accent-strong)"></i>Dials</span><span><i style="background:#a78bfa"></i>Connects</span><span><i style="background:var(--good)"></i>Meetings</span></div>
+       ${rows.map(([p, a, b, c]) => `<div class="cx-rrow">${pav(p, 24)}<span style="width:92px" class="cx-clip">${p === 'you' ? 'You · today' : pname(p)}</span><div class="cx-bars">${[[a, 'var(--accent-strong)'], [b, '#a78bfa'], [c, 'var(--good)']].map(([v, col]) => `<div class="row" style="gap:6px"><i style="width:${Math.max(1, v / max * 100)}%;background:${p === 'you' && col === 'var(--accent-strong)' ? 'var(--lime-deep)' : col}"></i><span class="mono" style="font-size:11.5px">${v}</span></div>`).join('')}</div></div>`).join('')}
       </section>
       <section class="panel"><div class="cx-ph">Pipeline by stage · value / yr</div>
-       ${byS.map(([s, v]) => `<div class="cx-rrow"><span style="width:96px">${s}</span><div class="cx-bars"><div class="row" style="gap:6px"><i style="width:${Math.max(1, v / maxS * 100)}%;background:var(--ink)"></i><span class="mono" style="font-size:11.5px">${eur(v)}</span></div></div></div>`).join('')}
+       ${byS.map(([s, v]) => `<div class="cx-rrow"><span style="width:96px">${s}</span><div class="cx-bars"><div class="row" style="gap:6px"><i style="width:${Math.max(1, v / maxS * 100)}%;background:var(--accent-strong)"></i><span class="mono" style="font-size:11.5px">${eur(v)}</span></div></div></div>`).join('')}
        <div class="dim" style="font-size:12px;padding:10px 16px">Value = seats × €29 × 12. Plotline sample data.</div>
       </section>
      </div>`);

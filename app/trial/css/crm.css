@@ -221,3 +221,8 @@ section.panel .cx-task{padding-left:16px;padding-right:16px}
 .cx-qcard.next .cx-qn{background:var(--lime);color:#0b0b0f}
 .cx-li.cx-isnow{background:var(--lime-soft)}
 .cx-evbar.now{background:var(--lime-deep)}
+/* v3: the sidebar paper runs the full height of the page */
+.crm{background:linear-gradient(90deg,var(--bg2) 0 232px,transparent 232px)}
+@media(max-width:1024px){.crm{background:linear-gradient(90deg,var(--bg2) 0 64px,transparent 64px)}}
+@media(max-width:760px){.crm{background:none}}
+.side{border-right:1px solid var(--line)}

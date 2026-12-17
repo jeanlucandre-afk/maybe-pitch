@@ -157,3 +157,13 @@
   .cl-toast{left:12px;right:12px;max-width:none}
 }
 @media (prefers-reduced-motion:reduce){.cl-w{opacity:1}.cl-note{animation:none}}
+
+/* v3 (17-dic): the call happens on the MAYBE stage (website violet panel with the dot grid); captions stay white cards */
+.cl-stage{background:var(--stage-grad);position:relative;isolation:isolate}
+.cl-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:linear-gradient(140deg,#000,transparent 70%);mask-image:linear-gradient(140deg,#000,transparent 70%)}
+.cl-stage .cl-empty{color:#f5f3ff}
+.cl-stage .cl-sys{color:#f5f3ff;border-color:rgba(255,255,255,.4)}
+.cl-b.me{background:var(--lime-soft);border-color:#d9ef7a}
+.cl-notes textarea{font-family:var(--font);font-size:14px}
+.cl-ctl.on>span{background:var(--ink);color:#fff;border-color:var(--ink)}
+:root[data-theme=dark] .cl-b.me{background:#262d0a;border-color:#4d5a17}

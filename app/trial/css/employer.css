@@ -494,3 +494,4 @@ button.e-gcell:hover{border-color:var(--ink2)}
 .h-out{font-size:12.5px;font-weight:600;padding:3px 11px}
 @media(max-width:1180px){.e-cgrid3{grid-template-columns:1fr}.e-caside{position:static;order:-1}.e-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.e-chero-score{flex-direction:row;padding:10px 14px;align-self:flex-start}.e-chero-score svg{width:72px;height:72px}}
+.e-chero-score{background:var(--panel)}
