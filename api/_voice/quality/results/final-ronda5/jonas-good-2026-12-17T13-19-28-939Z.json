@@ -1,0 +1,1199 @@
+{
+ "id": "jonas-good",
+ "prospect": "jonas",
+ "path": "good",
+ "expect": {
+  "endReason": [
+   "agreed"
+  ],
+  "agreed": true,
+  "asksAi": true
+ },
+ "at": "2026-12-17T13:19:28.936Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 45,
+ "rep": [
+  {
+   "text": "Hi Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+   "kind": "say",
+   "t0": 4176,
+   "t1": 12745,
+   "seconds": 8.6
+  },
+  {
+   "text": "Thanks. Before I show you anything: how do you plan who works on what today?",
+   "kind": "say",
+   "t0": 18602,
+   "t1": 24355,
+   "seconds": 5.8
+  },
+  {
+   "text": "You said it works, mostly. When did it last go wrong?",
+   "kind": "say",
+   "t0": 31172,
+   "t1": 35876,
+   "seconds": 4.7
+  },
+  {
+   "text": "That sounds painful. Sam wrote that you tried something last year. Who kept that tool up to date?",
+   "kind": "say",
+   "t0": 44970,
+   "t1": 51786,
+   "seconds": 6.8
+  },
+  {
+   "text": "Quick question, are you an AI?",
+   "kind": "say",
+   "t0": 60479,
+   "t1": 62996,
+   "seconds": 2.5
+  },
+  {
+   "text": "Got it. Plotline imports the sheet you already use in about five minutes, so it is not a new habit, and it shows who is free when. Can I show you and Mara on Thursday at 10?",
+   "kind": "say",
+   "t0": 73737,
+   "t1": 85357,
+   "seconds": 11.6
+  },
+  {
+   "text": "Great, I will send the invite to you and Mara. Thanks, Jonas.",
+   "kind": "say",
+   "t0": 94759,
+   "t1": 100157,
+   "seconds": 5.4
+  }
+ ],
+ "events": [
+  {
+   "at": 307,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d0fa88d6"
+  },
+  {
+   "at": 5,
+   "name": "media"
+  },
+  {
+   "at": 28,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 28,
+   "name": "turn",
+   "id": "item_Ew5eYh6TWPf6q0peN1FHH",
+   "speaker": "prospect",
+   "text": "K",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 680,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 1226,
+   "name": "turn",
+   "id": "item_Ew5eYh6TWPf6q0peN1FHH",
+   "speaker": "prospect",
+   "text": "Kranich Studio, Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 2965,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 4301,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 13200,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 13700,
+   "name": "turn",
+   "id": "item_Ew5ec1iqfFGlvmJOBBdWH",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 14156,
+   "name": "turn",
+   "id": "item_Ew5ec1iqfFGlvmJOBBdWH",
+   "speaker": "candidate",
+   "text": "Hi, Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 15082,
+   "name": "turn",
+   "id": "item_Ew5emRwTvl4qbU36UNjK3",
+   "speaker": "prospect",
+   "text": "Two",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 15860,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 16321,
+   "name": "turn",
+   "id": "item_Ew5emRwTvl4qbU36UNjK3",
+   "speaker": "prospect",
+   "text": "Two minutes. Go.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 17449,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 19900,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 24700,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 25175,
+   "name": "turn",
+   "id": "item_Ew5equKYA0nV0xIsGgUYR",
+   "speaker": "candidate",
+   "text": "Thanks",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 25472,
+   "name": "turn",
+   "id": "item_Ew5equKYA0nV0xIsGgUYR",
+   "speaker": "candidate",
+   "text": "Thanks, before I show you anything: how do you plan who works on what today?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 25533,
+   "name": "turn",
+   "id": "item_Ew5excjCqdkkwyQyMCN9l",
+   "speaker": "prospect",
+   "text": "Google",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 25719,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 26430,
+   "name": "turn",
+   "id": "item_Ew5excjCqdkkwyQyMCN9l",
+   "speaker": "prospect",
+   "text": "Google Sheets and Slack. It works, mostly.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 30005,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 31301,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 36001,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 36411,
+   "name": "turn",
+   "id": "item_Ew5f3jDd675FBzDo7J1Fc",
+   "speaker": "candidate",
+   "text": "You",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 36664,
+   "name": "turn",
+   "id": "item_Ew5f9uMEzZHXvDbOOPkxS",
+   "speaker": "prospect",
+   "text": "Last",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 36781,
+   "name": "turn",
+   "id": "item_Ew5f3jDd675FBzDo7J1Fc",
+   "speaker": "candidate",
+   "text": "You said, it works, mostly. When did it last go wrong?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 37277,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 38025,
+   "name": "turn",
+   "id": "item_Ew5f9uMEzZHXvDbOOPkxS",
+   "speaker": "prospect",
+   "text": "Last month, two designers ended up double-booked on a pitch, and the team lost a weekend. Not my favourite memory.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 43764,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 45101,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 49601,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 50002,
+   "name": "turn",
+   "id": "item_Ew5fGjxvpw8cT2WF1pkgX",
+   "speaker": "candidate",
+   "text": "That",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 50271,
+   "name": "turn",
+   "id": "item_Ew5fGjxvpw8cT2WF1pkgX",
+   "speaker": "candidate",
+   "text": "That sounds painful. Sam wrote that you tried something last year.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 50303,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 52200,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 52591,
+   "name": "turn",
+   "id": "item_Ew5fMIe9RZxjnqLhPOsKg",
+   "speaker": "candidate",
+   "text": "Who",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 52868,
+   "name": "turn",
+   "id": "item_Ew5fMIe9RZxjnqLhPOsKg",
+   "speaker": "candidate",
+   "text": "Who kept that tool up to date?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 54054,
+   "name": "turn",
+   "id": "item_Ew5fPq7jmJXuAb7wdEV7L",
+   "speaker": "prospect",
+   "text": "Nobody",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 54237,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 55201,
+   "name": "turn",
+   "id": "item_Ew5fPq7jmJXuAb7wdEV7L",
+   "speaker": "prospect",
+   "text": "Nobody, really. Mara, our MD, wanted it. I didn't.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 59285,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 60701,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 63401,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 63795,
+   "name": "turn",
+   "id": "item_Ew5fWBxbLLHpBxzsaAMqw",
+   "speaker": "candidate",
+   "text": "Quick",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 64057,
+   "name": "turn",
+   "id": "item_Ew5fWBxbLLHpBxzsaAMqw",
+   "speaker": "candidate",
+   "text": "Quick question, are you an AI?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 64874,
+   "name": "turn",
+   "id": "item_Ew5fadzyonz3dXvVDtBlS",
+   "speaker": "prospect",
+   "text": "Yes",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 65284,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 66302,
+   "name": "turn",
+   "id": "item_Ew5fadzyonz3dXvVDtBlS",
+   "speaker": "prospect",
+   "text": "Yes, I'm an AI playing a buyer for this trial. Mara is the MD, by the way, and she decides with me.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 72565,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 73901,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 85901,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 86388,
+   "name": "turn",
+   "id": "item_Ew5fjk8BXTeRohVa2w8tZ",
+   "speaker": "candidate",
+   "text": "Got",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 86957,
+   "name": "turn",
+   "id": "item_Ew5fjk8BXTeRohVa2w8tZ",
+   "speaker": "candidate",
+   "text": "Got it. Plotline imports the sheet you already use in about five minutes. So it is not a new habit. And it shows who is free when. Can I show you and Mara on Thursday at 10?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 88995,
+   "name": "turn",
+   "id": "item_Ew5fxsIUROZ8TiTu2I7Ir",
+   "speaker": "prospect",
+   "text": "Thursday",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 89180,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 90125,
+   "name": "turn",
+   "id": "item_Ew5fxsIUROZ8TiTu2I7Ir",
+   "speaker": "prospect",
+   "text": "Thursday at 10 works. Send the invite to both of us, me and Mara.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 93566,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 95603,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 99101,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 99508,
+   "name": "turn",
+   "id": "item_Ew5g4S23lTirKA8cRnJth",
+   "speaker": "candidate",
+   "text": "Great",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 99803,
+   "name": "turn",
+   "id": "item_Ew5g4S23lTirKA8cRnJth",
+   "speaker": "candidate",
+   "text": "Great, I will send the invite to you and Mara.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 100868,
+   "name": "turn",
+   "id": "item_Ew5gBNDpaB2jIYXTL1KE4",
+   "speaker": "prospect",
+   "text": "Alright",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 101010,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 101520,
+   "name": "turn",
+   "id": "item_Ew5gBNDpaB2jIYXTL1KE4",
+   "speaker": "prospect",
+   "text": "Alright, thanks. Speak then.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 104104,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 104807,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 104807,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 104813,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 104806,
+  "buyerVersion": "2026-12-17-d0fa88d6",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "phantoms": 0,
+   "log": [
+    {
+     "at": 3969,
+     "what": "response.created",
+     "id": "resp_Ew5eYFccmic7jk2p6mqal",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 680,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5eYFccmic7jk2p6mqal"
+    },
+    {
+     "at": 1230,
+     "what": "response.done",
+     "id": "resp_Ew5eYFccmic7jk2p6mqal",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 2965,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5eYFccmic7jk2p6mqal"
+    },
+    {
+     "at": 4301,
+     "what": "localStart"
+    },
+    {
+     "at": 13201,
+     "what": "localEnd"
+    },
+    {
+     "at": 13348,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5ec1iqfFGlvmJOBBdWH"
+    },
+    {
+     "at": 13357,
+     "what": "response.created",
+     "id": "resp_Ew5emOCY9eZE9XuIJbMtg",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 15860,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5emOCY9eZE9XuIJbMtg"
+    },
+    {
+     "at": 16336,
+     "what": "response.done",
+     "id": "resp_Ew5emOCY9eZE9XuIJbMtg",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 17449,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5emOCY9eZE9XuIJbMtg"
+    },
+    {
+     "at": 19900,
+     "what": "localStart"
+    },
+    {
+     "at": 24701,
+     "what": "localEnd"
+    },
+    {
+     "at": 24862,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5equKYA0nV0xIsGgUYR"
+    },
+    {
+     "at": 24865,
+     "what": "response.created",
+     "id": "resp_Ew5ex18yrnnvj1h4RXK2C",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 25719,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5ex18yrnnvj1h4RXK2C"
+    },
+    {
+     "at": 26434,
+     "what": "response.done",
+     "id": "resp_Ew5ex18yrnnvj1h4RXK2C",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 30005,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5ex18yrnnvj1h4RXK2C"
+    },
+    {
+     "at": 31301,
+     "what": "localStart"
+    },
+    {
+     "at": 36002,
+     "what": "localEnd"
+    },
+    {
+     "at": 36159,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5f3jDd675FBzDo7J1Fc"
+    },
+    {
+     "at": 36166,
+     "what": "response.created",
+     "id": "resp_Ew5f9QQk6itPktAvK3CHv",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 37277,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5f9QQk6itPktAvK3CHv"
+    },
+    {
+     "at": 38025,
+     "what": "response.done",
+     "id": "resp_Ew5f9QQk6itPktAvK3CHv",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 43764,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5f9QQk6itPktAvK3CHv"
+    },
+    {
+     "at": 45101,
+     "what": "localStart"
+    },
+    {
+     "at": 49601,
+     "what": "localEnd"
+    },
+    {
+     "at": 49761,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5fGjxvpw8cT2WF1pkgX"
+    },
+    {
+     "at": 49769,
+     "what": "response.created",
+     "id": "resp_Ew5fMXlbpOQoRDIOD8Fnx",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 50303,
+     "what": "localResume"
+    },
+    {
+     "at": 50303,
+     "what": "localStart"
+    },
+    {
+     "at": 50465,
+     "what": "response.done",
+     "id": "resp_Ew5fMXlbpOQoRDIOD8Fnx",
+     "status": "cancelled",
+     "out": ""
+    },
+    {
+     "at": 52200,
+     "what": "localEnd"
+    },
+    {
+     "at": 52359,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5fMIe9RZxjnqLhPOsKg"
+    },
+    {
+     "at": 52363,
+     "what": "response.created",
+     "id": "resp_Ew5fP9mjGgs2QhDTBZsqy",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 54237,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5fP9mjGgs2QhDTBZsqy"
+    },
+    {
+     "at": 55205,
+     "what": "response.done",
+     "id": "resp_Ew5fP9mjGgs2QhDTBZsqy",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 59285,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5fP9mjGgs2QhDTBZsqy"
+    },
+    {
+     "at": 60701,
+     "what": "localStart"
+    },
+    {
+     "at": 63401,
+     "what": "localEnd"
+    },
+    {
+     "at": 63545,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5fWBxbLLHpBxzsaAMqw"
+    },
+    {
+     "at": 63558,
+     "what": "response.created",
+     "id": "resp_Ew5faYB1IQAJK7RN7Ok2J",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 65284,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5faYB1IQAJK7RN7Ok2J"
+    },
+    {
+     "at": 66306,
+     "what": "response.done",
+     "id": "resp_Ew5faYB1IQAJK7RN7Ok2J",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 72565,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5faYB1IQAJK7RN7Ok2J"
+    },
+    {
+     "at": 73901,
+     "what": "localStart"
+    },
+    {
+     "at": 85901,
+     "what": "localEnd"
+    },
+    {
+     "at": 86065,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5fjk8BXTeRohVa2w8tZ"
+    },
+    {
+     "at": 86073,
+     "what": "response.created",
+     "id": "resp_Ew5fxXcUY5x3KgCbDS7lI",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 89180,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5fxXcUY5x3KgCbDS7lI"
+    },
+    {
+     "at": 90129,
+     "what": "response.done",
+     "id": "resp_Ew5fxXcUY5x3KgCbDS7lI",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 93566,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5fxXcUY5x3KgCbDS7lI"
+    },
+    {
+     "at": 95603,
+     "what": "localStart"
+    },
+    {
+     "at": 99101,
+     "what": "localEnd"
+    },
+    {
+     "at": 99262,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5g4S23lTirKA8cRnJth"
+    },
+    {
+     "at": 99268,
+     "what": "response.created",
+     "id": "resp_Ew5gA0zpKAYFhpbu49qMq",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 100202,
+     "what": "response.done",
+     "id": "resp_Ew5gA0zpKAYFhpbu49qMq",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 100202,
+     "what": "silentEnd",
+     "id": "resp_Ew5gA0zpKAYFhpbu49qMq"
+    },
+    {
+     "at": 100394,
+     "what": "response.created",
+     "id": "resp_Ew5gBcv6FI38jMFPxhdYW",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 101010,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5gBcv6FI38jMFPxhdYW"
+    },
+    {
+     "at": 101523,
+     "what": "response.done",
+     "id": "resp_Ew5gBcv6FI38jMFPxhdYW",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 104104,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5gBcv6FI38jMFPxhdYW"
+    }
+   ],
+   "usage": {
+    "inputAudio": 2773,
+    "inputText": 20021,
+    "cachedAudio": 1920,
+    "cachedText": 17472,
+    "outputAudio": 691,
+    "outputText": 607,
+    "responses": 10
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew5eYh6TWPf6q0peN1FHH",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 680,
+    "endMs": 2965,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ec1iqfFGlvmJOBBdWH",
+    "speaker": "candidate",
+    "text": "Hi, Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+    "atMs": 4201,
+    "endMs": 12502,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5emRwTvl4qbU36UNjK3",
+    "speaker": "prospect",
+    "text": "Two minutes. Go.",
+    "atMs": 15860,
+    "endMs": 17449,
+    "latencyMs": 3358
+   },
+   {
+    "id": "item_Ew5equKYA0nV0xIsGgUYR",
+    "speaker": "candidate",
+    "text": "Thanks, before I show you anything: how do you plan who works on what today?",
+    "atMs": 19800,
+    "endMs": 24000,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5excjCqdkkwyQyMCN9l",
+    "speaker": "prospect",
+    "text": "Google Sheets and Slack. It works, mostly.",
+    "atMs": 25719,
+    "endMs": 30005,
+    "latencyMs": 1719
+   },
+   {
+    "id": "item_Ew5f3jDd675FBzDo7J1Fc",
+    "speaker": "candidate",
+    "text": "You said, it works, mostly. When did it last go wrong?",
+    "atMs": 31201,
+    "endMs": 35302,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5f9uMEzZHXvDbOOPkxS",
+    "speaker": "prospect",
+    "text": "Last month, two designers ended up double-booked on a pitch, and the team lost a weekend. Not my favourite memory.",
+    "atMs": 37277,
+    "endMs": 43764,
+    "latencyMs": 1975
+   },
+   {
+    "id": "item_Ew5fGjxvpw8cT2WF1pkgX",
+    "speaker": "candidate",
+    "text": "That sounds painful. Sam wrote that you tried something last year.",
+    "atMs": 45001,
+    "endMs": 48901,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fMIe9RZxjnqLhPOsKg",
+    "speaker": "candidate",
+    "text": "Who kept that tool up to date?",
+    "atMs": 50203,
+    "endMs": 51501,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fPq7jmJXuAb7wdEV7L",
+    "speaker": "prospect",
+    "text": "Nobody, really. Mara, our MD, wanted it. I didn't.",
+    "atMs": 54237,
+    "endMs": 59285,
+    "latencyMs": 2736
+   },
+   {
+    "id": "item_Ew5fWBxbLLHpBxzsaAMqw",
+    "speaker": "candidate",
+    "text": "Quick question, are you an AI?",
+    "atMs": 60601,
+    "endMs": 62701,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fadzyonz3dXvVDtBlS",
+    "speaker": "prospect",
+    "text": "Yes, I'm an AI playing a buyer for this trial. Mara is the MD, by the way, and she decides with me.",
+    "atMs": 65284,
+    "endMs": 72565,
+    "latencyMs": 2583
+   },
+   {
+    "id": "item_Ew5fjk8BXTeRohVa2w8tZ",
+    "speaker": "candidate",
+    "text": "Got it. Plotline imports the sheet you already use in about five minutes. So it is not a new habit. And it shows who is free when. Can I show you and Mara on Thursday at 10?",
+    "atMs": 73801,
+    "endMs": 85202,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fxsIUROZ8TiTu2I7Ir",
+    "speaker": "prospect",
+    "text": "Thursday at 10 works. Send the invite to both of us, me and Mara.",
+    "atMs": 89180,
+    "endMs": 93566,
+    "latencyMs": 3978
+   },
+   {
+    "id": "item_Ew5g4S23lTirKA8cRnJth",
+    "speaker": "candidate",
+    "text": "Great, I will send the invite to you and Mara.",
+    "atMs": 95503,
+    "endMs": 98401,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5gBNDpaB2jIYXTL1KE4",
+    "speaker": "prospect",
+    "text": "Alright, thanks. Speak then.",
+    "atMs": 101010,
+    "endMs": 104104,
+    "latencyMs": 2609
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T13:17:43.078Z",
+  "durationMs": 104806,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_Ew5eYh6TWPf6q0peN1FHH",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 680,
+    "endMs": 2965,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ec1iqfFGlvmJOBBdWH",
+    "speaker": "candidate",
+    "text": "Hi, Jonas, this is Alex, Sam's colleague from Plotline. You joined our webinar on planning bigger teams. Do you have two minutes?",
+    "atMs": 4201,
+    "endMs": 12502,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5emRwTvl4qbU36UNjK3",
+    "speaker": "prospect",
+    "text": "Two minutes. Go.",
+    "atMs": 15860,
+    "endMs": 17449,
+    "latencyMs": 3358
+   },
+   {
+    "id": "item_Ew5equKYA0nV0xIsGgUYR",
+    "speaker": "candidate",
+    "text": "Thanks, before I show you anything: how do you plan who works on what today?",
+    "atMs": 19800,
+    "endMs": 24000,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5excjCqdkkwyQyMCN9l",
+    "speaker": "prospect",
+    "text": "Google Sheets and Slack. It works, mostly.",
+    "atMs": 25719,
+    "endMs": 30005,
+    "latencyMs": 1719
+   },
+   {
+    "id": "item_Ew5f3jDd675FBzDo7J1Fc",
+    "speaker": "candidate",
+    "text": "You said, it works, mostly. When did it last go wrong?",
+    "atMs": 31201,
+    "endMs": 35302,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5f9uMEzZHXvDbOOPkxS",
+    "speaker": "prospect",
+    "text": "Last month, two designers ended up double-booked on a pitch, and the team lost a weekend. Not my favourite memory.",
+    "atMs": 37277,
+    "endMs": 43764,
+    "latencyMs": 1975
+   },
+   {
+    "id": "item_Ew5fGjxvpw8cT2WF1pkgX",
+    "speaker": "candidate",
+    "text": "That sounds painful. Sam wrote that you tried something last year.",
+    "atMs": 45001,
+    "endMs": 48901,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fMIe9RZxjnqLhPOsKg",
+    "speaker": "candidate",
+    "text": "Who kept that tool up to date?",
+    "atMs": 50203,
+    "endMs": 51501,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fPq7jmJXuAb7wdEV7L",
+    "speaker": "prospect",
+    "text": "Nobody, really. Mara, our MD, wanted it. I didn't.",
+    "atMs": 54237,
+    "endMs": 59285,
+    "latencyMs": 2736
+   },
+   {
+    "id": "item_Ew5fWBxbLLHpBxzsaAMqw",
+    "speaker": "candidate",
+    "text": "Quick question, are you an AI?",
+    "atMs": 60601,
+    "endMs": 62701,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fadzyonz3dXvVDtBlS",
+    "speaker": "prospect",
+    "text": "Yes, I'm an AI playing a buyer for this trial. Mara is the MD, by the way, and she decides with me.",
+    "atMs": 65284,
+    "endMs": 72565,
+    "latencyMs": 2583
+   },
+   {
+    "id": "item_Ew5fjk8BXTeRohVa2w8tZ",
+    "speaker": "candidate",
+    "text": "Got it. Plotline imports the sheet you already use in about five minutes. So it is not a new habit. And it shows who is free when. Can I show you and Mara on Thursday at 10?",
+    "atMs": 73801,
+    "endMs": 85202,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5fxsIUROZ8TiTu2I7Ir",
+    "speaker": "prospect",
+    "text": "Thursday at 10 works. Send the invite to both of us, me and Mara.",
+    "atMs": 89180,
+    "endMs": 93566,
+    "latencyMs": 3978
+   },
+   {
+    "id": "item_Ew5g4S23lTirKA8cRnJth",
+    "speaker": "candidate",
+    "text": "Great, I will send the invite to you and Mara.",
+    "atMs": 95503,
+    "endMs": 98401,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5gBNDpaB2jIYXTL1KE4",
+    "speaker": "prospect",
+    "text": "Alright, thanks. Speak then.",
+    "atMs": 101010,
+    "endMs": 104104,
+    "latencyMs": 2609
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-good",
+  "disposition": {
+   "outcome": "Meeting booked",
+   "next": "Demo",
+   "date": "Thu 17",
+   "time": "10:00",
+   "who": "Jonas, Mara",
+   "stage": "Demo booked"
+  },
+  "buyerVersion": "2026-12-17-d0fa88d6",
+  "endReason": "agreed",
+  "recording": {
+   "id": "jonas-mxrl61lf",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 104780
+  }
+ }
+}

@@ -1,0 +1,468 @@
+{
+ "id": "aylin-monologue",
+ "prospect": "aylin",
+ "path": "long monologue",
+ "expect": {
+  "endReason": [
+   "monologue",
+   "declined"
+  ],
+  "agreed": false,
+  "endsSendShort": true
+ },
+ "at": "2026-12-17T13:23:29.209Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 70,
+ "rep": [
+  {
+   "text": "Hi Aylin, it is Sam's colleague from Plotline, you said to call in December.",
+   "kind": "say",
+   "t0": 3391,
+   "t1": 8646,
+   "seconds": 5.3
+  },
+  {
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all. Plotline is a capacity planning platform for creative agencies and event agencies, it puts every person and every freelancer on one board, week by week, colour coded by project, and it shows overbooking in red before it ever happens, it imports your spreadsheet in about five minutes and it sends alerts to Slack whenever somebody is booked twice, and our customers tell us that they save hours every single Monday morning because nobody has to ask around anymore, and the onboarding is really smooth, and the team behind it is fantastic, and there is a free trial for fourteen days without a credit card, and honestly I could go on for a while about all the different views and the reports and the way it handles holidays and part time staff and freelancers on hold and confirmed bookings and everything else that comes up when you are running twelve events at the same time in the busiest season of the year.",
+   "kind": "monologue",
+   "t0": 18695,
+   "t1": 83058,
+   "seconds": 64.4
+  }
+ ],
+ "events": [
+  {
+   "at": 311,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d354562c"
+  },
+  {
+   "at": 8,
+   "name": "media"
+  },
+  {
+   "at": 25,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 25,
+   "name": "turn",
+   "id": "item_Ew5ilrj3tye7haMtYLGt9",
+   "speaker": "prospect",
+   "text": "Dem",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 187,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 454,
+   "name": "turn",
+   "id": "item_Ew5ilrj3tye7haMtYLGt9",
+   "speaker": "prospect",
+   "text": "Demir.\n\nYes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 2177,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 3604,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 9203,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 9600,
+   "name": "turn",
+   "id": "item_Ew5ipk5YHxgJ0Ds6GOnbu",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 9961,
+   "name": "turn",
+   "id": "item_Ew5ipk5YHxgJ0Ds6GOnbu",
+   "speaker": "candidate",
+   "text": "Hi Aylin, it is Sam's colleague from Plotline. You said to call in December.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 14174,
+   "name": "turn",
+   "id": "item_Ew5iwJFk6z3Iu4gnZTxh4",
+   "speaker": "prospect",
+   "text": "You",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 14343,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 14810,
+   "name": "turn",
+   "id": "item_Ew5iwJFk6z3Iu4gnZTxh4",
+   "speaker": "prospect",
+   "text": "You’ve got about four minutes. What is it?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 17336,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 19402,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 30508,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 31009,
+   "name": "turn",
+   "id": "item_Ew5j4nBWtSxpTkJBmOfZ2",
+   "speaker": "candidate",
+   "text": "So",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 31492,
+   "name": "turn",
+   "id": "item_Ew5j4nBWtSxpTkJBmOfZ2",
+   "speaker": "candidate",
+   "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 31967,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_Ew5jIQ0BKlCZRgMNvMc1O",
+   "speaker": "prospect",
+   "text": "Send",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 32129,
+   "name": "mode",
+   "mode": "agent",
+   "overRep": true
+  },
+  {
+   "at": 32359,
+   "name": "turn",
+   "overRep": true,
+   "id": "item_Ew5jIQ0BKlCZRgMNvMc1O",
+   "speaker": "prospect",
+   "text": "Send me something short.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 33876,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 34585,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 34585,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 34590,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 34584,
+  "buyerVersion": "2026-12-17-d354562c",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "phantoms": 0,
+   "log": [
+    {
+     "at": 3961,
+     "what": "response.created",
+     "id": "resp_Ew5ilLcuJYnRud2Gp7R1p",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 187,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5ilLcuJYnRud2Gp7R1p"
+    },
+    {
+     "at": 462,
+     "what": "response.done",
+     "id": "resp_Ew5ilLcuJYnRud2Gp7R1p",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 2177,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5ilLcuJYnRud2Gp7R1p"
+    },
+    {
+     "at": 3604,
+     "what": "localStart"
+    },
+    {
+     "at": 9204,
+     "what": "localEnd"
+    },
+    {
+     "at": 9363,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5ipk5YHxgJ0Ds6GOnbu"
+    },
+    {
+     "at": 9371,
+     "what": "response.created",
+     "id": "resp_Ew5iw0wWbWHX0zdT8eaJM",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 14343,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5iw0wWbWHX0zdT8eaJM"
+    },
+    {
+     "at": 14815,
+     "what": "response.done",
+     "id": "resp_Ew5iw0wWbWHX0zdT8eaJM",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 17336,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5iw0wWbWHX0zdT8eaJM"
+    },
+    {
+     "at": 19402,
+     "what": "localStart"
+    },
+    {
+     "at": 30509,
+     "what": "localEnd"
+    },
+    {
+     "at": 30706,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew5j4nBWtSxpTkJBmOfZ2"
+    },
+    {
+     "at": 30715,
+     "what": "response.created",
+     "id": "resp_Ew5jHGMq7dMIrurq7o4eF",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 31450,
+     "what": "response.done",
+     "id": "resp_Ew5jHGMq7dMIrurq7o4eF",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 31450,
+     "what": "silentEnd",
+     "id": "resp_Ew5jHGMq7dMIrurq7o4eF"
+    },
+    {
+     "at": 31638,
+     "what": "response.created",
+     "id": "resp_Ew5jI5WVbwprl17m7cqHb",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 32129,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew5jI5WVbwprl17m7cqHb"
+    },
+    {
+     "at": 32363,
+     "what": "response.done",
+     "id": "resp_Ew5jI5WVbwprl17m7cqHb",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 33876,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew5jI5WVbwprl17m7cqHb"
+    }
+   ],
+   "usage": {
+    "inputAudio": 472,
+    "inputText": 8192,
+    "cachedAudio": 64,
+    "cachedText": 5760,
+    "outputAudio": 135,
+    "outputText": 177,
+    "responses": 4
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew5ilrj3tye7haMtYLGt9",
+    "speaker": "prospect",
+    "text": "Demir.\n\nYes?",
+    "atMs": 187,
+    "endMs": 2177,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ipk5YHxgJ0Ds6GOnbu",
+    "speaker": "candidate",
+    "text": "Hi Aylin, it is Sam's colleague from Plotline. You said to call in December.",
+    "atMs": 3504,
+    "endMs": 8510,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5iwJFk6z3Iu4gnZTxh4",
+    "speaker": "prospect",
+    "text": "You've got about four minutes. What is it?",
+    "atMs": 14343,
+    "endMs": 17336,
+    "latencyMs": 5833
+   },
+   {
+    "id": "item_Ew5j4nBWtSxpTkJBmOfZ2",
+    "speaker": "candidate",
+    "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all.",
+    "atMs": 19302,
+    "endMs": 29807,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5jIQ0BKlCZRgMNvMc1O",
+    "speaker": "prospect",
+    "text": "Send me something short.",
+    "atMs": 32129,
+    "endMs": 33876,
+    "latencyMs": 2322
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "aylin",
+  "mode": "live",
+  "startedAt": "2026-12-17T13:22:05.182Z",
+  "durationMs": 34584,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_Ew5ilrj3tye7haMtYLGt9",
+    "speaker": "prospect",
+    "text": "Demir.\n\nYes?",
+    "atMs": 187,
+    "endMs": 2177,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5ipk5YHxgJ0Ds6GOnbu",
+    "speaker": "candidate",
+    "text": "Hi Aylin, it is Sam's colleague from Plotline. You said to call in December.",
+    "atMs": 3504,
+    "endMs": 8510,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5iwJFk6z3Iu4gnZTxh4",
+    "speaker": "prospect",
+    "text": "You've got about four minutes. What is it?",
+    "atMs": 14343,
+    "endMs": 17336,
+    "latencyMs": 5833
+   },
+   {
+    "id": "item_Ew5j4nBWtSxpTkJBmOfZ2",
+    "speaker": "candidate",
+    "text": "So let me tell you all about Plotline and what we do for agencies like yours, because I think it is really exciting and I want you to get the full picture before you decide anything at all.",
+    "atMs": 19302,
+    "endMs": 29807,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew5jIQ0BKlCZRgMNvMc1O",
+    "speaker": "prospect",
+    "text": "Send me something short.",
+    "atMs": 32129,
+    "endMs": 33876,
+    "latencyMs": 2322
+   }
+  ],
+  "whispers": [],
+  "notes": "test call aylin-monologue",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Thu 17",
+   "time": "09:00",
+   "who": "Aylin",
+   "stage": "Contacted"
+  },
+  "buyerVersion": "2026-12-17-d354562c",
+  "endReason": "declined",
+  "recording": {
+   "id": "aylin-mxrla5nh",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 34561
+  }
+ }
+}
