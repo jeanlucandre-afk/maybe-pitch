@@ -133,7 +133,7 @@ Sí a las tres: se construye esta dirección, Katrin habla en la bienvenida (la 
 - **Los resultados del estudiante, enteros:** cinco momentos (`#results` a `#results-5`) y «See everything» (`#results-all`), en `js/review-room.js`.
   Probados con una hora buena, una mezclada, una mala y la de ejemplo; con grabación, los personajes hablan con ella.
 - **En el mapa, para quien presenta:** «Load a sample hour» rellena resultados y empresa; «Start over» borra la hora de este navegador.
-- Las pantallas que faltan siguen funcionando con el diseño del chat D, ya dentro de la isla. Si una no llega, se queda así.
+- **Todo juntado la noche del 17-dic:** bienvenida y reunión (F), CRM (G), empresa y candidato (H). Ninguna pantalla quedó con el diseño anterior.
 
 ## Reparto
 
