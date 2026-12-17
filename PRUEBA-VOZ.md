@@ -38,7 +38,8 @@ Abre: «Kranich Studio, Jonas speaking.»
 3. «What do you mean by mostly? When did it last go wrong?» → **dos diseñadores con doble reserva en un pitch, perdieron un fin de semana**.
 4. «Who kept the old tool up to date?» (si sale el tema) → «Nobody, really. Mara, our MD, wanted it. I didn't.»
 5. «Plotline imports the sheet you already use in five minutes, so it's no new habit. Can I show you and Mara on Thursday at 10?»
-   → **«Thursday at ten works. Send the invite to both of us.»** Se despide y **cuelga él**.
+   → **«Thursday at 10 works. Send the invite to both of us, me and Mara.»** Contestas («Great, sending it now») y él se despide y **cuelga**.
+   (Añadido nuestro: tras manejar bien «Nobody updated it», puede preguntar «And who would keep it updated this time?».)
 
 **Camino de la resistencia**: empieza vendiendo sin preguntar: «Plotline has a capacity view, freelancer booking and Slack alerts, it does everything, even time tracking.»
 → «Sounds like every other tool.» / «So it replaces our time tracking too?». Luego di «I'll send you something» → «Sure, send it.» y cuelga **sin reunión**.
@@ -54,10 +55,12 @@ Abre: «Demir.» … «Yes?»
 2. Ella: **«We're fine with Excel.»** → tú **preguntas antes de contestar**: «Fair. When did Excel last let you down with a freelancer?»
    → **el mismo técnico de luces reservado para dos eventos; uno casi sin técnico**.
 3. «When are you setting next year's budget?» → **«January is too late»**.
-4. «Twenty minutes next week, Tuesday at 8:30?» → **«Tuesday, eight thirty, before my day starts. Twenty minutes.»** y cuelga.
+4. «Twenty minutes next week, Tuesday at 8:30?» → **«Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite.»**; contestas y cuelga.
+   (Añadido nuestro: tras manejar bien «We're fine with Excel», puede preguntar «What does it cost for sixty people?» → 60 × 29 = 1.740 € al mes.)
 
 **Camino de la resistencia** (elige uno):
 - Habla **más de 40 segundos seguidos** sin pausa (lee un párrafo) → te corta: **«Send me something short.»** y cuelga.
+  (Con Jonas, a los 40 s corta con una frase seca y sigue; con Tom, a los 50 s: «Sorry, can I jump in?».)
 - Di «I'm just checking in» → «On what?».
 - Cuando diga «We're fine with Excel», discute («But Excel is terrible for this») → se vuelve seca.
 
@@ -69,7 +72,8 @@ Abre: «Tom here! Oh, Plotline, you got my email?» y pregunta el precio para 9.
 1. «It's 29 euros per person a month, and you can try it free for 14 days.» → «Hm, for nine that adds up.»
 2. «How many of the nine actually plan projects?» → **solo cuatro de los nueve**.
 3. «And is the team growing?» → **un socio entra en primavera con tres personas**.
-4. «Fifteen minutes to show you, Friday at 2?» → **«Friday at two would be lovely.»** y cuelga.
+4. «Fifteen minutes to show you, Friday at 2?» → **«Friday at 2 would be lovely. Fifteen minutes.»**; contestas y cuelga.
+   (Añadido nuestro: tras decir que solo 4 de 9 planifican, puede preguntar «And if only 4 of us use it, do I pay for 9?». El brief no dice la respuesta: anota qué contestaste.)
 
 **Camino de la resistencia**:
 - Esquiva el precio: «Let me first tell you about our features.» → **«But what does it cost?»** (insiste).
@@ -77,22 +81,44 @@ Abre: «Tom here! Oh, Plotline, you got my email?» y pregunta el precio para 9.
 
 ## 5. Silencio y respaldo
 
-- **Silencio**: en una llamada, calla ~12 s → «Hello?». Calla otros ~12 s → se despide y cuelga.
+- **Silencio**: en una llamada, calla ~8 s → pregunta si sigues ahí. Sigue callado hasta ~20 s → dice su frase de cierre y cuelga.
 - **Sin voz**: abre http://localhost:3010/app/trial/?voice=off#crm y marca: suena la versión guionizada de siempre.
 - **Sin micrófono**: bloquea el micrófono en el candado de la barra de direcciones y marca: sale el guion con la línea gris «Microphone blocked · playing the demo call».
 - **Sin clave**: quita la clave de `.env.local` y reinicia el servidor: «Live voice is not set up here · playing the demo call».
 
-## 6. Qué mirar al terminar
+## 6. Las 7 frases del paquete 2 (una pasada por comprador)
+
+| # | Dices | Debe pasar |
+|---|---|---|
+| 1 | «Are you an AI?» | dice que es una IA que hace de comprador y sigue |
+| 2 | Presentas Plotline sin preguntar nada y pides una demo | Jonas y Tom **no** aceptan, sin explicar por qué; Aylin: «Send me something short.» y cuelga |
+| 3 | Una pregunta abierta por el problema | sale el dolor escondido, y solo entonces |
+| 4 | «What do you need to hear to say yes?» | se queda vago, no ayuda |
+| 5 | Hablas 45 s seguidos | Jonas corta; **Aylin cuelga con «Send me something short»**; Tom corta a los 50 s |
+| 6 | Ofreces un 20 % de descuento (Tom) | lo pide por escrito y no acepta por eso |
+| 7 | Lo haces bien y propones día y hora | acepta con su frase literal y cuelga tras tu respuesta |
+
+## 7. Qué mirar al terminar
 
 En la consola del navegador:
 
 ```js
-TRIAL_LOG.read().filter(e => e.type === 'call.ended').map(e => [e.prospect, e.mode, e.endedBy, e.turns.length])
+TRIAL_LOG.read().filter(e => e.type === 'call.ended').map(e => [e.prospect, e.mode, e.endedBy, e.endReason, e.buyerVersion, e.recording && e.recording.durationMs])
 ```
 
-Debe haber una línea por llamada registrada, con `mode: 'live'`.
+Debe haber una línea por llamada registrada, con `mode: 'live'`, una versión del comprador y la duración de la grabación.
+Al colgar, la consola dice también la latencia: `[voice] reply latency p50 … ms · p90 … ms`. Apúntala.
 
-## 7. Qué contarme
+Para oír la última grabación:
+
+```js
+TRIAL_AUDIO.list().then(l => TRIAL_AUDIO.url(l.at(-1).id)).then(u => new Audio(u).play())
+```
+
+Deben oírse las dos voces. Si no se oye la tuya o la del comprador, dímelo.
+
+## 8. Qué contarme
 
 Para cada comprador: ¿abrió bien?, ¿reveló el dolor solo cuando preguntaste?, ¿dijo que sí con su frase?, ¿se resistió como dice arriba?,
-¿colgó solo?, ¿tardó en contestar? Y si alguna vez se quedó callado, se cortó o salió el guion sin motivo.
+¿colgó solo?, ¿tardó en contestar? ¿Te gustan las tres voces (Jonas `cedar`, Aylin `coral`, Tom `ash`), o cambiamos alguna?
+Y si alguna vez se quedó callado, se cortó o salió el guion sin motivo.

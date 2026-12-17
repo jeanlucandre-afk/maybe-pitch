@@ -4,7 +4,7 @@ In the trial hour the student calls three AI buyers from the CRM: **Jonas Weber*
 
 | What | Where |
 |---|---|
-| The buyers' instructions, voices and words (from Luc's brief, sections 05-07 and 09) | `api/_voice/buyers.js` |
+| The buyers' instructions, voices and words (facts from Luc's brief, sections 05-07 and 09; shape from research package 2) | `api/_voice/buyers.js` |
 | Short-lived Realtime key, per buyer: `POST /api/realtime-session?prospect=jonas\|aylin\|tom` (no parameter: Mara, for the deck) | `api/realtime-session.js` |
 | Katrin's whispers: `POST /api/katrin-whisper` → `{ reply }`, one line of text | `api/katrin-whisper.js` |
 | The voice engine in the browser (Mara's, without the slide) | `assets/voice/buyer-call.js` (loaded by `js/call.js`) |
@@ -14,7 +14,7 @@ In the trial hour the student calls three AI buyers from the CRM: **Jonas Weber*
 | Tests: fake Realtime, microphone, network and clock; no credits | `node --test api/_voice/buyers.test.js` |
 | Local server with the endpoints | `node api/_voice/dev-server.js` → http://localhost:3010/app/trial/ |
 
-Environment variables, by name: `OPENAI_API_KEY` (required, the same one Mara uses). Optional: `OPENAI_REALTIME_MODEL`, `OPENAI_TRANSCRIBE_MODEL`, `OPENAI_WHISPER_MODEL` (Katrin; defaults to `OPENAI_REVIEW_MODEL`, then `gpt-6.1-terra`), `OPENAI_WHISPER_EFFORT`. Locally they go in `.env.local` (ignored by git); on Vercel in Settings → Environment Variables.
+Environment variables, by name: `OPENAI_API_KEY` (required, the same one Mara uses). Optional: `OPENAI_REALTIME_MODEL` (keep it fixed for a whole cohort: it is part of `buyerVersion`), `OPENAI_TRANSCRIBE_MODEL`, `OPENAI_WHISPER_MODEL` (Katrin; defaults to `OPENAI_REVIEW_MODEL`, then `gpt-6.1-terra`), `OPENAI_WHISPER_EFFORT`, `BUYER_EXTRAS=off` (drops what we added beyond Luc's brief, below). Locally they go in `.env.local` (ignored by git); on Vercel in Settings → Environment Variables.
 
 ## How a call goes
 
@@ -27,13 +27,27 @@ Environment variables, by name: `OPENAI_API_KEY` (required, the same one Mara us
 
 Mute, Hold and Whisper work in both modes. Hold mutes both directions; after 8 seconds or more the buyer is told and may comment.
 
-| Buyer | Voice | Wrap-up asked at | Line closes at |
-|---|---|---|---|
-| Jonas | `cedar` | 5:30 | 6:30 |
-| Aylin | `coral` | 4:30 | 5:30 |
-| Tom | `verse` | 5:30 | 6:30 |
+| Buyer | Voice | Turn-taking (`semantic_vad` eagerness) | Long monologue | Wrap-up asked at | Line closes at |
+|---|---|---|---|---|---|
+| Jonas | `cedar` | `medium`: a normal wait | 40 s → cuts in, carries on | 5:30 | 6:30 |
+| Aylin | `coral` | `high`: in as soon as the student stops | 40 s → "Send me something short." and hangs up | 4:30 | 5:30 |
+| Tom | `ash` | `low`: lets the student finish | 50 s → "Sorry, can I jump in?", carries on | 5:30 | 6:30 |
 
-Silence: after about 11 seconds of nobody talking the buyer checks in ("Hello?"); after another 11 they say goodbye and hang up. A student talking for 40 seconds without a break is cut in on (Aylin then ends the call, as the brief says).
+Silence: 8 seconds after the last words the buyer asks if the student is still there; about 20 seconds in all, the buyer says the ending sentence and hangs up (brief: "20 s of silence"). The cut-in and the silence are done by the code with system messages, as in package 2, section 2.5; a cut-in cancelled before it made a sound is sent once more.
+
+## The buyers' instructions
+
+Each prompt has Mara's shape with the sections of research package 2: Role, Personality and mood, What you know and only say if asked (the reveal ladder), Your objection, Push-back, The decision (numbered conditions and the literal yes sentence), Ending (the literal ending sentence), then the shared Today (Wednesday 16 December, so "Thursday" and "Friday at 2" mean something), Never help the rep, Plotline, How you speak, Unclear audio, Tools and Honesty.
+
+| | Opening (brief) | Yes sentence | Ending sentence |
+|---|---|---|---|
+| Jonas | "Kranich Studio, Jonas speaking." | "Thursday at 10 works. Send the invite to both of us, me and Mara." (or the student's own weekday slot) | "I need to get back to it. Send me an email." |
+| Aylin | "Demir." … "Yes?" | "Tuesday, 8:30, before my day starts. Twenty minutes. Send the invite." · or "Three lines. I'll read it." for an email | "Send me something short." |
+| Tom | "Tom here! Oh, Plotline, you got my email?" | "Friday at 2 would be lovely. Fifteen minutes." | "Let me think about it. Send me something." |
+
+The call screen recognises the yes sentences (`T.calls.<id>.live.agreed` in `data/call.js`) to report `endReason`; a test checks they match the prompts.
+
+**Added by us, not in Luc's brief** (each buyer's `extras` in `api/_voice/buyers.js`; delete them or set `BUYER_EXTRAS=off`): Jonas names Mara if asked who decides; Aylin says early that she has about four minutes and that staffing twelve events is a lot of phone calls; a **second objection** that only comes after the first was handled well (Jonas "And who would keep it updated this time?", Aylin "What does it cost for sixty people?", Tom "And if only 4 of us use it, do I pay for 9?"). Also ours, in the main text: the world's date, the ending sentences without a deal, and Jonas accepting the student's own slot. The openings stayed as in the brief (package 2 proposed others). Open question for Luc: the brief does not say whether a 9-person studio could pay for only the 4 people who plan; Tom asks, and reacts neutrally to any answer.
 
 ## When the script plays instead
 
@@ -68,9 +82,34 @@ document.addEventListener('call:ended', ({ detail }) => {
 });
 ```
 
+Added on 17 Dec, nothing above changed:
+
+```js
+  detail.buyerVersion; // live: '2026-12-17-1a2b3c4d' (date + hash of the prompt, voice, eagerness and model); scripted: 'script-<hash>'
+  detail.endReason;    // 'agreed' | 'email' | 'monologue' | 'silence' | 'time_up' | 'rep_hung_up' | 'declined' | 'error'
+  detail.recording;    // { id, mimeType, durationMs } or null (scripted, no MediaRecorder, or it failed)
+  detail.turns[i].endMs;     // when that line finished (live: end of the voice; scripted: estimated from the words)
+  detail.turns[i].latencyMs; // buyer lines answering the student: from the student stopping to the buyer's first sound; else null
+```
+
+The console shows `[voice] reply latency p50 … ms · p90 … ms` at the end of each live call.
+
 In scripted mode `turns` come from the script lines that were played (the scripted rep's lines count as `candidate`). Live turns leave out lines the buyer never said out loud and noise the buyer ignored. The last words are transcribed for up to 3 seconds after the end, so the event can come a moment after **Log call**.
 
 Unchanged for the other screens: `T.call1` and `sessionStorage['maybe-trial-call1']` are still Jonas's logged call (the 1:1 reads them). Aylin's and Tom's are `T.callRecs.<id>` and `sessionStorage['maybe-trial-call-<id>']`. The existing `track()` events (`call.dial`, `call.connected`, `call.summary`, `call.disposition`, `crm.log`, `call.whisper`…) now carry `to` or `prospect`. New ones: `call.voice` (`mode`, `reason`), `call.voice_drop`, `call.whisper_reply` (`source: 'ai' | 'scripted'`).
+
+## The recording
+
+Each live call records both voices, mixed (the student's microphone and the buyer), with `MediaRecorder`, from pick-up to the end. It is stored only in this browser, in IndexedDB (`maybe-trial-audio`), and never uploaded. If the browser cannot record, the call goes on and `recording` is `null`. Muting mutes the recording too.
+
+```js
+const src = await TRIAL_AUDIO.url(detail.recording.id); // an object URL for <audio>, or null
+await TRIAL_AUDIO.get(id);   // { id, prospect, startedAt, mimeType, durationMs, blob } or null
+await TRIAL_AUDIO.list();    // the same without the blob, for every recording in this browser
+await TRIAL_AUDIO.clear();
+```
+
+`TRIAL_AUDIO` is defined by `js/call.js`, so it exists on every screen. Chrome writes WebM without a duration: an `<audio>` shows `Infinity` until played to the end, so show `recording.durationMs` instead.
 
 ## Katrin's whispers
 
@@ -90,6 +129,6 @@ Put them before the hash: `http://localhost:3010/app/trial/?ptt=1#crm`.
 
 ## Not verified yet
 
-- **Nothing here has run against the real OpenAI API.** The settings are Mara's (checked against the docs on 2026-11-02); the voices `cedar`, `coral`, `verse` are from the Realtime docs. If OpenAI refuses a buyer's voice, the server retries once with `marin`.
+- **Nothing here has run against the real OpenAI API.** The settings are Mara's (checked against the docs on 2026-11-02); the voices `cedar`, `coral`, `ash` and the `eagerness` values are from the Realtime docs. If OpenAI refuses a buyer's voice, the server retries once with `marin`. Choose the voices by ear before the demo.
 - How well each model follows its reveal ladder and its "says yes when" rules: only real calls will tell. The instructions are in `api/_voice/buyers.js`.
 - The cut-in after 40 seconds commits the student's audio while voice detection is on; the docs do not say how that combines with semantic detection.
