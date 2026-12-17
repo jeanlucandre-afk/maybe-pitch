@@ -1,0 +1,85 @@
+/* MAYBE trial · manager 1:1 styles. Tokens come from ../trial.css. Prefix: db- */
+.db-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;flex:1;min-width:0}
+.db-main{padding:18px var(--px);display:flex;flex-direction:column;gap:12px;min-width:0}
+.db-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.db-title{font-weight:500;padding-left:10px;border-left:1px solid var(--line)}
+.db-hgap{flex:1}
+.db-rec{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.db-rec .ico{fill:#ef4444;stroke:none}
+.db-time{font-size:13px;color:var(--ink2)}
+
+/* video stage: dark like every meeting app, in both themes */
+.db-stage{position:relative;flex:1;min-height:440px;border-radius:16px;overflow:hidden;background:#18181b;display:grid;place-items:stretch}
+.db-tile{position:relative;overflow:hidden;background:#27272a}
+.db-k{position:absolute;inset:0;border-radius:16px;transition:box-shadow .25s}
+.db-k.talk{box-shadow:inset 0 0 0 3px rgba(250,250,250,.85)}
+.db-peep{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:84%;width:auto;max-width:84%;aspect-ratio:1;border-radius:50% 50% 0 0;overflow:hidden}
+.db-peep .av{background:#ede9fe}
+.db-name{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#fff;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:6px}
+.db-spk{position:absolute;right:14px;top:14px;background:rgba(0,0,0,.45);padding:6px 8px;border-radius:999px}
+.db-spk .wave{color:#c4b5fd!important}
+.db-k:not(.talk) .db-spk{opacity:0;transition:opacity .2s}
+.db-join{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#e4e4e7;font-size:14px;background:rgba(24,24,27,.72);backdrop-filter:blur(3px)}
+.db-me{position:absolute;right:14px;top:14px;width:clamp(120px,16%,190px);aspect-ratio:4/3;border-radius:12px;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px -10px rgba(0,0,0,.6);z-index:2}
+.db-me .db-name{left:8px;bottom:8px;font-size:11px;padding:2px 7px}
+.db-me.off{background:#27272a}
+.db-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a1a1aa;font-size:11px}
+.db-stage .db-k .db-spk{right:auto;left:12px;top:12px}
+.db-caps{position:absolute;left:0;right:0;bottom:52px;text-align:center;padding:0 7%;z-index:3;pointer-events:none}
+.db-caps .cap b{font-weight:600;margin-right:2px}
+@keyframes db-w{to{opacity:1}}
+.db-w{opacity:0;animation:db-w .2s ease forwards}
+
+/* answer box */
+#dbans{min-height:52px}
+.db-wait{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;color:var(--mut);font-size:13.5px;border:1px dashed var(--line);border-radius:12px}
+.db-wait .wave{height:14px}
+.db-form{display:flex;flex-direction:column;gap:8px;border:1px solid var(--accent-line);border-radius:12px;padding:12px;background:var(--panel);box-shadow:var(--shadow-live)}
+.db-q{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
+.db-form textarea{width:100%;resize:vertical;min-height:64px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.5;padding:9px 11px;outline:none}
+.db-form textarea:focus{border-color:var(--accent)}
+.db-form textarea:disabled{opacity:.6}
+@keyframes db-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.db-shake{animation:db-shake .25s 2;border-color:var(--bad)!important}
+.db-done{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.db-done .btn{margin-left:auto}
+
+/* meeting controls */
+.db-ctrls{display:flex;justify-content:center;gap:clamp(10px,2.4vw,22px);flex-wrap:wrap}
+.db-ctl{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;background:none;border:0;color:var(--mut);min-width:56px}
+.db-ctl>span{width:46px;height:46px;border-radius:99px;display:grid;place-items:center;background:var(--panel);color:var(--ink);border:1px solid var(--line);transition:background .15s,transform .1s}
+.db-ctl:hover>span{background:var(--panel2)}
+.db-ctl:active>span{transform:scale(.94)}
+.db-ctl.on>span{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.db-ctl.end>span{background:var(--danger-solid);color:#fff;border-color:transparent}
+.db-ctl:disabled{opacity:.4;cursor:not-allowed}
+
+/* aside: shared notes doc */
+.db-aside{border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.db-doc{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.db-agenda{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.db-agenda li{color:var(--ink);font-weight:500}
+.db-agenda li.done{color:var(--mut)}
+.db-agenda li.done::marker{color:var(--accent-strong)}
+.db-fb{margin-top:8px;font-weight:400;color:var(--ink);font-size:14px;line-height:1.45;border-left:2px solid var(--line-strong);padding-left:10px}
+.db-by{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin-bottom:3px}
+.db-keep{font-size:13px;color:var(--ink2);background:var(--panel2);border-radius:8px;padding:9px 11px;line-height:1.45}
+.db-next{border-top:1px solid var(--line);padding-top:14px}
+.db-foot{margin-top:auto;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;color:var(--mut);line-height:1.45}
+
+@media(max-width:1180px){
+  .db-wrap{grid-template-columns:1fr}
+  .db-aside{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:760px){
+  .db-stage{min-height:340px}
+  .db-me{width:96px}
+  .db-caps{bottom:12px;padding:0 3%}
+  .db-k>.db-name{top:12px;bottom:auto}
+  .db-k .db-spk{display:none}
+  .db-head{gap:8px}
+  .db-head>b,.db-head>.dim{display:none}
+  .db-head .hide-xs{display:none}
+  .db-title{border-left:0;padding-left:0;flex-basis:100%;order:5}
+}
+@media (prefers-reduced-motion:reduce){.db-w{opacity:1}}
