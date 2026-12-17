@@ -73,7 +73,7 @@ const ROOM = (() => {
         Peep.mount(k.host, peep, { smile: slot.dataset.smile ? +slot.dataset.smile : .9, flip: 'flip' in slot.dataset }).then(c => { k.ctl = c; });
       } else k.host.className = 'rm-dots';
     }
-    if (slot.firstChild !== k.host) slot.replaceChildren(k.host);
+    const moved = slot.firstChild !== k.host; if (moved) slot.replaceChildren(k.host);
     k.slot = slot; k.role = slot.dataset.role || '';
     if (peep) {
       const cls = slot.dataset.cls || '';
@@ -86,7 +86,7 @@ const ROOM = (() => {
         color, base, you: slot.dataset.youColor || '212,245,60', quiet: () => app.querySelectorAll('[data-quiet]'),
         from: () => nums(phone() && k.slot.dataset.fromS || k.slot.dataset.from, [.5, .4]), fromYou: () => nums(phone() && k.slot.dataset.youS || k.slot.dataset.you, [.92, .92]),
       });
-    } else k.ctl.wake();
+    } else { k.ctl.wake(); if (moved) k.ctl.refresh(); }
   }
   function sync() { app.querySelectorAll('[data-peep],[data-dots]').forEach(fill); }
   new MutationObserver(() => { sync(); island(); }).observe(app, { childList: true, subtree: true });
@@ -101,7 +101,7 @@ const ROOM = (() => {
       if (k.ctl.them) { k.ctl.them(v && v.pulse !== undefined ? v.pulse : who === 'them' ? lvl : 0); k.ctl.you(who === 'you' ? lvl * .9 : 0); continue; }
       if (k.role === 'them') { k.ctl.state(who === 'them' ? 'talk' : who === 'you' ? 'listen' : who); k.ctl.level(who === 'them' ? lvl : 0); }
       else if (k.role === 'you') { k.ctl.state(who === 'you' ? 'talk' : 'listen'); k.ctl.level(who === 'you' ? lvl : 0); }
-      else if (k.role === 'ear' && v) k.ctl.state(v.ear || 'listen');
+      else { k.ctl.state(k.role === 'ear' && v && v.ear || 'listen'); k.ctl.level(0); } // nobody keeps their mouth open after losing their part
     }
   })();
   /* A level that looks like speech, for lines without sound (scripts, captions). t = seconds. */

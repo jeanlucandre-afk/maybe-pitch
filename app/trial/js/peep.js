@@ -103,7 +103,7 @@
     };
     const loop = () => { if (dead) { ro.disconnect(); return; } if (!canvas.isConnected) { asleep = true; return; } requestAnimationFrame(loop); head = (head + 1) % N; if (head % 50 === 0) zones(); hist[0][head] = a; hist[1][head] = b; idle = a + b > .01 ? 0 : idle + 1; if (idle < N + 2 && !reduced.matches || idle === 1) paint(); };
     paint(); requestAnimationFrame(loop);
-    return { them: x => { a = x; }, you: x => { b = x; }, wake: () => { if (asleep && !dead) { asleep = false; size(); requestAnimationFrame(loop); } }, stop: () => { dead = true; } };
+    return { them: x => { a = x; }, you: x => { b = x; }, refresh: () => zones(), wake: () => { if (asleep && !dead) { asleep = false; size(); requestAnimationFrame(loop); } }, stop: () => { dead = true; } };
   }
   window.Peep = { mount, dots };
 })();
