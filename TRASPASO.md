@@ -3,10 +3,12 @@
 - FASE 1 hecha (17-dic noche): dirección «Una hora con personas» en `DIRECCION.md`; maqueta real en `direccion/maqueta/`
   (`peep.js` = personaje que habla y puntos de la voz; `rooms.js`/`rooms.css` = salas e isla); capturas en `direccion/capturas/`
   (1440 y 375). Verla: `PORT=3021 node api/_voice/dev-server.js` → http://localhost:3021/direccion/maqueta/
-- ESPERO el sí de Boris (por la planificación). No se ha tocado nada de `app/`, `api/` ni `assets/`.
-- FASE 2 (con el sí): base compartida en `app/trial/` y reparto para 3 o 4 chats, escrito en `DIRECCION.md`.
-- Para la fase 2: `Peep.follow(caja)` ya lee `--lvl` y las clases them/you/held/idle de `#clorbbox`, sin cambiar la voz; en guion no hay
-  `--lvl`, hay que simularlo. `clRender()` repinta la llamada entera: el personaje debe conservarse entre repintados.
+- Boris dijo que sí (17-dic, ~21:40): construir, voz de Katrin en la bienvenida (la graba el chat A) y sin modo oscuro.
+- FASE 2, BASE hecha: `app/trial/js/rooms.js` (isla, mapa, personajes que sobreviven a los repintados, transición), `js/peep.js`, `css/rooms.css`,
+  `js/call-room.js` + `css/call-room.css` (la llamada; `js/call.js` sin tocar; `css/call.css` ya no se carga). Guía: `app/trial/ROOMS.md`.
+  Comprobado: 404/404; llamada guionizada y con motor de voz simulado (hablar, pensar, corte, pulsar para hablar, espera, registrar,
+  `call:ended`) a 1440, 1024 y 375; unión con `boris/voz` sin conflictos y probada. SIN comprobar: voz real de OpenAI (no hay clave en esta copia).
+- Reparto y criterios: `DIRECCION.md`, «Fase 2». Yo (chat E): resultados, atender la base y la revisión final.
 
 ---
 
