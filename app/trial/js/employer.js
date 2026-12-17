@@ -183,33 +183,76 @@ const eAv = (c, s) => av(c.live ? 'you' : c.id, s);
 
 /* ================= COHORT ================= */
 const E_COLS = [['rank', 'Rank', c => eRank(c), 'rule'], ['score', 'Score', c => eHourScore(c), 'ai'], ['craft', 'Craft', c => avg(c.h), 'ai'], ['work', 'Work', c => c.so ? avg(c.so) : null, 'ai'], ['coach', 'Coachability', c => E_COACH_RANK[eCoachOf(c)], 'rule'], ['booked', 'Booked', c => eBooked(c), 'rule'], ['talk', 'Talk %', c => c.talk, 'rule'], ['flags', 'Flags', c => eMetrics(c).flags + eRedFlags(c), 'rule']];
+/* Redesign 17-dic (chat D): the page opens with an answer (who to look at first and why), then a six-column table that fits,
+   one source line for the whole table, and the detail folded underneath. Same data, ids and data-* hooks as before. */
+IC.ex = 'M6 6l12 12M18 6L6 18';
+const E_COACH_TONE = { used: 'good', already: 'good', not_yet: 'bad' };
+const eStrong = c => { const v = eStages(c); const i = v.indexOf(Math.max(...v)); return [E_SECS[i][1], v[i]]; };
+function eWhyLine(c) {
+  const co = eCoachOf(c), fl = eMetrics(c).flags + eRedFlags(c), bk = eBooked(c), [st, sv] = eStrong(c);
+  return [
+    `Strongest at ${st.toLowerCase()} (${sv}%)`,
+    co === 'used' ? 'changed their next call after Katrin\'s feedback' : co === 'already' ? 'asked before answering pushback from call 1' : co === 'not_yet' ? 'didn\'t use Katrin\'s feedback yet' : '',
+    bk ? `${bk} meeting${bk > 1 ? 's' : ''} booked` : 'no meeting booked',
+    fl ? `${fl} flag${fl > 1 ? 's' : ''} to ask about` : 'no flags',
+  ].filter(Boolean);
+}
+const eBar = (v, tone = '') => `<span class="e-bar ${tone}"><i style="width:${Math.max(0, Math.min(100, v || 0))}%"></i></span>`;
+function eTopPicks() {
+  const top = eRanked().slice(0, 3);
+  const [A, B] = top, coachOk = c => ['used', 'already'].includes(eCoachOf(c));
+  const nm = c => c.live ? 'this session\'s candidate' : esc(eFirst(c));
+  const lead = B ? `Start with ${nm(A)} and ${nm(B)}. They scored highest on the hour's checks${coachOk(A) && coachOk(B) ? ' and both asked before answering pushback' : ''}.` : `Start with ${nm(A)}.`;
+  return `<section class="e-answer in" aria-labelledby="e-answer-h">
+   <div class="e-answer-head"><h2 class="h2" id="e-answer-h">Who to look at first</h2><p class="e-lead">${lead}</p></div>
+   <ol class="e-picks">${top.map((c, i) => `<li class="e-pick ${i === 0 ? 'first' : ''}">
+     <a class="e-pick-link" href="#candidate-${c.id}" aria-label="Open ${esc(c.n)}'s evidence"></a>
+     <div class="row" style="gap:12px"><span class="e-rankno">${i + 1}</span>${eAv(c, i === 0 ? 52 : 44)}<div style="min-width:0"><b class="e-pick-name">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<div class="mut e-pick-sub">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</div></div>
+      <div class="e-pick-score"><b>${eHourScore(c) ?? '—'}</b><span>score</span></div></div>
+     <ul class="e-pick-why">${eWhyLine(c).map((t, k) => `<li class="${k === 1 ? (E_COACH_TONE[eCoachOf(c)] || '') : k === 2 ? (eBooked(c) ? 'good' : '') : k === 3 ? ((eMetrics(c).flags + eRedFlags(c)) ? 'bad' : '') : ''}">${esc(t)}</li>`).join('')}</ul>
+     <span class="e-pick-cta">Open the evidence ${ic('right', 14)}</span>
+    </li>`).join('')}</ol>
+  </section>`;
+}
 function employerScreen() {
   let list = eAll().filter(c => (!emp.f.has('booked') || c.demos > 0) && (!emp.f.has('applied') || ['used', 'already'].includes(eCoachOf(c))) && (!emp.f.has('short') || ['short', 'invited'].includes(eStat()[c.id])));
   const col = E_COLS.find(c => c[0] === emp.sort);
   const live = list.find(c => c.live); list = list.filter(c => !c.live).sort((a, b) => ((col[2](a) ?? -1) - (col[2](b) ?? -1)) * emp.dir); if (live) list.unshift(live);
   const sel = eAll().filter(c => emp.sel.has(c.id)).slice(0, 3);
-  return `<div class="screen">${empHead('Candidates')}${eSteps(sel.length >= 2 ? 1 : 1)}
-  <div class="split e-split" style="--cols:minmax(0,1fr) 340px">
-   <main class="e-main">
-    <div class="row" style="flex-wrap:wrap;align-items:flex-end;gap:8px 12px"><h1 class="h1" style="font-size:26px">${T.cohortSize} students did the hour</h1><span class="mut" style="font-size:13px">showing 5 · sample data${live ? ' + this live session' : ''}</span>
-     <div class="row" style="margin-left:auto;gap:8px;flex-wrap:wrap">${[['booked', 'Booked ≥ 1 demo'], ['applied', 'Used Katrin\'s feedback'], ['short', 'Shortlist only']].map(([k, l]) => `<button class="chip ${emp.f.has(k) ? 'on' : ''}" data-efilt="${k}">${l}</button>`).join('')}</div></div>
-    <div class="stats" style="--min:150px">${[['38', 'finished the hour', 'rule'], ['114', 'calls recorded', 'rule'], ['41', 'demos booked', 'rule'], ['9:40', 'median time to first dial', 'rule'], ['63%', 'used Katrin\'s feedback in call 2', 'ai']].map(([a, b, p], i) => `<div class="panel in" style="padding:12px 14px;animation-delay:${i * 60}ms"><div class="mono" style="font-size:22px;font-weight:500;letter-spacing:-.03em">${a}</div><div class="mut" style="font-size:12.5px;margin:2px 0 7px">${b}</div>${PV[p]}</div>`).join('')}</div>
-    <div class="row e-sorted"><b>Sorted by score. Outcomes are shown, not added.</b><span class="mut">Ties go to coachability. Click a header to sort by coachability, booked meetings or fewest flags.</span></div>
-    <section class="panel" style="overflow:auto">
-     <table class="tbl e-tbl"><thead><tr><th><span class="e-hide-s">Compare</span></th><th>Student</th><th class="e-hide-m">Shapes</th>${E_COLS.map(([k, l]) => `<th><button data-esort="${k}" class="${emp.sort === k ? 'on' : ''}">${l}${emp.sort === k ? (emp.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}<th>Deal outcome</th><th>Katrin ${AI}</th><th>Status</th></tr></thead>
-     <tbody>${list.map((c, i) => { const m = eMetrics(c); return `<tr class="click ${c.live ? 'e-live' : ''}" data-cand="${c.id}"><td><button class="e-check ${emp.sel.has(c.id) ? 'on' : ''}" data-esel="${c.id}" aria-label="Compare ${esc(c.n)}">${emp.sel.has(c.id) ? ic('check', 12) : ''}</button></td><td><span class="row">${eAv(c, 34)}<span><b style="font-weight:500">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<br><span class="mut" style="font-size:12px">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</span></span></span></td><td class="e-hide-m"><span class="row" style="gap:2px">${hex(c.h, T.hard, { size: 46, labels: false })}${c.so ? hex(c.so, T.soft, { size: 46, labels: false }) : '<span class="e-nomeasure" title="How they work isn\'t scored for a live hour">—</span>'}</span></td>${E_COLS.map(([k, , f]) => { const v = f(c); return `<td class="mono" style="${emp.sort === k ? 'color:var(--accent-ink);font-weight:600' : ''}">${k === 'coach' ? `<span class="e-cst ${({ used: 'yes', already: 'yes', not_yet: 'no' })[eCoachOf(c)] || ''}" title="Katrin's feedback, checked on the calls after the 1:1">${esc(E_COACH_LABEL[eCoachOf(c)])}</span>` : v == null ? '<span class="dim" title="Not measured in this trial">—</span>' : k === 'rank' ? `#${v}${v <= 2 ? ' <span class="e-top">Top</span>' : ''}` : k === 'score' ? `<b>${v}</b>` : k === 'talk' ? v + '%' : k === 'flags' ? (v ? `<span class="e-flag">${v}</span>` : '<span class="dim">0</span>') : v}</td>`; }).join('')}<td><span class="chip">${esc(c.o)}</span></td><td style="font-size:13px">${c.v}</td><td>${eStatChip(c.id)}</td></tr>`; }).join('')}</tbody></table>
-     <div class="row e-legend"><span class="mut">Score = the hour's checks, each with a quote · skill scores</span>${PV.ai}<span class="mut">· coachability, booked, talk %, flags (tab, paste, red flags)</span>${PV.rule}<span class="mut">· Katrin = the AI manager's would-hire note · deal outcome kept apart from scores</span></div>
-    </section>
+  const th = (k, l, cls = '') => `<th class="${cls}"><button data-esort="${k}" class="${emp.sort === k ? 'on' : ''}">${l}${emp.sort === k ? (emp.dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`;
+  const invited = Object.values(eStat()).filter(x => x === 'invited').length;
+  return `<div class="screen">${empHead('Candidates')}${eSteps(1)}
+  <div class="e-wrap">
+   <header class="e-pagehead">
+    <div><h1 class="h1">December cohort</h1>
+     <p class="e-facts-line">${T.cohortSize} students finished the hour · 114 calls recorded · 41 meetings booked · median first dial 9:40 <span class="e-sample">sample data${live ? ' + this live session' : ''}</span></p></div>
+   </header>
+   ${eTopPicks()}
+   <section class="e-listsec">
+    <div class="row e-listhead"><h2 class="h3">All candidates</h2><span class="mut" style="font-size:13px">Showing ${list.length} of ${T.cohortSize}. Tick up to three to compare or invite.</span>
+     <div class="row" style="margin-left:auto;gap:6px;flex-wrap:wrap">${[['booked', 'Booked a meeting'], ['applied', 'Used Katrin\'s feedback'], ['short', 'Shortlist only']].map(([k, l]) => `<button class="chip ${emp.f.has(k) ? 'on' : ''}" data-efilt="${k}">${emp.f.has(k) ? ic('check', 12) : ''}${l}</button>`).join('')}</div></div>
+    <div class="panel e-tblwrap">
+     <table class="tbl e-tbl"><thead><tr>${th('rank', 'Candidate')}${th('score', 'Score')}${th('coach', 'Used Katrin\'s feedback', 'e-hide-s')}${th('booked', 'Meetings')}${th('flags', 'Flags', 'e-hide-s')}<th class="e-hide-m">Status</th></tr></thead>
+     <tbody>${list.map(c => { const m = eMetrics(c), fl = m.flags + eRedFlags(c), co = eCoachOf(c), sc = eHourScore(c), bk = eBooked(c), rk = eRank(c); return `<tr class="click ${c.live ? 'e-live' : ''} ${emp.sel.has(c.id) ? 'sel' : ''}" data-cand="${c.id}">
+      <td><span class="row" style="gap:10px"><button class="e-check ${emp.sel.has(c.id) ? 'on' : ''}" data-esel="${c.id}" aria-label="Select ${esc(c.n)}">${emp.sel.has(c.id) ? ic('check', 12) : ''}</button><span class="e-rk">${rk}</span>${eAv(c, 34)}<span style="min-width:0"><b class="e-name">${esc(c.n)}</b>${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ''}<br><span class="mut e-sub">${esc(c.s)}${c.live ? '' : ' · <span class="e-sample">sample</span>'}</span></span></span></td>
+      <td><span class="row e-scorecell"><b>${sc ?? '—'}</b>${eBar(sc)}</span></td>
+      <td class="e-hide-s"><span class="e-tag ${E_COACH_TONE[co] || ''}">${esc(E_COACH_LABEL[co])}</span></td>
+      <td>${bk ? `<span class="e-tag good">${bk} booked</span>` : '<span class="e-tag">None</span>'}${/advanced|follow/.test(c.o) ? `<div class="mut e-sub e-hide-m">${esc(c.o)}</div>` : ''}</td>
+      <td class="e-hide-s">${fl ? `<span class="e-tag bad">${fl} to ask about</span>` : '<span class="mut">None</span>'}</td>
+      <td class="e-hide-m">${eStatChip(c.id)}</td></tr>`; }).join('')}</tbody></table>
+     <p class="e-source"><span class="pv ai">AI review</span> Score: each call checked step by step, every check backed by a quote from the call. <span class="pv rule">Rule-based</span> Feedback used, meetings and flags: counted from the calls and the activity log. Meetings never add to the score.</p>
+    </div>
     ${eBulk()}
-    ${eGrid()}
-    ${sel.length >= 2 ? eCompare(sel) : sel.length ? '' : `<div class="e-hint">${ic('users', 15)} Tick students to compare them side by side or move them to the next interview round.</div>`}
-   </main>
-   <aside class="e-aside">
-    <div class="panel" style="padding:14px 16px"><div class="row"><b style="font-size:14px">This cohort</b><span style="margin-left:auto">${PV.rule}</span></div>
-     ${T.cohortFunnel.map(([l, n], i) => { const v = l === 'Invited' ? Object.values(eStat()).filter(x => x === 'invited').length : n; return `<div class="e-fun"><span>${l}</span><div><i class="in" style="width:${Math.max(2, v / 41 * 100)}%;animation-delay:${i * 80}ms"></i></div><span class="mono">${v}</span></div>`; }).join('')}</div>
-    <div class="panel" style="padding:14px 16px;text-align:center"><b style="font-size:14px">Cohort shape · sales craft</b><div style="display:flex;justify-content:center">${hex(T.cohortMedian.h, T.hard, { size: 230, font: 10, num: false })}</div><div class="dim" style="font-size:12px">Median of ${T.cohortSize} · ${PV.ai}</div></div>
-    <div class="panel" style="padding:14px 16px"><div class="label">Best moment this week</div><div style="font-size:14.5px;margin:6px 0">"Fair. Who owned updating the old tool? If nobody did, maybe the tool wasn't the problem."</div><a href="#candidate-yusuf" class="r-moment" style="text-decoration:none">${ic('play', 10)} Yusuf K. → Jonas · 13:34</a></div>
-   </aside></div></div>`;
+    ${sel.length >= 2 ? eCompare(sel) : ''}
+   </section>
+   <details class="e-fold"><summary><span class="h3">Stage by stage</span><span class="mut">Where each candidate is strong, step by step through the call</span>${ic('right', 16)}</summary>${eGrid()}</details>
+   <details class="e-fold"><summary><span class="h3">About this cohort</span><span class="mut">How many got how far, the typical shape and the best moment this week</span>${ic('right', 16)}</summary>
+    <div class="e-cohort">
+     <div class="panel e-pad"><b>How far they got</b>${T.cohortFunnel.map(([l, n], i) => { const v = l === 'Invited' ? invited : n; return `<div class="e-fun"><span>${l}</span><div><i style="width:${Math.max(2, v / 41 * 100)}%"></i></div><span class="mono">${v}</span></div>`; }).join('')}<p class="e-source" style="padding:10px 0 0"><span class="pv rule">Rule-based</span></p></div>
+     <div class="panel e-pad" style="text-align:center"><b>Typical sales skills in this cohort</b><div style="display:flex;justify-content:center">${hex(T.cohortMedian.h, T.hard, { size: 230, font: 10.5, num: false })}</div><p class="e-source" style="justify-content:center;padding:0"><span class="pv ai">AI review</span> median of ${T.cohortSize}</p></div>
+     <div class="panel e-pad"><b>Best moment this week</b><blockquote class="e-quote">"Fair. Who owned updating the old tool? If nobody did, maybe the tool wasn't the problem."</blockquote><a href="#candidate-yusuf" class="r-moment" style="text-decoration:none">${ic('play', 10)} Yusuf K. → Jonas · 13:34</a></div>
+    </div></details>
+  </div></div>`;
 }
 /* paquete 4, 2.1: candidate x stage, each cell clicks through to that stage's checks and quotes */
 function eGrid() {
@@ -218,14 +261,14 @@ function eGrid() {
     const v = eStages(c), co = eCoachOf(c), crm = eCrmOf(c);
     return `<tr><td><span class="row" style="gap:8px">${eAv(c, 24)}<span>${esc(c.n)}${c.live ? ' <span class="e-livechip"><i></i>Live</span>' : ' <span class="e-sample">sample</span>'}</span></span></td>
       ${E_SECS.map(([id, l], i) => `<td><button class="e-gcell ${band(v[i])}" data-egrid="${c.id}|${id}" title="${esc(c.n)} · ${l}: open the checks">${v[i]}%</button></td>`).join('')}
-      <td><button class="e-gcell ic ${co === 'used' || co === 'already' ? 'st' : co === 'not_yet' ? 'lo' : ''}" data-egrid="${c.id}|coach" title="${esc(E_COACH_LABEL[co])}">${co === 'used' || co === 'already' ? '✓' : co === 'not_yet' ? '✗' : '–'}</button></td>
-      <td><button class="e-gcell ic ${crm === true ? 'st' : crm === false ? 'lo' : ''}" data-egrid="${c.id}|crm" title="${crm === true ? 'CRM matches the calls' : crm === false ? 'CRM doesn\'t match a call' : 'Not logged yet'}">${crm === true ? '✓' : crm === false ? '✗' : '–'}</button></td></tr>`;
+      <td><button class="e-gcell ic ${co === 'used' || co === 'already' ? 'st' : co === 'not_yet' ? 'lo' : ''}" data-egrid="${c.id}|coach" title="${esc(E_COACH_LABEL[co])}">${co === 'used' || co === 'already' ? ic('check', 13) : co === 'not_yet' ? ic('ex', 13) : '–'}</button></td>
+      <td><button class="e-gcell ic ${crm === true ? 'st' : crm === false ? 'lo' : ''}" data-egrid="${c.id}|crm" title="${crm === true ? 'CRM matches the calls' : crm === false ? 'CRM doesn\'t match a call' : 'Not logged yet'}">${crm === true ? ic('check', 13) : crm === false ? ic('ex', 13) : '–'}</button></td></tr>`;
   }).join('');
   const M = T.cohortMedian.h.slice(0, 5);
-  return `<section class="panel e-grid in"><div class="row e-tl-head" style="padding:12px 16px 4px"><b>Where each candidate is strong</b><span class="mut" style="font-size:12.5px">share of each stage's checks met, across the hour · click a cell for the quotes</span><span style="margin-left:auto" class="row">${PV.ai}${PV.rule}</span></div>
-    <div style="overflow-x:auto"><table class="tbl e-gtbl"><thead><tr><th>Candidate</th>${E_SECS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Coachability</th><th>CRM matches</th></tr></thead>
+  return `<section class="panel e-grid"><div class="row e-tl-head" style="padding:12px 16px 4px"><span class="mut" style="font-size:13px">Share of each step's checks met across the hour. Click a cell to read the quotes.</span></div>
+    <div style="overflow-x:auto"><table class="tbl e-gtbl"><thead><tr><th>Candidate</th>${E_SECS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Used feedback</th><th>CRM matches the call</th></tr></thead>
     <tbody>${rows}<tr class="e-gmed"><td class="mut">Cohort median <span class="e-sample">sample</span></td>${M.map(v => `<td><span class="e-gcell ${band(v)}">${v}%</span></td>`).join('')}<td class="dim">–</td><td class="dim">–</td></tr></tbody></table></div>
-    <div class="dim e-tl-foot" style="padding:0 16px 12px">Sample candidates are illustrative. This hour's candidate is real. Bands: strong 75+, ok 45+.</div></section>`;
+    <p class="e-source" style="padding:4px 16px 14px"><span class="pv ai">AI review</span> the steps · <span class="pv rule">Rule-based</span> feedback used and CRM matches. Green 75% and up, red under 45%. Sample candidates are illustrative; this hour's candidate is real.</p></section>`;
 }
 function eBulk() {
   const sel = eAll().filter(c => emp.sel.has(c.id) && eStat()[c.id] !== 'invited');

@@ -49,7 +49,7 @@ function hex(vals, axes, { size = 260, labels = true, compare = null, font = 12,
     s += `<polygon class="hexfill" points="${poly(vals)}" style="fill:var(--hex-fill);stroke:var(--accent-strong)" stroke-width="2" stroke-linejoin="round"/>`;
     vals.forEach((v, i) => { const [x, y] = pt(i, R * v / 100); s += `<circle class="hexfill" cx="${x}" cy="${y}" r="3.5" style="fill:var(--accent-strong)"/>`; });
   }
-  if (labels) axes.forEach((l, i) => { const [x, y] = pt(i, R + 24); s += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${font}" style="fill:var(--mut)" font-family="Geist">${l}${vals && num ? `<tspan x="${x}" dy="${font + 3}" font-family="Geist Mono" style="fill:var(--accent-ink)">${vals[i]}</tspan>` : ''}</text>`; });
+  if (labels) axes.forEach((l, i) => { const [x, y] = pt(i, R + 24); s += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="${font}" style="fill:var(--mut);font-family:var(--font)">${l}${vals && num ? `<tspan x="${x}" dy="${font + 3}" style="fill:var(--accent-ink);font-weight:600">${vals[i]}</tspan>` : ''}</text>`; });
   return s + '</svg>';
 }
 const mgrMsg = (t, time, cls = '') => `<div class="msg ${cls}">${av('katrin', 30)}<div style="flex:1"><div style="font-size:12.5px"><b>Katrin</b> ${AI} <span class="mono dim" style="font-size:11px">${time}</span></div><div style="font-size:14px;line-height:1.45;margin-top:3px;color:var(--ink2)">${t}</div></div></div>`;
@@ -58,7 +58,7 @@ const mgrMsg = (t, time, cls = '') => `<div class="msg ${cls}">${av('katrin', 30
 const ROUTES = [['onboarding', 'Onboarding', 'Student'], ['crm', 'CRM', 'Student'], ['call', 'Live call', 'Student'], ['debrief', '1:1', 'Student'], ['results', 'Results', 'Student'], ['employer', 'Cohort', 'Employer'], ['candidate-yusuf', 'Candidate', 'Employer']];
 const getTheme = () => { try { return localStorage.getItem('maybe-trial-theme'); } catch { return null; } };
 function applyTheme(t) {
-  const theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const theme = t || 'light'; /* light first (redesign 17-dic): dark only when chosen */
   document.documentElement.dataset.theme = theme;
   const b = $('#tgl'); if (b) b.innerHTML = theme === 'dark' ? `${ic('sun', 14)} Light` : `${ic('moon', 14)} Dark`;
 }

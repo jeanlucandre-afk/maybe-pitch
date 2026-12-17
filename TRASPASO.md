@@ -1,3 +1,24 @@
+# TRASPASO · chat D · rediseño de la hora de prueba (rama boris/diseno, sale de boris/demo 900c5bf)
+
+Encargo: cambio notable de UI y UX. Plazo: 08:30 del 18-dic. Sin push ni PR (la planificación junta).
+
+## Estado
+- PARADA DE MUESTRA hecha: dirección nueva aplicada a `#employer` y `#results`. Capturas en `muestra/` (1440 y 375 claro,
+  1440 oscuro; `ANTES-*` = cómo estaba). Espero el sí de Boris antes de seguir con el resto de pantallas.
+- Dirección: modo claro por defecto (oscuro solo si se elige), fondo gris azulado claro con paneles blancos, tinta azul
+  marino (no negro), violeta de marca en botones y selección, verde = cerró/cumplió, ámbar = avanzó/a mejorar,
+  rojo = alerta. Tipos: Figtree (texto) + Bricolage Grotesque (títulos); monoespaciada solo en marcas de tiempo.
+  Procedencia como etiqueta discreta (punto de color) y una sola línea de fuente por sección.
+- Archivos compartidos tocados: `trial.css` (tokens y piezas), `index.html` (fuentes, claro por defecto, ?v=1217d),
+  `js/core.js` (claro por defecto, fuente del hexágono). `tools/shots.cjs`: capturas con Playwright (solo para revisar).
+- Lógica intacta: mismos ids, clases y data-* que usan los scripts; no se tocó api/, assets/voice/, datos ni MAYBE_HOUR.
+
+## Falta (tras el sí)
+- Aplicar a #onboarding, #crm, #call, #debrief, #candidate-*, barra del presentador; candidato con veredicto arriba.
+- Pruebas node --test (404), recorrido completo 1440/375 claro y oscuro, capturas en `final/`.
+
+---
+
 # TRASPASO · rama boris/demo (junta boris/voz y boris/calificacion)
 
 ## Chat A · voz

@@ -6,6 +6,9 @@
 IC.rdl = 'M12 3v12M7 10l5 5 5-5M4 21h16';
 IC.rlock = 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4';
 IC.reye = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6';
+IC.ex = IC.ex || 'M6 6l12 12M18 6L6 18';
+/* tab ids stay the same (code and tests use them); only the words on the tabs are plainer */
+const R_TABS = { Feedback: 'Feedback', Scorecard: 'Step by step', Analytics: 'Talk numbers', Objections: 'Pushback', Skills: 'Skills' };
 
 const rClip = C => C.recMs ? C.recMs / 1000 : rSecs(C.lines.length ? C.lines[C.lines.length - 1][0] : '0:00') + 8;
 
@@ -232,11 +235,10 @@ function resPanel() {
   const fbPv = lv && R.S.graded.some(c => c.grade.provenance.grade !== 'AI review') ? PV.rule : PV.ai;
   if (res.tab === 'Feedback') return `<div class="r-pad r-grid2">
     ${resStatus(R)}
-    ${[['What went well', R.well, 'good'], ['What to improve', R.improve, 'miss']].map(([t, l, k]) => `<div><div class="row" style="margin-bottom:6px"><b>${t}</b><span style="margin-left:auto">${fbPv}</span></div>${l.length ? l.map(([x, call, at, moment = true], i) => `<div class="r-fb ${k} in" style="animation-delay:${i * 70}ms"><div>${esc(x)}</div>${moment ? resMoment(call, at) : ''}</div>`).join('') : `<div class="mut" style="font-size:13.5px;padding:8px 0">${lv && R.S.graded.length ? 'Nothing to list here for these calls.' : 'Appears when a call is reviewed.'}</div>`}</div>`).join('')}
-    <div class="r-span panel r-next"><div class="row label" style="gap:6px">${ic('flag', 13)} One thing to practise next time</div><p>${esc(R.practise)}</p><div class="row dim" style="font-size:12px;gap:6px">${lv ? `From your scorecards${R.practiseFrom ? `: "${esc(R.practiseFrom)}" is the step that weighs most` : ''} ${fbPv}` : `Katrin's one piece of feedback from your 1:1 ${PV.ai}`}</div></div>
-    <div class="r-span"><div class="row" style="margin-bottom:8px;flex-wrap:wrap"><b>Across your ${lv ? (R.S.graded.length === 1 ? 'call' : R.S.graded.length + ' calls') : 'three calls'}</b><span class="mut" style="font-size:12.5px">your own numbers, call by call</span><span style="margin-left:auto">${PV.rule}</span></div>
-      <div class="r-prog">${R.progress.map(([l, v]) => `<div class="panel"><div class="mut" style="font-size:12.5px">${l}</div><div class="row mono" style="gap:8px;margin-top:6px;font-size:20px">${v.length ? v.map((x, i) => `<span class="${i === 1 ? 'acc' : ''}">${x}</span>${i < v.length - 1 ? '<span class="dim" style="font-size:14px">→</span>' : ''}`).join('') : '<span class="dim">—</span>'}</div><div class="row dim" style="font-size:11.5px;gap:14px;margin-top:2px">${(lv ? R.progressCalls : ['Call 1', 'Call 2', 'Call 3']).map(c => `<span>${c}</span>`).join('')}</div></div>`).join('')}</div>${lv ? '<div class="dim" style="font-size:12px;margin-top:8px">Katrin\'s tip came after call 1. This is what changed.</div>' : ''}</div>
-    <div class="r-span r-outcome"><span class="mut">Deal outcome, kept apart from your scores</span><b>${esc(R.outcome)}</b>${PV.rule}</div>
+    ${[['What went well', R.well, 'good'], ['What to improve', R.improve, 'miss']].map(([t, l, k]) => `<div><h3 class="h3 r-fbh ${k}">${t}</h3>${l.length ? l.map(([x, call, at, moment = true], i) => `<div class="r-fb ${k} in" style="animation-delay:${i * 70}ms"><div>${esc(x)}</div>${moment ? resMoment(call, at) : ''}</div>`).join('') : `<div class="mut" style="font-size:13.5px;padding:8px 0">${lv && R.S.graded.length ? 'Nothing to list here for these calls.' : 'Appears when a call is reviewed.'}</div>`}</div>`).join('')}
+    <div class="r-span"><div class="row" style="margin-bottom:10px;flex-wrap:wrap;gap:4px 10px"><h3 class="h3">Across your ${lv ? (R.S.graded.length === 1 ? 'call' : R.S.graded.length + ' calls') : 'three calls'}</h3><span class="mut" style="font-size:13px">your own numbers, call by call${lv ? '. Katrin\'s tip came after call 1' : ''}</span></div>
+      <div class="r-prog">${R.progress.map(([l, v]) => `<div class="panel"><div class="mut" style="font-size:13px">${l}</div><div class="row r-progv">${v.length ? v.map((x, i) => `<span class="${i === v.length - 1 && v.length > 1 ? 'acc' : ''}">${x === '✓' ? ic('check', 18) : x === '✗' ? ic('ex', 18) : x}</span>${i < v.length - 1 ? `<span class="dim r-arrow">${ic('right', 14)}</span>` : ''}`).join('') : '<span class="dim">—</span>'}</div><div class="row dim" style="font-size:12px;gap:14px;margin-top:2px">${(lv ? R.progressCalls : ['Call 1', 'Call 2', 'Call 3']).map(c => `<span>${c}</span>`).join('')}</div></div>`).join('')}</div></div>
+    <p class="r-span r-source">${fbPv} What went well and what to improve, each tied to a moment you can replay. ${PV.rule} The numbers across your calls and the meeting outcome, counted from the calls. The outcome never changes your feedback.</p>
   </div>`;
   if (res.tab === 'Scorecard') {
     if (lv) return resLiveScore(R);
@@ -263,6 +265,21 @@ function resPanel() {
   return '';
 }
 
+
+/* Redesign 17-dic (chat D): the page opens with the answer: how the hour went, what you did well, one thing to practise */
+function resAnswer(R) {
+  const lv = R.live, well = R.well.slice(0, 2), booked = lv ? R.S.outcomes.booked : (String(R.outcome).match(/(\d+)\s*(booked|demo)/) || [])[1];
+  const n = lv ? R.S.graded.length : 3;
+  const head = !lv || n ? `Your ${n === 1 ? 'call' : n + ' calls'}, reviewed` : 'Your calls are being reviewed';
+  return `<section class="r-answer in" aria-labelledby="r-answer-h">
+    <div class="r-answer-top"><h2 class="h2" id="r-answer-h">${head}</h2><span class="r-outtag ${booked ? 'good' : ''}">${esc(R.outcome)}</span><span class="pv rule">Rule-based · kept apart from your feedback</span></div>
+    <div class="r-answer-grid">
+     <div class="r-did"><h3 class="h3 r-fbh good">What you did well</h3>${well.length ? well.map(([x, call, at, moment = true]) => `<div class="r-fb good"><div>${esc(x)}</div>${moment ? resMoment(call, at) : ''}</div>`).join('') : `<div class="mut" style="font-size:14px;padding:6px 0">${lv ? 'Appears when a call is reviewed.' : ''}</div>`}</div>
+     <div class="r-practise"><h3 class="h3">${ic('flag', 16)} One thing to practise next time</h3><p>${esc(R.practise)}</p><div class="r-practise-src">${lv ? `From your scorecards${R.practiseFrom ? `: "${esc(R.practiseFrom)}" is the step that weighs most` : ''}` : 'Katrin\'s one piece of feedback from your 1:1'}</div></div>
+    </div>
+  </section>`;
+}
+
 function resultsScreen() {
   const R = resR();
   if (!R.calls[res.call]) res.call = Object.keys(R.calls)[0];
@@ -270,25 +287,28 @@ function resultsScreen() {
   const lv = R.live, nCalls = lv ? R.S.calls.length : 3;
   const mins = lv ? Math.max(1, Math.round((Date.now() - trialStart) / 60000)) : 58;
   const day = new Date().toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
-  return `<div class="screen">
+  return `<div class="screen r-screen">
+   <div class="r-wrap">
    <div class="row r-top">
-    <div><div class="mut row" style="font-size:13px;gap:6px">${logo('currentColor', 12)} My trials › Plotline · SDR</div><h1 class="h1" style="font-size:26px;margin-top:2px">Your hour at Plotline</h1></div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><span class="chip">${nCalls} call${nCalls === 1 ? '' : 's'} · ${lv ? (R.calls['1:1 · Katrin'] ? '1 1:1' : 'no 1:1 yet') : '2 1:1s'}</span><span class="chip mono">${lv ? day : 'Dec 16'} · ${mins} min</span><span class="chip">${ic('rlock', 12)} Your evidence</span>${lv ? '' : '<span class="chip r-sample" title="No call from this session yet: this is the sample hour">Sample hour</span>'}</div>
+    <div><div class="mut row r-crumb">${logo('currentColor', 12)} My trials › Plotline · SDR</div><h1 class="h1">Your hour at Plotline</h1>
+     <div class="r-meta">${nCalls} call${nCalls === 1 ? '' : 's'} · ${lv ? (R.calls['1:1 · Katrin'] ? 'one 1:1 with Katrin' : 'no 1:1 yet') : 'two 1:1s with Katrin'} · ${lv ? day : 'Dec 16'} · ${mins} min ${lv ? '' : '<span class="r-sample" title="No call from this session yet: this is the sample hour">Sample hour</span>'}</div></div>
     <div class="row" style="margin-left:auto;gap:8px"><button class="btn ghost" data-rdl>${ic('rdl', 14)} ${lv ? 'Download transcripts' : 'Download recordings'}</button><a class="btn" href="#onboarding">Try another trial</a></div>
    </div>
    ${!lv && window.MAYBE_HOUR && MAYBE_HOUR.calls().length ? `<div class="r-who-sees r-offline">${ic('flag', 14)}<span>Your calls are saved, but their review can't load right now (no connection). Below is the sample hour; your own review appears here when it's back.</span><button class="chip" data-rretry="all">Try again</button></div>` : ''}
-   <div class="r-who-sees">${ic('reye', 14)}<span>Plotline's hiring team sees the same ${lv ? 'transcripts' : 'recordings'}, notes and skill shapes, and a person there decides whether to invite you. They don't see this coaching page. Nothing is shared outside Plotline unless you add it to your profile.</span></div>
+   ${resAnswer(R)}
+   <div class="r-who-sees">${ic('rlock', 14)}<span><b>This page is yours.</b> Plotline's hiring team sees the same ${lv ? 'transcripts' : 'recordings'} and notes, and a person there decides whether to invite you. They don't see this coaching page.</span></div>
    <div class="split r-split">
     <section class="r-left">
+     <h2 class="h3">Your calls</h2>
      <div class="seg">${Object.keys(R.calls).map(c => `<button class="${c === res.call ? 'on' : ''}" data-rcall="${esc(c)}">${esc(c)}</button>`).join('')}</div>
      ${C.live ? resLivePlayer(C) : resPlayer(C)}
      ${resTranscript(C)}
     </section>
     <section class="panel r-right">
-     <div class="tabs">${['Feedback', 'Scorecard', 'Analytics', 'Objections', 'Skills'].map(x => `<button class="${x === res.tab ? 'on' : ''}" data-rtab="${x}">${x}</button>`).join('')}</div>
+     <div class="tabs">${['Feedback', 'Scorecard', 'Analytics', 'Objections', 'Skills'].map(x => `<button class="${x === res.tab ? 'on' : ''}" data-rtab="${x}">${R_TABS[x]}</button>`).join('')}</div>
      ${resPanel()}
     </section>
-   </div></div>`;
+   </div></div></div>`;
 }
 
 /* playback: advances a simulated clock (x8 speed) and lights up the transcript; no audio file in the mockup */
@@ -329,7 +349,7 @@ SCREENS.results = {
   render: resultsScreen,
   enter() { res.playing = false; res.t = 0; res.hi = -1; if (resA.el) { resA.el.pause(); resA.el.currentTime = 0; } if (window.MAYBE_HOUR) MAYBE_HOUR.refresh(); },
   click(t, ds) {
-    if (!t.closest('.r-split, .r-top, .r-offline')) return false;
+    if (!t.closest('.r-split, .r-top, .r-offline, .r-answer')) return false;
     if ('rcall' in ds) { res.call = ds.rcall; res.t = 0; res.hi = -1; res.playing = false; if (resA.el) resA.el.pause(); clearTimers(); render(); }
     else if ('rtab' in ds) { res.tab = ds.rtab; render(); }
     else if ('rretry' in ds) { if (window.MAYBE_HOUR) (ds.rretry === 'all' ? MAYBE_HOUR.calls().map(c => c.prospect) : [ds.rretry]).forEach(p => MAYBE_HOUR.grade(p)); }
