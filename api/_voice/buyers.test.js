@@ -582,6 +582,21 @@ describe('the buyer call engine', () => {
     assert.equal(p.track.enabled, false);
   });
 
+  it('the microphone waits for the speakers to go quiet, but a hissing line cannot keep it shut', async () => {
+    const p = page({ audio: true });
+    p.start({ prospect: 'jonas' });
+    await p.open();
+    p.state.pcs.at(-1).ontrack({ streams: [{ kind: 'remote', getAudioTracks: () => [{}] }] });
+    await p.clock.advance(3000);
+    await buyerSays(p, 0, 'Kranich Studio, Jonas speaking.');
+    p.state.remoteLevel = 0.08; // still playing in the speakers after the server's stop
+    await p.clock.advance(600);
+    assert.equal(p.track.enabled, false, 'closed while the speakers still play the buyer');
+    p.state.remoteLevel = 0.012; // the line's hiss
+    await p.clock.advance(400);
+    assert.equal(p.track.enabled, true, 'hiss is not a voice');
+  });
+
   it('?barge=0 turns interruptions off', async () => {
     const p = page({ audio: true, search: '?barge=0' });
     await connected(p, 'aylin');

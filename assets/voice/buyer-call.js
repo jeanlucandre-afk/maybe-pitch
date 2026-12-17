@@ -36,7 +36,9 @@
   //   says it finished sending (the speakers may still be playing: with laptop speakers the buyer could hear itself);
   // - the student can interrupt: a clear voice for BARGE_MS over the buyer stops the buyer and opens the microphone.
   //   Heard on a copy of the microphone that is never sent, so nothing reaches the server until the student really talks.
-  const REOPEN_MS = 250, REMOTE_ON = 0.01, BARGE_MS = 400, BARGE_MIN = 0.03;
+  // REMOTE_ON is a voice, not the line's own hiss (OpenAI's stream sits around 0.01 between words: a real test call kept the
+  // microphone shut with 0.01). REOPEN_CAP_MS: never wait longer than this after the server's stop, whatever the speakers do.
+  const REOPEN_MS = 250, REMOTE_ON = 0.03, REOPEN_CAP_MS = 1200, BARGE_MS = 400, BARGE_MIN = 0.03;
   const MAX_TURNS = 200, MAX_TURN_LENGTH = 2000;
   // quietMs: the buyer checks in after that much silence; silentMs: after that much more, the buyer says goodbye (brief: 20 s).
   const DEFAULTS = { ringMinMs: 3800, wrapMs: 330000, maxMs: 390000, monologueMs: 40000, monologueEnds: false, quietMs: 8000, silentMs: 12000 };
@@ -178,7 +180,8 @@
   function updateMic(c) {
     const track = c.link && c.link.track;
     if (!track) return;
-    const quiet = c.barging || now() - (c.remoteAt || 0) > REOPEN_MS; // what the speakers play, not what the server sent
+    // what the speakers play, not what the server sent; capped, so a hissing line can never keep the microphone shut
+    const quiet = c.barging || now() - (c.remoteAt || 0) > REOPEN_MS || now() - (c.agentStoppedAt || 0) > REOPEN_CAP_MS;
     const open = manual ? talking || !!c.talkTail : (!c.agentSpeaking && !c.micHold && quiet) || c.barging;
     track.enabled = c.phase === 'live' && c.answered && !c.hangingUp && !c.muted && !c.held && open;
   }
@@ -327,6 +330,7 @@
   function speakingStopped(c, immediate, responseId) {
     if (!c.agentSpeaking) return;
     c.agentSpeaking = false;
+    c.agentStoppedAt = now();
     c.lastActivity = now();
     const said = responseId || c.lastResponse;
     if (said && !c.audioEnd.has(said)) c.audioEnd.set(said, elapsed(c));
