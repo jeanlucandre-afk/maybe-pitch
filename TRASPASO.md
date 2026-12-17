@@ -63,6 +63,10 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
     `?duplex=1` lo quita). Medido con 40 % de eco: de frases cortadas y preguntas sin contestar a llamadas correctas.
   - Pruebas: `live.test.js` 31, `buyers.test.js` 95, `mara.test.js` 139, `quality.test.js` 5, en verde.
 
+- **Voz de Katrin en la bienvenida** (encargo de la planificación, 17-dic noche): 7 mp3 en `C:\dev\maybe-rediseno\app\trial\audio\`
+  (`katrin-welcome-1..7.mp3`, carpeta del chat E; los commitea él). `gpt-4o-mini-tts`, voz **`coral`**, con instrucciones de tono.
+  Guion: `node api/_voice/quality/katrin-welcome.js` (recorta, normaliza a −16 LUFS, mp3 mono 128 kbps; `--check` solo mide).
+
 ## Falta
 
 - La prueba hablando de verdad (Boris, 18-dic 9:00, guion en `CALIDAD-VOZ-v2.md` §8): voces de GPT-Live de oído (`cinder`,
