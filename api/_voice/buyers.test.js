@@ -642,8 +642,7 @@ describe('server', () => {
         assert.equal(session.audio.input.transcription.prompt, BUYERS[prospect].context);
         assert.equal(session.model, 'gpt-realtime-2.1');
         assert.deepEqual(session.reasoning, { effort: 'low' });
-        assert.equal(session.audio.input.turn_detection.type, 'semantic_vad');
-        assert.equal(session.audio.input.turn_detection.eagerness, BUYERS[prospect].eagerness);
+        assert.deepEqual(session.audio.input.turn_detection, { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: 650, create_response: true, interrupt_response: true });
         assert.match(res.body.buyerVersion, /^\d{4}-\d{2}-\d{2}-[0-9a-f]{8}$/);
       });
     }
@@ -651,6 +650,16 @@ describe('server', () => {
     it('the three buyers have three different voices', () => {
       const { BUYERS } = load('api/_voice/buyers.js');
       assert.equal(new Set(PROSPECTS.map((p) => BUYERS[p].voice)).size, 3);
+    });
+
+    it('OPENAI_BUYER_VAD=semantic goes back to semantic turn detection with the buyer\'s eagerness', async () => {
+      process.env.OPENAI_API_KEY = 'sk-test-not-real';
+      process.env.OPENAI_BUYER_VAD = 'semantic';
+      try {
+        openAI({ status: 200, body: { value: 'ek_1' } });
+        await post(load('api/realtime-session.js'), '/api/realtime-session?prospect=tom', '7.7.7.7');
+        assert.deepEqual(calls[0].body.session.audio.input.turn_detection, { type: 'semantic_vad', eagerness: 'high', create_response: true, interrupt_response: true });
+      } finally { delete process.env.OPENAI_BUYER_VAD; }
     });
 
     it('also reads the prospect from req.query, as Vercel gives it', async () => {

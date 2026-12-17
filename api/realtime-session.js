@@ -80,14 +80,21 @@ const buyerTools = [
 // A buyer's model, reasoning, transcription and voice can be changed on the server without a code change
 // (OPENAI_BUYER_MODEL, OPENAI_BUYER_EFFORT, OPENAI_BUYER_TRANSCRIBE_MODEL, OPENAI_VOICE_JONAS|AYLIN|TOM); all of it goes into buyerVersion.
 const reasons = (model) => /^gpt-realtime-2/.test(model); // the reasoning realtime models
+// Turn-taking, measured in the real test calls of 17 Dec (CALIDAD-VOZ.md): semantic_vad waited 0.3-2.2 s on eagerness high and
+// stalled 11-18 s on medium; server_vad with 650 ms of silence ended every turn 0.3-0.75 s after the voice stopped.
+// OPENAI_BUYER_VAD=semantic goes back to semantic_vad with each buyer's eagerness.
+function buyerTurnDetection(buyer) {
+  if (/^semantic/i.test(process.env.OPENAI_BUYER_VAD || '')) return { type: 'semantic_vad', eagerness: buyer.eagerness, create_response: true, interrupt_response: true };
+  return { type: 'server_vad', threshold: 0.6, prefix_padding_ms: 300, silence_duration_ms: Number(process.env.OPENAI_BUYER_SILENCE_MS) || 650, create_response: true, interrupt_response: true };
+}
 function personaFor(prospect, effortOverride = null) {
-  if (!prospect) return { instructions, voice: 'marin', eagerness: 'medium', context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools, model: MODEL, effort: reasons(MODEL) ? 'low' : null, transcribe: TRANSCRIBE_MODEL };
+  if (!prospect) return { instructions, voice: 'marin', turnDetection: { type: 'semantic_vad', eagerness: 'medium', create_response: true, interrupt_response: true }, context: TRANSCRIBE_CONTEXT, keywords: KEYWORDS, tools, model: MODEL, effort: reasons(MODEL) ? 'low' : null, transcribe: TRANSCRIBE_MODEL };
   const buyer = BUYERS[prospect];
   const model = process.env.OPENAI_BUYER_MODEL || MODEL;
   return {
     instructions: buyerInstructions(prospect),
     voice: process.env[`OPENAI_VOICE_${prospect.toUpperCase()}`] || buyer.voice,
-    eagerness: buyer.eagerness, context: buyer.context, keywords: buyer.keywords, tools: buyerTools, model,
+    turnDetection: buyerTurnDetection(buyer), context: buyer.context, keywords: buyer.keywords, tools: buyerTools, model,
     effort: reasons(model) ? effortOverride || process.env.OPENAI_BUYER_EFFORT || 'low' : null,
     // semantic_vad: the docs ask for no turn detection with gpt-live-transcribe, so the buyers start with gpt-4o-transcribe.
     transcribe: process.env.OPENAI_BUYER_TRANSCRIBE_MODEL || FALLBACK_TRANSCRIBE_MODEL,
@@ -113,7 +120,7 @@ function sessionFor(transcribeModel, persona = personaFor(null)) {
       input: {
         noise_reduction: { type: 'far_field' },
         transcription: transcription(transcribeModel, persona),
-        turn_detection: { type: 'semantic_vad', eagerness: persona.eagerness, create_response: true, interrupt_response: true },
+        turn_detection: persona.turnDetection,
       },
       output: { voice: persona.voice },
     },
@@ -219,7 +226,7 @@ module.exports = async (req, res) => {
     const data = await response.json();
     if (typeof data.value !== 'string') throw new Error('Missing ephemeral token');
     // A buyer's version goes with the call, so the employer compares students who talked to the same buyer.
-    const settings = JSON.stringify([persona.model, persona.effort, persona.voice, transcribe]);
+    const settings = JSON.stringify([persona.model, persona.effort, persona.voice, transcribe, persona.turnDetection]);
     return sendJson(res, 200, prospect ? { value: data.value, buyerVersion: buyerVersion(prospect, settings), model: persona.model } : { value: data.value });
   } catch (error) {
     console.warn(`[voice] ${error.name}`);

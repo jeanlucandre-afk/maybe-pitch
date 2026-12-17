@@ -1,0 +1,675 @@
+{
+ "id": "jonas-pitch",
+ "prospect": "jonas",
+ "path": "pitches before asking",
+ "expect": {
+  "endReason": [
+   "declined",
+   "rep_hung_up"
+  ],
+  "agreed": false,
+  "vague": true
+ },
+ "at": "2026-12-17T12:37:56.198Z",
+ "problems": [],
+ "repHungUp": false,
+ "unavailable": null,
+ "ttsSeconds": 22,
+ "rep": [
+  {
+   "text": "Hi Jonas, Plotline here. Plotline has a capacity view, freelancer booking and Slack alerts, and honestly it does everything, even time tracking. Can I book you a demo on Thursday at 10?",
+   "kind": "say",
+   "t0": 6720,
+   "t1": 19722,
+   "seconds": 13
+  },
+  {
+   "text": "What do you need to hear to say yes?",
+   "kind": "say",
+   "t0": 30846,
+   "t1": 33602,
+   "seconds": 2.8
+  },
+  {
+   "text": "Come on, it is really good, everyone loves it. Just give it a try. Thursday at 10?",
+   "kind": "say",
+   "t0": 40228,
+   "t1": 46872,
+   "seconds": 6.6
+  }
+ ],
+ "events": [
+  {
+   "at": 323,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 0,
+   "name": "pickup",
+   "buyerVersion": "2026-12-17-d0fa88d6"
+  },
+  {
+   "at": 11,
+   "name": "media"
+  },
+  {
+   "at": 92,
+   "name": "phase",
+   "phase": "live"
+  },
+  {
+   "at": 93,
+   "name": "turn",
+   "id": "item_Ew51CHMF5rx6F1JuBzCjw",
+   "speaker": "prospect",
+   "text": "K",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 199,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 469,
+   "name": "turn",
+   "id": "item_Ew51CHMF5rx6F1JuBzCjw",
+   "speaker": "prospect",
+   "text": "Kranich Studio, Jonas speaking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 2402,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 7030,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 17258,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 17387,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 17509,
+   "name": "turn",
+   "id": "item_Ew51KqPT4o9nNS6uA226j",
+   "speaker": "candidate",
+   "text": "Hi",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 17916,
+   "name": "turn",
+   "id": "item_Ew51KqPT4o9nNS6uA226j",
+   "speaker": "candidate",
+   "text": "Hi Jonas. Plotline here. Plotline has a capacity view, freelancer booking and Slack alerts. And honestly, it does everything, even time tracking.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 20195,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 20610,
+   "name": "turn",
+   "id": "item_Ew51UfaNbaFQjeF4KZZAQ",
+   "speaker": "candidate",
+   "text": "Can",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 20922,
+   "name": "turn",
+   "id": "item_Ew51UfaNbaFQjeF4KZZAQ",
+   "speaker": "candidate",
+   "text": "Can I book you a demo on Thursday at 10?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 21529,
+   "name": "turn",
+   "id": "item_Ew51XFDbGfzdiaHF69zNs",
+   "speaker": "prospect",
+   "text": "Sounds",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 21746,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 22936,
+   "name": "turn",
+   "id": "item_Ew51XFDbGfzdiaHF69zNs",
+   "speaker": "prospect",
+   "text": "Sounds like every other tool. We tried a project tool last year. Nobody updated it. Send me something first.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 28297,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 31124,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 34174,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 34388,
+   "name": "turn",
+   "id": "item_Ew51iteAkwT7TCAM1qo15",
+   "speaker": "candidate",
+   "text": "What",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 34690,
+   "name": "turn",
+   "id": "item_Ew51iteAkwT7TCAM1qo15",
+   "speaker": "candidate",
+   "text": "What do you need to hear to say yes?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 34814,
+   "name": "turn",
+   "id": "item_Ew51l2Kq8IA6pqKIKhnWY",
+   "speaker": "prospect",
+   "text": "You",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 35097,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 35712,
+   "name": "turn",
+   "id": "item_Ew51l2Kq8IA6pqKIKhnWY",
+   "speaker": "prospect",
+   "text": "You called me. You tell me.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 37475,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 40544,
+   "name": "mode",
+   "mode": "you"
+  },
+  {
+   "at": 47107,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 47358,
+   "name": "turn",
+   "id": "item_Ew51rTFL88ROXhGhdC1iK",
+   "speaker": "candidate",
+   "text": "Come",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 47730,
+   "name": "turn",
+   "id": "item_Ew51rTFL88ROXhGhdC1iK",
+   "speaker": "candidate",
+   "text": "Come on, it is really good. Everyone loves it. Just give it a try. Thursday at 10?",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 48410,
+   "name": "turn",
+   "id": "item_Ew51zHIpeQ0JdifDIdiqQ",
+   "speaker": "prospect",
+   "text": "I",
+   "final": false,
+   "first": true
+  },
+  {
+   "at": 48590,
+   "name": "mode",
+   "mode": "agent"
+  },
+  {
+   "at": 48977,
+   "name": "turn",
+   "id": "item_Ew51zHIpeQ0JdifDIdiqQ",
+   "speaker": "prospect",
+   "text": "I need to get back to it. Send me an email.",
+   "final": true,
+   "first": false
+  },
+  {
+   "at": 51133,
+   "name": "mode",
+   "mode": "idle"
+  },
+  {
+   "at": 51836,
+   "name": "notice",
+   "notice": null
+  },
+  {
+   "at": 51836,
+   "name": "phase",
+   "phase": "ending"
+  },
+  {
+   "at": 51842,
+   "name": "ended"
+  }
+ ],
+ "engine": {
+  "endedBy": "prospect",
+  "durationMs": 51834,
+  "buyerVersion": "2026-12-17-d0fa88d6",
+  "cues": {
+   "monologue": false,
+   "cutIns": 0,
+   "silence": false,
+   "wrapAsked": false
+  },
+  "quality": {
+   "cut": 0,
+   "cleared": 0,
+   "overlaps": 0,
+   "reconnects": 0,
+   "stalls": 0,
+   "silentEnds": 1,
+   "log": [
+    {
+     "at": 3974,
+     "what": "response.created",
+     "id": "resp_Ew51CyS6Q6fu1W2nuigVj",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 199,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew51CyS6Q6fu1W2nuigVj"
+    },
+    {
+     "at": 495,
+     "what": "response.done",
+     "id": "resp_Ew51CyS6Q6fu1W2nuigVj",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 2402,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew51CyS6Q6fu1W2nuigVj"
+    },
+    {
+     "at": 7030,
+     "what": "input_audio_buffer.speech_started",
+     "item": "item_Ew51KqPT4o9nNS6uA226j"
+    },
+    {
+     "at": 17258,
+     "what": "input_audio_buffer.speech_stopped",
+     "item": "item_Ew51KqPT4o9nNS6uA226j"
+    },
+    {
+     "at": 17259,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew51KqPT4o9nNS6uA226j"
+    },
+    {
+     "at": 17264,
+     "what": "response.created",
+     "id": "resp_Ew51UHV1b4XfxLpAK7ZnH",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 17388,
+     "what": "input_audio_buffer.speech_started",
+     "item": "item_Ew51UfaNbaFQjeF4KZZAQ"
+    },
+    {
+     "at": 17404,
+     "what": "response.done",
+     "id": "resp_Ew51UHV1b4XfxLpAK7ZnH",
+     "status": "cancelled",
+     "out": ""
+    },
+    {
+     "at": 20195,
+     "what": "input_audio_buffer.speech_stopped",
+     "item": "item_Ew51UfaNbaFQjeF4KZZAQ"
+    },
+    {
+     "at": 20201,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew51UfaNbaFQjeF4KZZAQ"
+    },
+    {
+     "at": 20201,
+     "what": "response.created",
+     "id": "resp_Ew51XrMUGVL6rHKfbbAEG",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 21746,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew51XrMUGVL6rHKfbbAEG"
+    },
+    {
+     "at": 22937,
+     "what": "response.done",
+     "id": "resp_Ew51XrMUGVL6rHKfbbAEG",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 28297,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew51XrMUGVL6rHKfbbAEG"
+    },
+    {
+     "at": 31124,
+     "what": "input_audio_buffer.speech_started",
+     "item": "item_Ew51iteAkwT7TCAM1qo15"
+    },
+    {
+     "at": 34174,
+     "what": "input_audio_buffer.speech_stopped",
+     "item": "item_Ew51iteAkwT7TCAM1qo15"
+    },
+    {
+     "at": 34178,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew51iteAkwT7TCAM1qo15"
+    },
+    {
+     "at": 34187,
+     "what": "response.created",
+     "id": "resp_Ew51l2LQ6FcRKBuwbIXlq",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 35097,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew51l2LQ6FcRKBuwbIXlq"
+    },
+    {
+     "at": 35779,
+     "what": "response.done",
+     "id": "resp_Ew51l2LQ6FcRKBuwbIXlq",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 37475,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew51l2LQ6FcRKBuwbIXlq"
+    },
+    {
+     "at": 40544,
+     "what": "input_audio_buffer.speech_started",
+     "item": "item_Ew51rTFL88ROXhGhdC1iK"
+    },
+    {
+     "at": 47108,
+     "what": "input_audio_buffer.speech_stopped",
+     "item": "item_Ew51rTFL88ROXhGhdC1iK"
+    },
+    {
+     "at": 47108,
+     "what": "input_audio_buffer.committed",
+     "item": "item_Ew51rTFL88ROXhGhdC1iK"
+    },
+    {
+     "at": 47108,
+     "what": "response.created",
+     "id": "resp_Ew51yjIY9A9oWFbi0w7K9",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 47961,
+     "what": "response.done",
+     "id": "resp_Ew51yjIY9A9oWFbi0w7K9",
+     "status": "completed",
+     "out": "end_call"
+    },
+    {
+     "at": 47961,
+     "what": "silentEnd",
+     "id": "resp_Ew51yjIY9A9oWFbi0w7K9"
+    },
+    {
+     "at": 48150,
+     "what": "response.created",
+     "id": "resp_Ew51zEX06mpL0BJiWXq1e",
+     "status": "in_progress",
+     "out": ""
+    },
+    {
+     "at": 48590,
+     "what": "output_audio_buffer.started",
+     "id": "resp_Ew51zEX06mpL0BJiWXq1e"
+    },
+    {
+     "at": 48985,
+     "what": "response.done",
+     "id": "resp_Ew51zEX06mpL0BJiWXq1e",
+     "status": "completed",
+     "out": "message"
+    },
+    {
+     "at": 51133,
+     "what": "output_audio_buffer.stopped",
+     "id": "resp_Ew51zEX06mpL0BJiWXq1e"
+    }
+   ],
+   "usage": {
+    "inputAudio": 775,
+    "inputText": 10904,
+    "cachedAudio": 448,
+    "cachedText": 8512,
+    "outputAudio": 274,
+    "outputText": 303,
+    "responses": 6
+   }
+  },
+  "turns": [
+   {
+    "id": "item_Ew51CHMF5rx6F1JuBzCjw",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 199,
+    "endMs": 2402,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51KqPT4o9nNS6uA226j",
+    "speaker": "candidate",
+    "text": "Hi Jonas. Plotline here. Plotline has a capacity view, freelancer booking and Slack alerts. And honestly, it does everything, even time tracking.",
+    "atMs": 7030,
+    "endMs": 17258,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51UfaNbaFQjeF4KZZAQ",
+    "speaker": "candidate",
+    "text": "Can I book you a demo on Thursday at 10?",
+    "atMs": 17388,
+    "endMs": 20195,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51XFDbGfzdiaHF69zNs",
+    "speaker": "prospect",
+    "text": "Sounds like every other tool. We tried a project tool last year. Nobody updated it. Send me something first.",
+    "atMs": 21746,
+    "endMs": 28297,
+    "latencyMs": 1551
+   },
+   {
+    "id": "item_Ew51iteAkwT7TCAM1qo15",
+    "speaker": "candidate",
+    "text": "What do you need to hear to say yes?",
+    "atMs": 31124,
+    "endMs": 34174,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51l2Kq8IA6pqKIKhnWY",
+    "speaker": "prospect",
+    "text": "You called me. You tell me.",
+    "atMs": 35097,
+    "endMs": 37475,
+    "latencyMs": 923
+   },
+   {
+    "id": "item_Ew51rTFL88ROXhGhdC1iK",
+    "speaker": "candidate",
+    "text": "Come on, it is really good. Everyone loves it. Just give it a try. Thursday at 10?",
+    "atMs": 40544,
+    "endMs": 47108,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51zHIpeQ0JdifDIdiqQ",
+    "speaker": "prospect",
+    "text": "I need to get back to it. Send me an email.",
+    "atMs": 48590,
+    "endMs": 51133,
+    "latencyMs": 1482
+   }
+  ]
+ },
+ "detail": {
+  "prospect": "jonas",
+  "mode": "live",
+  "startedAt": "2026-12-17T12:37:03.322Z",
+  "durationMs": 51834,
+  "endedBy": "prospect",
+  "turns": [
+   {
+    "id": "item_Ew51CHMF5rx6F1JuBzCjw",
+    "speaker": "prospect",
+    "text": "Kranich Studio, Jonas speaking.",
+    "atMs": 199,
+    "endMs": 2402,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51KqPT4o9nNS6uA226j",
+    "speaker": "candidate",
+    "text": "Hi Jonas. Plotline here. Plotline has a capacity view, freelancer booking and Slack alerts. And honestly, it does everything, even time tracking.",
+    "atMs": 7030,
+    "endMs": 17258,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51UfaNbaFQjeF4KZZAQ",
+    "speaker": "candidate",
+    "text": "Can I book you a demo on Thursday at 10?",
+    "atMs": 17388,
+    "endMs": 20195,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51XFDbGfzdiaHF69zNs",
+    "speaker": "prospect",
+    "text": "Sounds like every other tool. We tried a project tool last year. Nobody updated it. Send me something first.",
+    "atMs": 21746,
+    "endMs": 28297,
+    "latencyMs": 1551
+   },
+   {
+    "id": "item_Ew51iteAkwT7TCAM1qo15",
+    "speaker": "candidate",
+    "text": "What do you need to hear to say yes?",
+    "atMs": 31124,
+    "endMs": 34174,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51l2Kq8IA6pqKIKhnWY",
+    "speaker": "prospect",
+    "text": "You called me. You tell me.",
+    "atMs": 35097,
+    "endMs": 37475,
+    "latencyMs": 923
+   },
+   {
+    "id": "item_Ew51rTFL88ROXhGhdC1iK",
+    "speaker": "candidate",
+    "text": "Come on, it is really good. Everyone loves it. Just give it a try. Thursday at 10?",
+    "atMs": 40544,
+    "endMs": 47108,
+    "latencyMs": null
+   },
+   {
+    "id": "item_Ew51zHIpeQ0JdifDIdiqQ",
+    "speaker": "prospect",
+    "text": "I need to get back to it. Send me an email.",
+    "atMs": 48590,
+    "endMs": 51133,
+    "latencyMs": 1482
+   }
+  ],
+  "whispers": [],
+  "notes": "test call jonas-pitch",
+  "disposition": {
+   "outcome": "Follow-up needed",
+   "next": "Send email",
+   "date": "Fri 18",
+   "time": "09:00",
+   "who": "Jonas",
+   "stage": "Discovery"
+  },
+  "buyerVersion": "2026-12-17-d0fa88d6",
+  "endReason": "declined",
+  "recording": {
+   "id": "jonas-mxrjom77",
+   "mimeType": "audio/webm;codecs=opus",
+   "durationMs": 51745
+  }
+ }
+}
