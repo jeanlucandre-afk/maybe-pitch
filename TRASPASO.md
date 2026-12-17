@@ -15,11 +15,17 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
 - `app/trial/data/call.js`: guiones de respaldo de Aylin y Tom.
 - `app/trial/js/crm.js`: se marca a Aylin tras registrar a Jonas, y a Tom tras Aylin; ficha y calendario de cada llamada.
 - `api/_voice/dev-server.js`: servidor local (`node api/_voice/dev-server.js` → http://localhost:3010/app/trial/).
-
 - `api/_voice/buyers.test.js`: 48 pruebas sin gastar créditos (Realtime, micrófono, red y reloj falsos). Mara sigue con 139 en verde.
 - Navegador: recorrido completo sin clave (guion) y con un motor de voz simulado (burbujas en vivo, silenciar, espera,
   línea caída con «Try again», susurro, colgar, registro, `call:ended`), a 1440 y 375, claro y oscuro.
 - `app/trial/VOICE.md` (técnico) y `PRUEBA-VOZ.md` (guion de prueba para Boris, en español).
+
+- Paquete 2 del chat C aplicado (`da62d86`): prompts con sus apartados, fecha del mundo, voz y `eagerness` por comprador
+  (Tom pasa a `ash`), silencio 8/20 s, corte por comprador (Aylin cuelga), segunda objeción y otros añadidos en `extras`
+  (se quitan con `BUYER_EXTRAS=off`). Los saludos siguen siendo los del brief de Luc, no los del paquete.
+- `call:ended` añade `buyerVersion`, `endReason`, `recording`, y en cada turno `endMs` y `latencyMs`. Nada se quitó.
+- Grabación de cada llamada en vivo en IndexedDB del navegador; `window.TRIAL_AUDIO.url(id)` para B.
+- `api/_voice/simulate-buyers.js`: comercial simulado en texto (gasta créditos; lo ejecuta Boris).
 
 ## Falta
 
@@ -28,3 +34,7 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
 ## Sin comprobar
 
 - Nada se ha probado contra OpenAI de verdad (no hay `.env.local` todavía).
+
+## Commits
+
+Ver `A-voz-estado.md` en la carpeta de notas compartidas de la planificación (lista de SHA y avisos para juntar ramas).
