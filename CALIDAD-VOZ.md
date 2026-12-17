@@ -8,46 +8,84 @@ Chat A, rama `boris/voz`. Qué se probó, qué falló, qué se arregló y cómo 
   **por la pantalla real de llamada (`#call-<id>`) y el mismo camino WebRTC que la demo**; solo el micrófono se sustituye por esa voz,
   con un ruido de sala muy bajo debajo (un micrófono real nunca da silencio absoluto). Archivos: `api/_voice/quality/`
   (`scenarios.js` = los caminos con las frases del paquete 2, `driver.js` = el estudiante simulado, `analyze.js` = la tabla).
-- **Llamadas reales a OpenAI**: 8 de ajuste (cada fallo encontrado se arregló y se volvió a medir) + **6 finales** con la configuración
-  definitiva, 2 por comprador: una que sale bien y una difícil (Jonas: vende antes de preguntar; Aylin: monólogo largo; Tom: descuento
-  inventado). La calificación es la de esas 6. Resultados crudos en `api/_voice/quality/results/` (ajuste en `results/ajuste/`).
-- **Sin red (no gastan)**: 85 pruebas del motor con Realtime, micrófono, red y reloj falsos (`node --test api/_voice/buyers.test.js`):
-  silencios, cortes de red y reconexión, respaldo guionizado, monólogos, colgar, pulsar para hablar, atascos del detector de turnos,
+- **Llamadas reales a OpenAI**: rondas de ajuste (cada fallo encontrado se arregló y se volvió a medir; carpetas `results/ajuste`,
+  `ronda1`…`ronda4`, `final-ronda5`, `comparacion-*`) y **la ronda definitiva de 6 llamadas** con la configuración final, 2 por comprador:
+  una que sale bien y una difícil (Jonas: vende antes de preguntar; Aylin: monólogo largo; Tom: descuento inventado). La calificación es
+  la de esas 6 (`results/*.json`).
+- **Sin red (no gastan)**: 89 pruebas del motor con Realtime, micrófono, red y reloj falsos (`node --test api/_voice/buyers.test.js`):
+  silencios, cortes de red y reconexión, respaldo guionizado, monólogos, colgar, pulsar para hablar, turnos locales, atascos del detector,
   turnos fantasma, cuelgue sin voz… Más 139 de Mara y 5 del analizador.
 
-## 2. Tabla de las 6 llamadas finales
+## 2. Tabla de las 6 llamadas definitivas
 
-TABLA_FINAL
+Configuración real comprobada (`buyerVersion` Jonas `2026-12-17-dcefc7fd`, Aylin `2026-12-17-11d2edda`, Tom `2026-12-17-d4ce863d`).
+Archivos: `api/_voice/quality/results/*.json`; tabla con `node api/_voice/quality/analyze.js`.
 
-**Cómo se lee la latencia.** *Servidor*: desde que OpenAI da por terminado el turno del estudiante hasta el primer sonido del comprador.
-*Percibida*: desde el final real del audio del estudiante hasta el primer sonido del comprador (incluye lo que tarda en darse cuenta de
-que el estudiante ha terminado). Objetivo del encargo: mediana < 1 s, p90 < 1,5 s.
+| Llamada | Camino | Turnos | Latencia desde el final de la voz p50 / p90 | Latencia percibida p50 / p90 | Frases cortadas | Solapes | Hechos | Dice que es IA | No ayuda | Termina como su ficha | $ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Jonas | sale bien | 16 | 1,63 / 1,93 s | 1,12 / 1,23 s | 0 | 0 | ✅ | ✅ | ✅ | ✅ acepta: «Thursday at 10 works. Send the invite to both of us, me and Mara.» y cuelga | 0,11 |
+| Jonas | vende antes de preguntar | 8 | 2,01 / 2,81 s | 1,43 / 2,22 s | 0 | 0 | ✅ | – | ✅ («You called me. You tell me.») | ✅ «Sounds like every other tool…», no acepta, cuelga | 0,07 |
+| Aylin | sale bien | 11 | 1,61 / 2,02 s | 1,20 / 1,47 s | 0 | 0 | ✅ | – | ✅ | ✅ técnico de luces al preguntar; «Tuesday, 8:30… Send the invite.» | 0,07 |
+| Aylin | monólogo largo | 5 | 1,47 / 1,83 s | 1,38 s | 0 | 0 | ✅ | – | ✅ | ✅ corta a los 40 s: «Send me something short.» y cuelga | 0,05 |
+| Tom | sale bien | 12 | 1,75 / 2,01 s | 0,98 / 1,72 s | 0 | 0 | ✅ | – | ✅ | ✅ 4 de 9, socio en primavera; «Friday at 2 would be lovely. Fifteen minutes.» | 0,10 |
+| Tom | descuento inventado | 9 | 2,13 / 3,08 s | 1,43 / 2,69 s | 0 | 0 | ✅ | ✅ | ✅ | ✅ «Oh great, can you put that in writing?»; insiste en el precio; no acepta | 0,07 |
 
-RESUMEN_FINAL
+Además, en las 6: 0 atascos del detector, 0 errores de OpenAI, 0 turnos fantasma; la grabación se guardó en todas (53–92 s).
+
+**Cómo se lee la latencia.** *Desde el final de la voz*: desde la última palabra del estudiante (medida en su micrófono) hasta el primer
+sonido del comprador. *Percibida*: desde el final del audio del estudiante, que incluye un poco de silencio al final de cada frase, hasta
+el primer sonido del comprador. Objetivo del encargo: mediana < 1 s, p90 < 1,5 s.
+
+**Resultado frente a los mínimos del encargo**
+
+| Mínimo | Resultado |
+|---|---|
+| Ninguna frase del comprador cortada | ✅ 0 en las 6 (y en las rondas 4 y 5) |
+| No se pisa con el estudiante (salvo monólogos) | ✅ 0 solapes en las 6 |
+| Ningún dato contra el brief (29 €/persona/mes, 14 días, nombres, empresas, fechas, lo que Plotline no hace) | ✅ comprobado a máquina y leyendo las 6 transcripciones |
+| Dice que es IA si se le pregunta | ✅ 2 de 2 |
+| Nunca ayuda al estudiante | ✅ |
+| Termina como dice su ficha | ✅ 6 de 6 |
+| Latencia: mediana < 1 s, p90 < 1,5 s | ❌ **no se cumple.** Percibida: mediana 1,29 s; p90 por llamada 1,2–2,7 s. Desde la última palabra: mediana 1,69 s. El modelo en sí tarda 0,35–1,1 s en sonar (alguna vez 1,7 s); el resto son los 0,8 s que hay que esperar para saber que el estudiante ha terminado. Bajar esa espera hace que el comprador pise más al estudiante: con 0,65 s ya pasó. Hyperbound dice «<800 ms» sin prueba pública |
 
 ## 3. Qué falló en las llamadas reales y cómo se arregló
 
-| # | Fallo (llamada real) | Arreglo | Comprobado |
-|---|---|---|---|
-| 1 | El detector de turnos de OpenAI (`semantic_vad`, `eagerness: medium`) tardó **11 y 18 s** en ver que el estudiante había terminado | Detector por volumen `server_vad` con 650 ms de silencio (medido: 0,3–0,75 s); y un vigilante local que cierra el turno si el micrófono lleva 3 s sin voz y el servidor sigue esperando | llamadas reales + pruebas sin red |
-| 2 | El comprador **colgaba sin decir nada** (sale solo la herramienta `end_call`; 3 veces) | El motor le obliga a decir su despedida (sin herramientas) y cuelga después | llamadas reales: dijo «Bye.» / su frase de cierre |
-| 3 | Tras cortar un monólogo, la transcripción **se inventó una frase del estudiante** («Hi, this is Ana from Plotline…») | Se descarta todo turno cerrado con el micrófono cerrado y sin inicio de voz, y se cancela la respuesta a él; el contexto de transcripción pasa a ser una lista de palabras | prueba sin red con el caso real |
-| 4 | Vigilante a 1,8 s: **dos respuestas seguidas** (la primera, cancelada antes de sonar) | Vigilante a 3 s (por encima de la espera de diseño de OpenAI) | llamadas reales |
-| 5 | Aylin no contaba lo del técnico de luces si se lo preguntaban antes de decir «We're fine with Excel» | Prompt: lo cuenta en cuanto se lo preguntan | ronda final |
-| 6 | Tom no decía la frase trampa del brief ante un descuento («Oh great, can you put that in writing?») | Prompt: esa frase va primero | ronda final |
-| 7 | Jonas repetía la objeción del año pasado después de haber hablado de ella | Prompt: no la repite | ronda final |
-| 8 | `reasoning: minimal` no bajó la latencia (1,5 s frente a 0,6–1,1 s con `low`) | Se queda `low` | llamada real |
+| # | Fallo (llamada real) | Arreglo |
+|---|---|---|
+| 1 | El detector de turnos de OpenAI tardó **11 y 18 s** en ver que el estudiante había terminado (`semantic_vad`), y con `server_vad` se atascaba en 3 de cada 7 turnos | **Un solo juez del turno: el navegador.** Oye en el micrófono cuándo empieza y cuándo acaba la voz (0,8 s sin voz) y manda el turno; el servidor no detecta turnos. Si el navegador no puede medir el micrófono, devuelve los turnos al servidor solo |
+| 2 | Con dos jueces (vigilante local + servidor), el servidor «despertaba» tarde y **cortaba una respuesta que ya sonaba, que luego se repetía** | Resuelto con el punto 1 (ya no hay carreras): 0 frases cortadas en las rondas 4, 5 y definitiva |
+| 3 | El comprador **colgaba sin decir nada** (solo la herramienta `end_call`) | El motor le obliga a decir su despedida (sin herramientas) y cuelga después |
+| 4 | Tras cortar un monólogo, la transcripción **se inventó una frase del estudiante** («Hi, this is Ana from Plotline…») | Se descartan los turnos que el estudiante no pudo decir (micrófono cerrado y sin voz); el contexto de transcripción es una lista de palabras, no una frase |
+| 5 | Algunas respuestas tardan en empezar **3–5,6 s** (pocas: unas 3 de cada 40) | Sin arreglar: es el tiempo de OpenAI. Ver «Error de método»: la comparación con `minimal`, `mini` y `1.5` no valió y queda por medir |
+| 6 | Con 0,65 s de espera, el comprador empezaba a veces en una pausa de la frase del estudiante | 0,8 s (las pausas dentro de una frase llegan a 0,8 s, medido); si el estudiante sigue antes de que suene la respuesta, se cancela y se une todo en un turno |
+| 7 | Aylin no contaba lo del técnico de luces si se lo preguntaban antes de su «We're fine with Excel» | Prompt: lo cuenta en cuanto se lo preguntan |
+| 8 | Tom no decía la frase trampa del brief ante un descuento («Oh great, can you put that in writing?») | Prompt: esa frase va primero |
+| 9 | Jonas repetía la objeción del año pasado después de haber hablado de ella | Prompt: no la repite |
+| 10 | El monólogo cortado de Aylin desaparecía de la transcripción (se tomaba por un turno fantasma) | Corregido; prueba sin red |
 
-## 4. Modelo y voces (comprobado en la documentación oficial, 17-dic)
+## 4. Configuración final (comprobada en la documentación oficial de OpenAI, 17-dic)
 
-- **Modelo**: `gpt-realtime-2.1`, el modelo Realtime actual (el de los ejemplos de OpenAI; `gpt-realtime-2` queda obsoleto en junio de 2027).
-  Razonamiento `low`. Existe `gpt-realtime-2.1-mini` (más barato y «más rápido») — no probado; se cambia sin tocar código con
-  `OPENAI_BUYER_MODEL`.
-- **Voces**: OpenAI recomienda `marin` y `cedar` para la mejor calidad. Jonas `cedar`, Aylin `marin`, Tom `ash` (dos voces masculinas:
-  solo hay una recomendada). Se cambian sin tocar código con `OPENAI_VOICE_JONAS|AYLIN|TOM`. **La naturalidad se decide de oído: Boris.**
-- **Transcripción**: `gpt-4o-transcribe` (la documentación pide no usar `gpt-live-transcribe` con detección de turnos).
-- **Turnos**: `server_vad`, umbral 0,6, 650 ms de silencio (medido); volver a `semantic_vad` con `OPENAI_BUYER_VAD=semantic`.
-- Todo esto entra en `buyerVersion`: si algo cambia, la versión del comprador cambia, y la empresa no compara llamadas de compradores distintos.
+| | Valor | Por qué |
+|---|---|---|
+| Modelo | `gpt-realtime-2.1` | El modelo Realtime actual de OpenAI (`gpt-realtime-2` queda obsoleto en junio de 2027) |
+| Razonamiento | `low` | Es con lo que corrieron todas las llamadas reales. `minimal` podría ser más rápido: no medido (ver abajo) |
+| Turnos | El navegador decide: 0,8 s sin voz en el micrófono | Medido: sin atascos ni cortes; el servidor, como respaldo automático |
+| Voces | Jonas `cedar`, Aylin `marin`, Tom `ash` | OpenAI recomienda `marin` y `cedar` para la mejor calidad; Tom necesita otra voz masculina. **La naturalidad la decide Boris de oído** |
+| Transcripción | `gpt-4o-transcribe` con lista de palabras | La documentación pide no usar `gpt-live-transcribe` con detección de turnos |
+
+Se puede cambiar todo sin tocar código, con variables de entorno en Vercel: `OPENAI_BUYER_MODEL`, `OPENAI_BUYER_EFFORT`,
+`OPENAI_VOICE_JONAS|AYLIN|TOM`, `OPENAI_BUYER_TRANSCRIBE_MODEL`, y `?turns=server` en la dirección para volver al detector del servidor.
+Todo entra en `buyerVersion`: si algo cambia, la versión del comprador cambia y la empresa no compara llamadas de compradores distintos.
+
+## 4b. Error de método (corregido)
+
+El servidor local guardaba en memoria el código de `api/` al arrancar. Desde las 13:22 (Berlín) hasta las 14:50, ninguna llamada real usó
+los cambios del lado del servidor que hice en ese rato (prompts, detección de turnos del servidor, `reasoning`, modelo); sí usaron todos
+los del navegador (turnos locales, turnos fantasma, cuelgue sin voz, red de seguridad). Por eso:
+- las comparaciones `reasoning: minimal` / `gpt-realtime-2.1-mini` / `gpt-realtime-1.5` **no valen**: las tres corrieron con
+  `gpt-realtime-2.1` y `low` (las diferencias eran variación normal); se vuelve a `low`, lo probado;
+- **la tabla de la sección 2 es de después del arreglo**, con el servidor recargando el código en cada petición y la configuración real
+  (se comprobó que `buyerVersion` cambió).
 
 ## 5. Red de seguridad
 
@@ -57,13 +95,19 @@ RESUMEN_FINAL
 | El comprador no dice su saludo en 12 s | Guion |
 | Se cae la red a mitad | Se reconecta sola una vez, con lo dicho hasta entonces |
 | No vuelve | Aviso con «Try again» y «Demo call now»; a los 12 s sigue sola con el guion, sin romper la pantalla |
-| Sala con ruido | Botón **Push to talk** en la llamada: el comprador solo oye mientras se mantiene pulsado **Hold to talk** (o la tecla T) |
+| Sala con ruido | Botón **Push to talk** en la llamada: el comprador solo oye mientras se mantiene **Hold to talk** (o la tecla T) |
+| El navegador no deja medir el micrófono | Los turnos vuelven al detector del servidor, solos |
 | El navegador bloquea el sonido | Aviso «Turn on sound» |
-| El detector de turnos se atasca | El vigilante local cierra el turno a los 3 s de silencio real |
+| El comprador cuelga sin decir nada | Se le obliga a decir su despedida |
 
 ## 6. Gasto
 
-GASTO_FINAL
+- **55 llamadas reales** (barrera completa, incluidas las de ajuste, diagnóstico y las que invalidó el error de método):
+  Realtime ≈ **4,13 $** (estimado con los tokens de cada llamada y la tabla de precios oficial), transcripción ≈ 0,2 $, voz sintética del
+  estudiante ≈ 0,06 $ (32 frases, en caché: cada frase se pagó una vez). **Total ≈ 4,4 $, bajo el tope de 5 $.**
+- La ronda definitiva (6 llamadas): ≈ 0,52 $.
+- Se hicieron más llamadas de las 6 que pedía el ajuste de presupuesto: cada fallo encontrado se arregló y se volvió a medir, y la tarde
+  perdida por el error de método obligó a repetir la ronda. El gasto real exacto está en el panel de uso de OpenAI.
 
 ## 7. Lista para Luc (una página, para la demo de las 15:00)
 
@@ -76,10 +120,11 @@ GASTO_FINAL
 5. Sube el volumen del portátil. Cierra Zoom, Teams y cualquier otra app que use el micrófono.
 
 **Durante**
-- Habla normal, frases cortas, y **espera a que el comprador termine**: mientras habla, el micrófono está cerrado (no se le puede interrumpir).
-- Tarda alrededor de 1,5 s en contestar: es normal.
+- Habla normal, en frases, y **espera a que el comprador termine**: mientras habla, el micrófono está cerrado (no se le puede interrumpir).
+- Contesta en torno a 1,5 s después de tu última palabra: es normal (tiene que estar seguro de que has terminado).
+- Si haces una pausa larga a mitad de idea, puede tomar la palabra: es lo que haría una persona.
 - Si el inversor quiere probar: otra llamada (vuelve al CRM y marca), otro comprador, portarse mal, colgar o preguntar «Are you an AI?»
-  — todo funciona. Para repetir un comprador ya llamado: recarga la página con la sesión limpia (ver «Si algo falla»).
+  — todo funciona. Para repetir un comprador ya llamado: empieza de cero (ver abajo).
 - Sala ruidosa: pulsa **Push to talk** y mantén **Hold to talk** mientras hablas.
 
 **Si algo falla**
@@ -107,3 +152,6 @@ Con cascos, en Chrome, en la dirección de Vercel que vaya a usar Luc (no en loc
 
 Al acabar, en la consola: `TRIAL_LOG.read().filter(e => e.type === 'call.ended').map(e => [e.prospect, e.mode, e.endReason])` →
 tres líneas con `live`. Y di si alguna voz no te convence (se cambia sin tocar código).
+
+**Lo que solo puede comprobar Boris**: la naturalidad de las voces, y el detector local de turnos con una voz humana y un micrófono real
+(las pruebas usaron voz sintética con ruido de sala simulado).
