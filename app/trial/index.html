@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/employer.css?v=1218a">
 <link rel="stylesheet" href="css/rooms.css?v=1218a">
 <link rel="stylesheet" href="css/call-room.css?v=1218a">
-<script>document.documentElement.dataset.theme='light'</script>
+<script>document.documentElement.dataset.theme='light';/* "Start over" on the map: forget this browser's hour before anything reads it */try{if(sessionStorage.getItem('maybe-reset'))Object.keys(sessionStorage).filter(function(k){return k.indexOf('maybe-')===0}).forEach(function(k){sessionStorage.removeItem(k)})}catch(e){}</script>
 </head>
 <body>
 <div id="app"></div>

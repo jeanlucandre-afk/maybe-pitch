@@ -151,7 +151,7 @@ const ROOM = (() => {
     if (a === 'close') { if (name() === 'start') location.hash = 'onboarding'; else map(false); return; }
     if (a === 'fill') { if (window.MAYBE_HOUR) { MAYBE_HOUR.simulate('good', { audio: true }); b.textContent = 'Sample hour loaded'; b.disabled = true; } return; }
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Forget this hour?'; return; }
-    try { Object.keys(sessionStorage).filter(k => /^maybe-(trial|hour)/.test(k)).forEach(k => sessionStorage.removeItem(k)); } catch { }
+    try { sessionStorage.setItem('maybe-reset', '1'); } catch { } // index.html clears on the next load: leaving the page still saves an open call
     Promise.resolve(window.TRIAL_AUDIO && TRIAL_AUDIO.clear ? TRIAL_AUDIO.clear() : 0).finally(() => { history.replaceState(null, '', location.pathname + location.search); location.reload(); });
   }
   document.addEventListener('click', e => {

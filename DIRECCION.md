@@ -117,11 +117,93 @@ Nada más se anima: ni tarjetas que entran al bajar ni adornos. Con «reducir mo
 | **No da tiempo a todo** | Orden: llamada, bienvenida, mapa, empresa, resultados, CRM, candidato. Lo que no llegue conserva la pantalla del chat D dentro de la isla nueva |
 | **Sale mal** | El diseño del chat D sigue entero en su carpeta. A las 08:30 eliges uno u otro |
 
-## Mis preguntas
+## Decidido por Boris (17-dic, noche)
 
-1. **¿Construyo esta dirección?** Es lo único que necesito para empezar.
-2. **¿Le ponemos voz a la bienvenida de Katrin?** Hoy su mensaje es mudo, solo con subtítulos. Recomiendo grabarlo una vez con la
-   voz de OpenAI: es lo primero que oiría el inversor. Lo haría el chat A, porque gasta crédito.
-3. **¿Quitamos el modo oscuro en esta versión?** Recomiendo que sí: cada sala ya tiene su color y ahorra la mitad de las comprobaciones.
+Sí a las tres: se construye esta dirección, Katrin habla en la bienvenida (la graba el chat A) y no hay modo oscuro.
 
-Con tu sí, dejo la base en la rama y añado aquí el reparto para los chats que construyen.
+# Fase 2: la base y el reparto
+
+## Qué hay ya hecho (chat E, rama `boris/rediseno`)
+
+- **La base:** colores, isla, mapa y portada, personajes vivos, puntos de la voz y el paso de una sala a otra. Guía para los
+  constructores: [app/trial/ROOMS.md](app/trial/ROOMS.md).
+- **La llamada, entera:** marcar, se enciende la luz, hablar, silenciar, espera, pulsar para hablar, susurrar a Katrin, notas, corte de línea,
+  correo de Tom, colgar, registrar y el paso siguiente. `js/call.js` no se ha tocado: la sala está en `js/call-room.js`, y la rama de voz
+  del chat A se une sin conflictos (comprobado).
+- **En el mapa, para quien presenta:** «Load a sample hour» rellena resultados y empresa; «Start over» borra la hora de este navegador.
+- Las pantallas que faltan siguen funcionando con el diseño del chat D, ya dentro de la isla. Si una no llega, se queda así.
+
+## Reparto
+
+Cuatro áreas, sin archivos en común. Cada chat trabaja en su propia copia y su propia rama, que sale de `boris/rediseno`.
+
+| Chat | Área | Solo toca | Rama |
+|---|---|---|---|
+| **F** | Bienvenida y reunión con Katrin | `js/onboarding.js`, `css/onboarding.css`, `js/debrief.js`, `css/debrief.css` | `boris/r-katrin` |
+| **G** | CRM entero | `js/crm.js`, `css/crm.css` | `boris/r-crm` |
+| **H** | Empresa y candidato | `js/employer.js`, `css/employer.css` | `boris/r-empresa` |
+| **E** (yo) | Resultados del estudiante, la base y la revisión final | `js/results.js`, `css/results.css` y los archivos comunes | `boris/rediseno` |
+
+**Orden si falta tiempo:** bienvenida, empresa, resultados, CRM (portada antes que las herramientas), reunión con Katrin, candidato.
+
+**Horas (Berlín):** cada chat deja su rama terminada a las **06:00**. Se juntan y las reviso enteras hasta las **07:30**.
+
+### F · Bienvenida y reunión con Katrin
+
+Maqueta: `#welcome`, `#welcome-play`, `#welcome-ready` y `#debrief`. Capturas 02 a 05 y 10.
+
+- **Bienvenida (sala lavanda).** Katrin en el centro y «Day one» enorme a los lados. Al darle a «Play message» habla: subtítulos grandes, boca
+  y puntos con su voz, y lo que nombra aparece a su lado (producto, tres cuentas, la tarea).
+- **Voz:** siete audios, `app/trial/audio/katrin-welcome-1.mp3` a `-7.mp3`, uno por frase, que deja el chat A. Los textos de `VLINES` pasan a ser
+  exactamente los siete que grabó (están en el encargo de la planificación). Sin audio, todo sigue con subtítulos y nivel simulado.
+- **Después del mensaje:** «Three things before you call»: leer la página del producto, conocer las tres cuentas y probar el micrófono. Cada una se
+  abre en una hoja sobre la sala. El aviso «This hour is recorded and reviewed» y su casilla siguen siendo obligatorios antes de empezar.
+- **Reunión (sala lima).** Katrin a la izquierda. Primero la conversación de siempre; cuando llega el consejo, se queda en letra gigante con el momento
+  de la llamada del que sale. Contestar escribiendo o hablando, igual que hoy.
+- **Conservar:** el mensaje se ve una vez y no se puede saltar; `onb.step`, `data-step/next/prev/acct`, `#vstart #vplay #vcc #onb-consent
+  #onb-mictest #onb-start #onb-dmf #onb-dmi`, la pregunta de Katrin durante la lectura; en la reunión, `data-deb`, `#dbcap #dbans #dbt #dbtime
+  #dbfb`, la respuesta con IA y todos los `track()`.
+- **Terminado cuando:** se hace entera de principio a fin con ratón y con teclado, con y sin audio; la prueba de micrófono funciona; la reunión llega al
+  consejo y lleva a Aylin; y `TRIAL_LOG.read()` registra lo mismo que antes.
+
+### G · CRM
+
+Maqueta: `#desk`. Captura 06.
+
+- **Portada: la mesa (sala papel).** La persona a la que toca llamar, en grande, con lo que se sabe de ella: nota de Sam, señales y empresa. Las otras
+  dos esperan detrás en violeta claro; al tocarlas pasan delante. Las ya llamadas llevan su resultado. La isla lleva «Call Jonas».
+- **Herramientas desde la isla:** personas, buzón, chat, calendario, deals y buscar. Se abren como una hoja blanca grande sobre la mesa, con la
+  persona asomando detrás. Contactos, llamadas y tareas, dentro de «Search everything» o de la ficha. Secuencias e informes no se ven en la isla.
+- Desaparecen la columna lateral, la barra de arriba y las tarjetas de la portada. El tiempo que queda va en la isla.
+- **Conservar:** `side`, `topb` y `salesFloor` siguen existiendo en `window`; todos los `data-*` (`view deal mail chan dial dtab expand compose folder notif`…);
+  la búsqueda con Ctrl K; los avisos que llegan; el registro de lo que se mira antes de llamar (`crm.research`), que lee la empresa.
+- **Terminado cuando:** se puede leer la nota de Sam y la visita a precios, contestar el correo de Tom, escribir a Katrin, mover un deal y llamar a los
+  tres, todo sin la columna; y `crm.dial` guarda lo mismo que antes.
+
+### H · Empresa y candidato
+
+Maqueta: `#company`. Captura 14.
+
+- **Empresa (sala violeta noche).** La misma frase del comprador, arriba y enorme, y los seis candidatos en fila. El elegido, iluminado, con lo que contestó.
+  Cambiar de comprador cambia la frase. Flechas del teclado para pasar de uno a otro. La isla: anterior, siguiente, «whole hour», «Invite».
+- En la fila se lee el nombre, las reuniones y la nota. En una hoja aparte («Compare all»): la tabla, los filtros, la cuadrícula por etapas y las cifras del grupo.
+- **La sesión en vivo** usa la objeción real de cada llamada (`objections` de la nota). Si no hubo, se dice: «No pushback in this call».
+- **Candidato (misma sala).** La persona fija a la izquierda, con su veredicto en una frase y la decisión. A la derecha, su hora como una línea que se
+  recorre: llamadas, Katrin, notas, alertas. Al tocar un momento se abre su evidencia en una hoja: citas, audio, corrección con motivo, notas contra lo dicho.
+- **Conservar:** el orden por nota con el resultado aparte; motivo obligatorio al invitar y al corregir; «MAYBE never invites on its own»; las etiquetas de
+  origen (Rule-based, Synthetic estimate, AI review); «sample» en los datos de ejemplo; el mercado sintético; los `data-e*`.
+- **Cuidado:** los candidatos de ejemplo no tienen audio. No se les pone botón de escuchar.
+- **Terminado cuando:** se compara, se abre la evidencia, se oye una llamada de la sesión en vivo, se corrige una nota con motivo y se invita; y todo lo que
+  hoy ve la empresa sigue estando en alguna hoja.
+
+### E · Resultados, base y revisión
+
+- **Resultados (sala lavanda):** cinco momentos, de uno en uno, y «See everything» con la revisión completa. Sin nota para el estudiante.
+- Atiendo lo que los otros chats necesiten de la base, reviso cada rama con capturas y hago el recorrido final de la hora entera.
+
+### Terminado, para todos
+
+1. Igual de cuidado que la maqueta y la llamada, a 1440 y 375, y sin nada roto a 1024.
+2. Sin errores en la consola, sin desplazamiento lateral y sin nada tapado por la isla.
+3. Las 404 pruebas en verde.
+4. Commits pequeños, sin push. Un informe corto con capturas y lo que no se pudo comprobar.
