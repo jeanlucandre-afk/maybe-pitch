@@ -79,9 +79,10 @@
 @media(max-width:1180px){.c-self{bottom:calc(var(--isl) + 8px)}}
 @media(max-width:1100px){.cl-toast{bottom:auto;top:120px;width:min(330px,calc(100vw - 32px))}.c-pad{top:auto;bottom:calc(var(--isl) + 12px);z-index:20}.c-pad.shut{transform:translateY(40px)}}
 @media(max-width:900px){.c-fig.aside{transform:translateX(-50%);opacity:.5}.c-wrap,.c-done{width:auto;left:var(--gut)}.c-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px),(max-width:1000px) and (orientation:portrait){.c-self{top:100px;bottom:auto;width:84px;height:104px;border-radius:20px}.c-you{width:112px}.c-fig.aside{transform:translateX(-50%);opacity:.5}}
+@media(max-height:720px){.c-wrap{gap:12px;padding:20px 24px 18px}.c-wrap textarea{height:72px}.c-wrap input,.c-wrap select{height:42px}.c-outs button{height:38px}}
 @media(max-width:760px){
   .call .fig{height:96%;top:13vh}.c-eartext>span{display:none}.c-face{width:40px;height:40px}.c-who .c-st{display:none}
-  .c-self{top:100px;bottom:auto;width:84px;height:104px;border-radius:20px}.c-you{width:112px}
   .c-ear{position:absolute;right:16px;left:16px;pointer-events:none}.c-ear>*{pointer-events:auto}.c-eartext{padding-top:56px;margin-right:-52px;position:relative;z-index:9}
   .c-pad{left:12px;right:12px;width:auto}.c-tab{height:210px}
   .c-ctrls{justify-content:space-between;gap:4px}.isl:has([data-call=end]) .isl-home{display:none}.isl:has([data-call=end]) .isl-btn.solid{width:47px}

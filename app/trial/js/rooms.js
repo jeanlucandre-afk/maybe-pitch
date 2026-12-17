@@ -28,7 +28,7 @@ const ISL = {
   /* the tool you are in: white pill with its name */
   here: (icon, label, attrs = '', { n = 0 } = {}) => `<button class="isl-here" ${attrs} aria-current="page">${ic(icon, 20)}<span>${label}</span>${n ? `<em>${n}</em>` : ''}</button>`,
   /* the one action of this moment: lime. sec = the quieter second one; red = hang up */
-  act: (label, attrs = '', { icon = '', sec = false, red = false, off = false } = {}) => `<${/^href/.test(attrs) ? 'a' : 'button'} class="isl-act ${sec ? 'sec' : ''} ${red ? 'red' : ''}" ${attrs} ${off ? 'disabled' : ''}>${icon ? ic(icon, 20) : ''}<span>${label}</span></${/^href/.test(attrs) ? 'a' : 'button'}>`,
+  act: (label, attrs = '', { icon = '', sec = false, red = false, off = false } = {}) => `<${/^href/.test(attrs) ? 'a' : 'button'} class="isl-act ${sec ? 'sec' : ''} ${red ? 'red' : ''}" ${attrs} ${off ? 'disabled' : ''} aria-label="${label}">${icon ? ic(icon, 20) : ''}<span>${label}</span></${/^href/.test(attrs) ? 'a' : 'button'}>`,
   text: (html, id = '') => `<span class="isl-text" ${id ? `id="${id}"` : ''}>${html}</span>`,
   sep: '<span class="isl-sep"></span>',
   /* the people of the hour; cur = route of the stop you are at; action = ISL.act(...) */
@@ -81,7 +81,7 @@ const ROOM = (() => {
       if (k.ctl) k.ctl.wake();
     } else if (!k.ctl) {
       const [color, base] = PAL[slot.dataset.dots] || PAL.white;
-      const phone = () => innerWidth <= 760;
+      const phone = () => innerWidth <= 760 || (innerWidth <= 1000 && innerHeight > innerWidth);
       k.ctl = Peep.dots(k.host, {
         color, base, you: slot.dataset.youColor || '212,245,60', quiet: () => app.querySelectorAll('[data-quiet]'),
         from: () => nums(phone() && k.slot.dataset.fromS || k.slot.dataset.from, [.5, .4]), fromYou: () => nums(phone() && k.slot.dataset.youS || k.slot.dataset.you, [.92, .92]),
