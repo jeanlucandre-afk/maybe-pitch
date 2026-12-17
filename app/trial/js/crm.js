@@ -117,7 +117,7 @@
       later(function step(i = 0) {
         if (crm.typed[k]) return;
         const full = AUTOTEXT[k]; if (i > full.length) { save(); return; }
-        crm.drafts[k] = full.slice(0, i); const n = document.querySelector(`[data-draft="${k}"]`); if (n) { n.value = crm.drafts[k]; n.classList.toggle('cx-typing', i < full.length); }
+        crm.drafts[k] = full.slice(0, i); const n = document.querySelector(`[data-draft="${k}"]`); if (n) { n.value = crm.drafts[k]; n.scrollTop = n.scrollHeight; n.classList.toggle('cx-typing', i < full.length); }
         later(() => step(i + 1), full[i] === '\n' ? 180 : 22 + Math.random() * 40);
       }, 2600);
     });
