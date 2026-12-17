@@ -355,7 +355,7 @@ SCREENS.results = {
   render: resultsScreen,
   enter() { res.playing = false; res.t = 0; res.hi = -1; if (resA.el) { resA.el.pause(); resA.el.currentTime = 0; } if (window.MAYBE_HOUR) MAYBE_HOUR.refresh(); },
   click(t, ds) {
-    if (!t.closest('.r-split, .r-top, .r-offline, .r-answer, .r-hero')) return false;
+    if (!t.closest('.r-split, .r-top, .r-offline, .rs, #island')) return false;
     if ('rcall' in ds) { res.call = ds.rcall; res.t = 0; res.hi = -1; res.playing = false; if (resA.el) resA.el.pause(); clearTimers(); render(); }
     else if ('rtab' in ds) { res.tab = ds.rtab; render(); }
     else if ('rretry' in ds) { if (window.MAYBE_HOUR) (ds.rretry === 'all' ? MAYBE_HOUR.calls().map(c => c.prospect) : [ds.rretry]).forEach(p => MAYBE_HOUR.grade(p)); }

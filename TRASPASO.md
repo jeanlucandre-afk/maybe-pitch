@@ -8,7 +8,10 @@
   `js/call-room.js` + `css/call-room.css` (la llamada; `js/call.js` sin tocar; `css/call.css` ya no se carga). Guía: `app/trial/ROOMS.md`.
   Comprobado: 404/404; llamada guionizada y con motor de voz simulado (hablar, pensar, corte, pulsar para hablar, espera, registrar,
   `call:ended`) a 1440, 1024 y 375; unión con `boris/voz` sin conflictos y probada. SIN comprobar: voz real de OpenAI (no hay clave en esta copia).
-- Reparto y criterios: `DIRECCION.md`, «Fase 2». Yo (chat E): resultados, atender la base y la revisión final.
+- RESULTADOS hechos: `js/review-room.js` + `css/review-room.css` (cinco momentos y `#results-all`); `js/results.js` conserva los datos, el reproductor y las
+  pestañas. Los titulares son frases fijas elegidas por regla, no IA. Si nada abrió la conversación, son cuatro momentos.
+- Límite conocido: «Load a sample hour» no trae audio (el `TRIAL_AUDIO` real gana al simulado); sin grabación el botón dice «Replay» y no «Hear».
+- Reparto y criterios: `DIRECCION.md`, «Fase 2». Me queda: atender la base y la revisión final cuando lleguen las ramas de F, G y H.
 
 ---
 

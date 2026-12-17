@@ -130,6 +130,8 @@ Sí a las tres: se construye esta dirección, Katrin habla en la bienvenida (la 
 - **La llamada, entera:** marcar, se enciende la luz, hablar, silenciar, espera, pulsar para hablar, susurrar a Katrin, notas, corte de línea,
   correo de Tom, colgar, registrar y el paso siguiente. `js/call.js` no se ha tocado: la sala está en `js/call-room.js`, y la rama de voz
   del chat A se une sin conflictos (comprobado).
+- **Los resultados del estudiante, enteros:** cinco momentos (`#results` a `#results-5`) y «See everything» (`#results-all`), en `js/review-room.js`.
+  Probados con una hora buena, una mezclada, una mala y la de ejemplo; con grabación, los personajes hablan con ella.
 - **En el mapa, para quien presenta:** «Load a sample hour» rellena resultados y empresa; «Start over» borra la hora de este navegador.
 - Las pantallas que faltan siguen funcionando con el diseño del chat D, ya dentro de la isla. Si una no llega, se queda así.
 
