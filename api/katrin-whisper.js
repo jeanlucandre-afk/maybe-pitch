@@ -5,7 +5,7 @@
 const { originAllowed, throttle, sendJson, readJson } = require('./_voice/http');
 
 const MODEL = () => process.env.OPENAI_WHISPER_MODEL || process.env.OPENAI_REVIEW_MODEL || 'gpt-6.1-terra';
-const TIMEOUT_MS = 9000;
+const TIMEOUT_MS = 11000;
 const MAX_TEXT = 400, MAX_TURNS = 40, MAX_TURN = 500, MAX_WHISPERS = 6, MAX_REPLY = 220;
 const NO_CREDITS = /insufficient_quota|credit_balance_exhausted|spend_limit_exceeded|usage_limit_exceeded/;
 const tooMany = throttle(30);

@@ -688,7 +688,7 @@ function logCall() {
 }
 
 /* ---------- whispers: Katrin answers with AI in one line; the script answers when she can't ---------- */
-const WHISPER_MS = 8000, WHISPER_AI_MAX = 8;
+const WHISPER_MS = 12000, WHISPER_AI_MAX = 8; // measured 3-4 s a reply, about 6 s the first time
 async function katrinLine(s, text) {
   const n = s.whispers.filter(w => w.me).length;
   const scripted = () => n > 4 ? CD().whisperBusy : (CD().whisper.find(w => s.sec < w.until) || CD().whisper[CD().whisper.length - 1]).x;
