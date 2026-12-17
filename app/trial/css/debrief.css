@@ -51,11 +51,12 @@
 @media(prefers-reduced-motion:reduce){.db-dots i{opacity:.6}.db-w{opacity:1}.db-one h1 i{transition:none}}
 
 @media(max-width:1300px){.db:not(.told) .db-self{bottom:calc(var(--isl) + 8px)}.told .db-self{display:none}}
-@media(max-width:1300px) and (min-width:761px){.db:not(.told) .rm-subs,.db:not(.told) .db-col{width:min(640px,calc(100vw - 460px))}}
-@media(max-height:800px) and (min-width:761px){.told.ask .db-one h1{font-size:clamp(30px,3.5vw,46px)}.told .db-col{top:64px;bottom:calc(var(--isl) + 12px);gap:18px}.db-form{padding:16px 18px 14px;gap:10px}.told .db-self{display:none}}
-@media(max-width:760px){
+@media(max-width:1300px) and (min-width:1001px),(max-width:1300px) and (min-width:761px) and (orientation:landscape){.db:not(.told) .rm-subs,.db:not(.told) .db-col{width:min(640px,calc(100vw - 460px))}}
+@media(max-height:800px) and (min-width:761px) and (orientation:landscape){.told.ask .db-one h1{font-size:clamp(30px,3.5vw,46px)}.told .db-col{top:64px;bottom:calc(var(--isl) + 12px);gap:18px}.db-form{padding:16px 18px 14px;gap:10px}.told .db-self{display:none}}
+/* phones, and tablets held upright */
+@media(max-width:760px),(max-width:1000px) and (orientation:portrait){
   .db-title small{font-size:13px}
-  .fig.db-fig{height:84%;top:15vh}.fig.db-fig.aside{transform:translateX(-50%);left:54%;top:26px;height:46%}
+  .fig.db-fig{height:92%;top:14vh}.fig.db-fig.aside{transform:translateX(-50%);left:54%;top:26px;height:51%}
   .db .rm-ai{flex:none}body[data-tone=lime] .isl:has(.isl-act:not(.red)) .isl-stop.on{padding:0;width:48px;background:none}body[data-tone=lime] .isl:has(.isl-act:not(.red)) .isl-stop.on>span:nth-child(2){display:none}
   .db-col{width:auto;left:8px;right:8px;bottom:calc(var(--isl) + 6px)}
   .told .db-col{left:0;right:0;top:auto;bottom:0;max-width:none;background:var(--lime);padding:14px 16px calc(var(--isl) + 8px);gap:14px}
@@ -66,3 +67,9 @@
   .db-self{display:block;top:76px;bottom:auto;right:16px;width:80px;height:98px;border-radius:20px}.db-you{width:108px}.db-self.off{display:grid;font-size:12px;text-align:center}
 }
 @media(max-width:760px) and (max-height:700px){.db-one h1{font-size:33px}.told.ask .db-one{display:none}}
+/* a tablet held upright has the phone's order with more room */
+@media(min-width:761px) and (max-width:1000px) and (orientation:portrait){
+  .db-col{left:50%;margin-left:-320px;width:640px}.fig.db-fig.aside{left:50%;height:60%}
+  .told .db-col{left:0;right:0;margin-left:0;width:auto;padding-inline:max(32px,calc((100vw - 640px)/2));padding-bottom:calc(var(--isl) + 22px);gap:20px}.db-one h1{font-size:62px}.told.ask .db-one h1{font-size:44px}.room .db-one>p{font-size:20px}.db-ev{font-size:17px;max-width:none}
+  .told .rm-sub{font-size:21px}.db-form label{font-size:24px}.db-self{width:120px;height:146px;right:24px}.db-you{width:160px}
+}
