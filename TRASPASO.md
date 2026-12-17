@@ -16,11 +16,14 @@ contrato `call:ended` para el chat B. Lista de terminado: puntos 1, 2, 3 y 10.
 - `app/trial/js/crm.js`: se marca a Aylin tras registrar a Jonas, y a Tom tras Aylin; ficha y calendario de cada llamada.
 - `api/_voice/dev-server.js`: servidor local (`node api/_voice/dev-server.js` → http://localhost:3010/app/trial/).
 
+- `api/_voice/buyers.test.js`: 48 pruebas sin gastar créditos (Realtime, micrófono, red y reloj falsos). Mara sigue con 139 en verde.
+- Navegador: recorrido completo sin clave (guion) y con un motor de voz simulado (burbujas en vivo, silenciar, espera,
+  línea caída con «Try again», susurro, colgar, registro, `call:ended`), a 1440 y 375, claro y oscuro.
+- `app/trial/VOICE.md` (técnico) y `PRUEBA-VOZ.md` (guion de prueba para Boris, en español).
+
 ## Falta
 
-- Pruebas con Realtime, micrófono y red falsos (`api/_voice/buyers.test.js`).
-- Revisión en navegador 1440/375, claro/oscuro, con el motor en vivo simulado.
-- Guion de prueba para Boris y `app/trial/VOICE.md`.
+- La prueba hablando de verdad (Boris, con `PRUEBA-VOZ.md`) cuando ponga la clave en `.env.local`.
 
 ## Sin comprobar
 

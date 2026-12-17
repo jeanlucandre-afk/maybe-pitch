@@ -297,13 +297,13 @@ function clRing() {
   paintLive();
   if (call.mode === 'scripted' && call.ring >= 3) { later(() => clConnectScripted(call), 1500); return; }
   // nobody picks up a phone that rings forever (e.g. the microphone prompt was never answered): play the script
-  if (call.mode === 'pending' && call.ring >= 14) { if (call.session) call.session.cancel(); clFallback(call, 'noAnswer'); }
+  if (call.mode === 'pending' && call.ring >= 14) { if (call.session) call.session.cancel(); clFallback(call, 'slow'); }
   later(clRing, 1900);
 }
 const FALLBACK_LINE = {
   notConfigured: 'Live voice is not set up here', noServer: 'Live voice needs the app server', micDenied: 'Microphone blocked', micMissing: 'No microphone found', micBusy: 'Microphone in use by another app',
   micLost: 'Microphone stopped', insecure: 'Microphone needs HTTPS', unsupported: 'This browser has no live voice', network: 'No connection to the voice service', credits: 'The voice service is out of credits',
-  busy: 'The voice service is busy', origin: 'Live voice is not allowed on this address', noAnswer: 'The voice service did not answer', server: 'The voice service could not connect', off: 'Live voice is off', engine: 'Live voice did not load',
+  busy: 'The voice service is busy', origin: 'Live voice is not allowed on this address', noAnswer: 'The voice service did not answer', server: 'The voice service could not connect', off: 'Live voice is off', engine: 'Live voice did not load', slow: 'Live voice did not start in time',
 };
 function clFallback(s, reason) {
   s.mode = 'scripted'; s.fallback = reason; s.session = null; s.notice = null;
