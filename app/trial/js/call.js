@@ -10,14 +10,18 @@ IC.whisper = 'M4 5h16v11H9l-5 4zM9 10h6';
 
 /* The voice engine lives with the other voice code; it is loaded here so index.html stays as it is. */
 /* A reload straight onto #call dials before it has arrived, so dialing waits for it (clVoiceReady), up to 5 s. */
+/* Two engines: buyer-call.js (OpenAI Realtime) and buyer-live.js (GPT-Live), which picks one with ?engine=live|realtime. */
 const clVoiceReady = new Promise(ok => {
-  if (window.MAYBE_VOICE) { ok(); return; }
-  const s = document.createElement('script');
-  s.src = '/assets/voice/buyer-call.js?v=1217b'; // absolute: the trial may be served as /app/trial or /app/trial/
-  s.dataset.voice = '';
-  s.onload = s.onerror = () => ok();
+  if (window.MAYBE_VOICE && window.MAYBE_VOICE_LIVE) { ok(); return; }
+  const load = (src, next) => {
+    const s = document.createElement('script');
+    s.src = src; // absolute: the trial may be served as /app/trial or /app/trial/
+    s.dataset.voice = '';
+    s.onload = s.onerror = () => next();
+    document.head.appendChild(s);
+  };
   setTimeout(ok, 5000);
-  document.head.appendChild(s);
+  load('/assets/voice/buyer-call.js?v=1217c', () => load('/assets/voice/buyer-live.js?v=1217c', ok));
 });
 
 const CALL_TICK = 250;

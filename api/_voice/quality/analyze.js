@@ -38,7 +38,9 @@ function factProblems(prospect, lines) {
   return out;
 }
 
+const LIVE_PER_MINUTE = 0.05; // gpt-live-1.1, active minutes (pricing page, 17 Dec 2026)
 function cost(model, usage) {
+  if (usage && typeof usage.seconds === 'number') return (usage.seconds / 60) * LIVE_PER_MINUTE; // GPT-Live bills time, not tokens
   const p = PRICES[model] || PRICES['gpt-realtime-2.1'];
   if (!usage) return null;
   const audioIn = Math.max(0, usage.inputAudio - usage.cachedAudio), textIn = Math.max(0, usage.inputText - usage.cachedText);
