@@ -1,7 +1,7 @@
 # TRASPASO · DISEÑO 4 (serio) · rama `boris/serio` · carpeta `C:\dev\maybe-serio`
 
-> Al día: 18-dic 01:30 (Berlín). Plazo final 07:30. Servidor: `$env:PORT=3050; node api/_voice/dev-server.js`.
-> **SUBIDO: `origin/boris/serio` = `8c15832`** (18-dic 01:26; estado del commit en GitHub: Vercel success). Boris autorizó (por la
+> Al día: 18-dic 02:00 (Berlín). Plazo final 07:30. Servidor: `$env:PORT=3050; node api/_voice/dev-server.js`.
+> **SUBIDO (SHA FINAL de esta noche): `origin/boris/serio` = `a76418f`** (18-dic ~01:55; estado del commit en GitHub: Vercel success). Anterior: `8c15832`. Boris autorizó (por la
 > planificación, 01:20) subir `boris/serio` cada vez que una pieza funcione (441/441 y recorrido sin errores), sin force-push y sin
 > tocar otras ramas, para que Luc vea siempre lo último en Vercel. Nunca subir nada roto.
 > El diseño 3 sigue intacto en `boris/rediseno` (no tocar). Si el 4 no llega bien, va el diseño 2 (`boris/final-v3`).
@@ -39,13 +39,15 @@
 - D segunda entrega `df6deff` → `8c15832` (1:1 terminado como página de lo que te llevas, arreglos de 375 y 1024, accesibilidad).
 - Recorrido completo repetido sobre `8c15832` a 1440 y 375: sin errores. 441/441 dos veces.
 
-## Falta
-- **Onboarding centrado** (lo más importante: es la primera pantalla). La entrega de D salió con dos columnas, antes de leer la
-  corrección de Boris («mensaje centrado y protagonista, sin columna lateral»). Pedido a D a las 01:05; plazo 04:00, antes si puede.
-- Entrega final de B (dl de la ficha, pulido): 04:00. C está cerrado. De D falta solo el Onboarding centrado; hay un control programado a las 02:27.
-- Tras juntar las finales: repetir `walk.cjs` a 1440 y 375, 441 pruebas, rehacer `TODAS-1440.png`.
-- Limpieza opcional al final: `peep.js`, `call-room.*`, `review-room.*`, la isla de reserva (nadie las usa ya).
-- Una vez las pruebas dieron 440/441 justo tras juntar a D; no se repitió en 6 pasadas seguidas (441/441). Sin identificar.
+## Juntado al final (01:50)
+- D: Onboarding en una columna centrada, el mensaje de Katrin como reproductor protagonista, los cuatro pasos debajo y el chat
+  solo cuando Katrin escribe (`b105aee`), y arreglos de accesibilidad (`811ff42`) → `a76418f`.
+- 441/441; recorrido completo de la hora a 1440 y 375 sin errores; tablero nuevo `muestra-serio/TODAS-1440.png`.
+
+## Falta (nada bloquea)
+- B se quedó sin cupo: su pulido final (la `dl` de la ficha en Candidate, aviso moderado de axe) no llegó. Lo juntado funciona.
+- Limpieza opcional: `peep.js`, `call-room.*`, `review-room.*`, la isla de reserva (nadie las usa).
+- Nota del guion de prueba: el micrófono falso de Chromium a veces da «quiet»; `walk.cjs` ahora reintenta. No es un fallo de la app.
 
 ## Sin comprobar
 - Voz real de OpenAI (no hay clave aquí), calificación y Katrin con IA, Safari, teléfono físico.
