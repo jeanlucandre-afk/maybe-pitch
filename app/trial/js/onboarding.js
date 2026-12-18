@@ -23,13 +23,13 @@ const VGAP = .15; /* between two recordings (each already ends with a short sile
 const onbPerson = id => { const p = T.prospects[id]; return `<li>${av(id, 36)}<span><b>${p.name}</b><small>${p.role}, ${p.co}</small></span></li>`; };
 const onbPlan = rows => `<div class="o-plan">${rows.map(([n, b]) => `<div><span>${n}</span><u>${b.map(([l, w], k) => `<s class="${n === 'Ben' && k ? 'twice' : ''}" style="left:${l}%;width:${w}%"></s>`).join('')}</u></div>`).join('')}</div>`;
 const ONB_SHOW = {
-  hello: '<h3>In this message</h3><ul class="o-list"><li>What Plotline sells, and to whom</li><li>Your three accounts</li><li>Your job for today</li><li>How the hour works</li></ul>',
-  plan: `<h3>Plotline: who is free when</h3>${onbPlan([['Ana', [[0, 40], [45, 30]]], ['Ben', [[0, 62], [44, 40]]], ['Cleo', [[10, 50]]], ['Dev', [[30, 45]]]])}<p>Ben is booked twice. In a spreadsheet nobody sees it until it is too late.</p>`,
-  trio: () => `<h3>Your accounts, from Sam</h3><ul class="o-people">${['jonas', 'aylin', 'tom'].map(onbPerson).join('')}</ul>`,
-  todo: '<h3>Your job today</h3><ol class="o-list n"><li>Find out what double-booking costs them</li><li>Book a demo</li></ol><p>Not to close.</p>',
-  path: '<h3>The hour</h3><ol class="o-list n"><li>Call 1, Jonas</li><li class="on">1:1 with Katrin, two minutes</li><li>Call 2, Aylin</li><li>Call 3, Tom</li></ol>',
-  chat: '<h3>If you are stuck</h3><p>Message Katrin at any time, here and during the hour. Asking is normal.</p>',
-  rec: '<h3>Recorded and reviewed</h3><p>The hour is recorded. Feedback comes after it, in writing. Not during.</p>',
+  hello: '<h2>In this message</h2><ul class="o-list"><li>What Plotline sells, and to whom</li><li>Your three accounts</li><li>Your job for today</li><li>How the hour works</li></ul>',
+  plan: `<h2>Plotline: who is free when</h2>${onbPlan([['Ana', [[0, 40], [45, 30]]], ['Ben', [[0, 62], [44, 40]]], ['Cleo', [[10, 50]]], ['Dev', [[30, 45]]]])}<p>Ben is booked twice. In a spreadsheet nobody sees it until it is too late.</p>`,
+  trio: () => `<h2>Your accounts, from Sam</h2><ul class="o-people">${['jonas', 'aylin', 'tom'].map(onbPerson).join('')}</ul>`,
+  todo: '<h2>Your job today</h2><ol class="o-list n"><li>Find out what double-booking costs them</li><li>Book a demo</li></ol><p>Not to close.</p>',
+  path: '<h2>The hour</h2><ol class="o-list n"><li>Call 1, Jonas</li><li class="on">1:1 with Katrin, two minutes</li><li>Call 2, Aylin</li><li>Call 3, Tom</li></ol>',
+  chat: '<h2>If you are stuck</h2><p>Message Katrin at any time, here and during the hour. Asking is normal.</p>',
+  rec: '<h2>Recorded and reviewed</h2><p>The hour is recorded. Feedback comes after it, in writing. Not during.</p>',
 };
 const VLINES = [
   { d: 5.06, show: 'hello', x: 'Hi, I\'m Katrin. I lead sales at Plotline, and from today you\'re on my team.', say: [[0, .39], [.55, 1.22], [1.64, 3.02], [3.36, 3.97], [4.07, 4.89]] },
@@ -143,7 +143,7 @@ function stepWelcome() {
   const v = onb.vid;
   return `<section class="o-player" aria-label="Katrin's message">
      <div class="p-tiles o-tiles"><div class="p-tile them">${av('katrin', 128)}<canvas data-wave="them" aria-hidden="true"></canvas>
-       <footer><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>Recorded message</small></span><em data-state="them"></em></footer></div>
+       <footer role="none"><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>Recorded message</small></span><em data-state="them"></em></footer></div>
       <div class="p-tile o-share" id="vcard" data-i="${v.started ? v.i : -1}">${onbShown()}</div></div>
      <p class="o-sub" id="cap" aria-live="polite" data-k="${v.i}.${v.cc}">${onbCap()}</p></section>
     ${onbBar()}

@@ -100,7 +100,7 @@ function dbCapHTML() {
 /* your answer: her question, and a place to type or speak */
 function dbComposer() {
   const w = deb.waiting; if (deb.phase !== 'live' || !w) return '';
-  return `<form id="dbf" class="p-card d-form ${w.listening ? 'on' : ''}" autocomplete="off"><header><h2><label for="dbt">Your answer</label></h2><span class="p-mut">${deb.mic ? 'Type it, or say it out loud' : 'You are muted. Unmute to answer'}</span></header>
+  return `<form id="dbf" class="p-card d-form ${w.listening ? 'on' : ''}" autocomplete="off"><header role="none"><h2><label for="dbt">Your answer</label></h2><span class="p-mut">${deb.mic ? 'Type it, or say it out loud' : 'You are muted. Unmute to answer'}</span></header>
     <div class="d-in"><p class="d-q">${esc(w.q)}</p>
     <textarea id="dbt" rows="2" placeholder="${w.optional ? 'Ask her anything, or say you are good to go' : 'In your own words'}" ${deb.mic ? '' : 'disabled'}>${esc(w.draft || '')}</textarea>
     <div class="d-send">${DB_SR ? `<button type="button" class="p-tool ${w.listening ? 'on' : ''}" data-deb="speak" aria-pressed="${!!w.listening}" ${deb.mic ? '' : 'disabled'}>${ic(w.listening ? 'micoff' : 'mic', 18)}<span>${w.listening ? 'Stop' : 'Say it out loud'}</span></button>` : ''}<span class="p-mut">Enter sends it</span><button class="btn" ${deb.mic ? '' : 'disabled'}>${ic('send', 16)}Send</button></div></div></form>`;
@@ -123,7 +123,7 @@ function dbNotesDoc() {
     <p class="p-note d-only">This is the only feedback during the hour. Your review comes after it.</p></section>`;
 }
 const dbSelf = () => `<div class="p-tile you ${deb.cam ? '' : 'off'}" id="dbme">${deb.cam ? av('you', 104) : '<span class="d-off">Camera off</span>'}<canvas data-wave="you" aria-hidden="true"></canvas>
-    <footer><span><b>You</b><small>${deb.mic ? 'SDR, first day' : 'Muted'}</small></span><em data-state="you"></em></footer></div>`;
+    <footer role="none"><span><b>You</b><small>${deb.mic ? 'SDR, first day' : 'Muted'}</small></span><em data-state="you"></em></footer></div>`;
 function dbControls() {
   return `<div class="c-ctrls" id="dbctl" role="group" aria-label="Meeting controls">${ISL.tool(deb.mic ? 'mic' : 'micoff', deb.mic ? 'Mute' : 'Unmute', 'data-deb="mic"', { on: !deb.mic })}${ISL.tool(deb.cam ? 'cam' : 'camoff', 'Camera', 'data-deb="cam"', { on: !deb.cam })}${ISL.tool('cc', 'Subtitles', 'data-deb="cc"', { on: deb.cc })}${ISL.tool('end', 'Leave', 'data-deb="leave"', { red: true })}</div>`;
 }
@@ -142,7 +142,7 @@ function debriefScreen() {
   return `<div class="screen pro db ${deb.phase}" id="dbk">${head}
     <div class="c-grid2 d-grid"><div class="c-main d-main">
       <div class="p-tiles"><div class="p-tile them">${av('katrin', 148)}<canvas data-wave="them" aria-hidden="true"></canvas>
-        <footer><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>${deb.phase === 'joining' ? 'Joining…' : 'Sales lead'}</small></span><em data-state="them"></em></footer></div>${dbSelf()}</div>
+        <footer role="none"><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>${deb.phase === 'joining' ? 'Joining…' : 'Sales lead'}</small></span><em data-state="them"></em></footer></div>${dbSelf()}</div>
       <div class="c-bar"><span class="c-clock">Meeting time <b id="dbtime">${dmm(deb.start ? (Date.now() - deb.start) / 1000 : 0)}</b></span>${dbControls()}</div>
       <div id="dbans">${dbComposer()}</div>${dbTalk()}</div>
      <aside class="c-side">${dbNotesDoc()}${dbNextCall()}</aside></div></div>`;
