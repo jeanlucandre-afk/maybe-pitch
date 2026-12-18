@@ -78,7 +78,7 @@ const dmItem = m => `<div class="${m.me ? 'bubble-me' : 'cl-kw'}" data-mid="${m.
 const onbAsking = () => onb.step === 1 && onb.quizAt && onb.quiz === null;
 function dmPanel() {
   return `<section class="p-card c-kat o-kat"><header>${av('katrin', 28)}<h2>Katrin Vogel</h2><span class="rm-ai">AI manager</span></header>
-   <div id="onb-dm" aria-live="polite">${onb.dm.map(dmItem).join('') || '<p class="p-mut o-nomsg">Questions before you start? Ask her here.</p>'}</div>
+   <div id="onb-dm" role="log" aria-label="Messages with Katrin" tabindex="0">${onb.dm.map(dmItem).join('') || '<p class="p-mut o-nomsg">Questions before you start? Ask her here.</p>'}</div>
    <form id="onb-dmf" autocomplete="off"><input id="onb-dmi" aria-label="Message Katrin" placeholder="${onbAsking() ? 'Your answer, one sentence' : 'Message Katrin'}" value="${esc(onb.draft)}"><button aria-label="Send">${ic('send', 16)}</button></form></section>`;
 }
 /* Katrin's messages arrive after a typing indicator. A message is stored at once, so a repaint never loses it. */
@@ -112,11 +112,12 @@ const KATRIN_REPLY = 'Good question. Short answer: check Sam\'s notes in the CRM
 const onbFacts = (rows, cls = '') => `<dl class="p-facts o-facts ${cls}">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const onbFoot = (next, { off = false, back = true } = {}) => `<footer class="o-foot">${back ? '<button class="btn ghost" data-prev>Back</button>' : ''}${next ? `<button class="btn" data-next ${off ? 'disabled' : ''}>${next}</button>` : ''}</footer>`;
 /* her message, as a sober video call: her tile, what she shows, the controls, the subtitles */
+const onbCapRow = L => `<div class="cl-b them"><div class="cl-bm"><b>Katrin</b><span class="mono">${fmt(L.t)}</span></div><span class="cl-bt">${esc(L.x)}</span></div>`;
 function onbCap() {
   const v = onb.vid;
   if (!v.cc) return '<p class="p-mut o-nocap">Subtitles are off.</p>';
   if (!v.started) return '<p class="p-mut o-nocap">Her words appear here while she talks.</p>';
-  return VLINES.slice(0, v.i + 1).map(L => `<div class="cl-b them"><div class="cl-bm"><b>Katrin</b><span class="mono">${fmt(L.t)}</span></div><span class="cl-bt">${esc(L.x)}</span></div>`).join('');
+  return VLINES.slice(0, v.i + 1).map(onbCapRow).join('');
 }
 const onbShown = () => { const s = ONB_SHOW[onb.vid.started ? VLINES[onb.vid.i].show : 'hello']; return typeof s === 'function' ? s() : s; };
 function onbCtrls() {
@@ -209,7 +210,12 @@ function onbVideoPaint() {
   const v = onb.vid, tm = $('#vtime'), cap = $('#cap'), card = $('#vcard'); if (!cap || !card) return;
   if (tm) tm.textContent = fmt(v.t);
   if (card.dataset.i !== String(v.i)) { card.dataset.i = v.i; card.innerHTML = onbShown(); }
-  if (cap.dataset.k !== v.i + '.' + v.cc) { cap.dataset.k = v.i + '.' + v.cc; cap.innerHTML = onbCap(); cap.scrollTop = 1e6; }
+  if (cap.dataset.k !== v.i + '.' + v.cc) {
+    const n = cap.querySelectorAll('.cl-b').length; cap.dataset.k = v.i + '.' + v.cc;
+    if (v.cc && n && n <= v.i + 1) cap.insertAdjacentHTML('beforeend', VLINES.slice(n, v.i + 1).map(onbCapRow).join('')); // only the new line: a screen reader reads it once
+    else cap.innerHTML = onbCap();
+    cap.scrollTop = 1e6;
+  }
 }
 function onbVideoTick() {
   if (parseRoute()[0] !== 'onboarding' || onb.step !== 0) return;

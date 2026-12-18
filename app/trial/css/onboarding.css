@@ -3,7 +3,7 @@
    win over it start with .pro. */
 .o-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pro.onb .o-grid{align-items:start;flex:none;padding-bottom:28px}
-.o-main{min-width:0}.o-main:focus{outline:none}
+.o-main{min-width:0}.pro .o-main:focus,.pro .o-main:focus-visible{outline:none}
 .pro.onb .o-side{position:sticky;top:calc(var(--top) + 16px);overflow:visible}
 
 /* her message, as a video call */
@@ -68,10 +68,10 @@
 .o-state{display:flex;align-items:center;gap:8px;font-weight:600}.o-state.denied,.o-state.none,.o-state.quiet{color:var(--bad)}
 
 @media(max-width:1240px){.pro.onb .p-tile.them small{display:none}}
-@media(max-width:1180px){.pro .o-share{padding:16px 18px}}
+@media(max-width:1180px){.pro .o-share{padding:16px 18px}.pro.onb .c-bar{justify-content:space-between;gap:12px}.pro.onb .c-clock{position:static}}
 @media(max-width:860px){
   .pro.onb .o-side{position:static}.pro .o-tiles{height:auto;grid-template-columns:1fr}.pro .o-tiles .p-tile.them{min-height:232px}.pro .o-share{padding:16px 18px}
-  .pro.onb .p-tile.them{padding-bottom:90px}.pro.onb .p-tile.them small{display:inline}.pro .o-doc>header{flex-direction:column;align-items:flex-start;gap:2px}.pro .o-doc>header>.p-mut{margin-left:0}.o-talk>header .p-mut{display:none}.pro.onb .cl-b{grid-template-columns:1fr;gap:1px}.pro.onb .cl-bm{justify-content:flex-start;gap:10px}
+  .pro.onb .p-tile.them{padding-bottom:90px}.pro.onb .p-tile.them small{display:inline}.pro .o-doc>header{flex-direction:column;align-items:flex-start;gap:2px}.pro.onb .o-doc>header>.p-mut{margin-left:0}.o-talk>header .p-mut{display:none}.pro.onb .cl-b{grid-template-columns:1fr;gap:1px}.pro.onb .cl-bm{justify-content:flex-start;gap:10px}
   .pro .o-talk{height:200px}.pro.onb .c-ctrls{width:100%}.pro.onb .c-ctrls>*{flex:1 1 auto}
   .o-in{padding:16px 16px 18px}.pro .o-facts>div,.pro .o-facts.wide>div{grid-template-columns:1fr;gap:2px}
   .o-acct{grid-template-columns:40px minmax(0,1fr) 16px;padding:12px 16px}.o-acct .f{display:none}.o-more{padding:2px 16px 16px}
