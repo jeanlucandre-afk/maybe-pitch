@@ -30,7 +30,7 @@ employerScreen = function () {
   const tab = (k, l, attrs) => `<button class="${v === k ? 'on' : ''}" ${attrs} aria-pressed="${v === k}">${l}</button>`;
   const body = v === 'moment' ? `<div class="cp-split"><section class="p-card cp-l">${cpMoment(L, c)}</section>${cpDetail(c)}</div>`
     : `<section class="p-card cp-full">${v === 'steps' ? eGrid(L) : v === 'group' ? eGroup(invited) : eTable(L)}</section>`;
-  const inv = emp.sheet === 'invite' ? `<div class="cp-veil" data-einv="0"></div>${eSheetBox('invite:' + c.id, `Invite ${eThis(c)}`, 'cp-inv', eInviteSheet(c))}` : (eUi.sheet = '', eUi.fresh = false, '');
+  const inv = emp.sheet === 'invite' ? `<button class="cp-veil" data-einv="0" aria-label="Close" tabindex="-1"></button>${eSheetBox('invite:' + c.id, `Invite ${eThis(c)}`, 'cp-inv', eInviteSheet(c))}` : (eUi.sheet = '', eUi.fresh = false, '');
   return `<div class="screen pro company">${PRO.head('Cohort: SDR trial at Plotline', `Everyone who did the hour, on the same three calls. Pick a candidate to see what they did, then shortlist or invite. Shown here: ${eNum(T.cands.length)} sample candidates${L.some(k => k.live) ? ' and this session, live' : ''}.`, `<div class="rm-tabs cp-tabs" role="group" aria-label="View">${tab('moment', 'Same moment', 'data-esheet=""')}${tab('table', 'All candidates', 'data-cpview="table"')}${tab('steps', 'Step by step', 'data-cpview="steps"')}${tab('group', 'The group', 'data-cpview="group"')}</div>`)}${body}${inv}</div>`;
 };
 const cpClick = SCREENS.employer.click;
