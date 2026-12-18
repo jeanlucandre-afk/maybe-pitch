@@ -221,16 +221,26 @@
       <section><dl class="p-facts"><div><dt>Works with</dt><dd>${d.uses === 'Unknown' ? 'Not known yet' : d.uses}</dd></div><div><dt>Deal stage</dt><dd>${stageOf(id)}</dd></div><div><dt>Phone</dt><dd>${p.phone}</dd></div>${d.others.map(o => `<div><dt>Also there</dt><dd>${o[0]}, ${nice(o[1])}</dd></div>`).join('')}</dl></section>
       <footer><button class="btn ghost" data-view="deal" data-deal="${id}">Open the whole file</button>${call}</footer></aside>`;
   }
+  /* under the queue: the rest of your day, one click from its tab */
+  function todayCard() {
+    const ev = events().filter(e => e.d === 2).sort((a, b) => a.h - b.h), m = wmin() / 60;
+    return `<section class="p-card cx-mini"><header><h2>Today</h2><button class="p-link" data-view="cal">Open the calendar</button></header><ul>${ev.map(e => { const now = m >= e.h && m < e.h + e.len; return `<li class="${e.done || m >= e.h + e.len ? 'past' : ''}"><span class="cx-when">${hhmm(e.h)}</span><span>${esc(nice(e.t))}</span>${now ? '<small class="cx-new">Now</small>' : ''}</li>`; }).join('')}</ul></section>`;
+  }
+  function tasksCard() {
+    const open = tasks().filter(t => t.today && !taskDone(t));
+    return `<section class="p-card cx-mini"><header><h2>Your tasks today</h2><button class="p-link" data-view="tasks">All tasks</button></header>${open.length ? open.slice(0, 5).map(t => taskRow(t)).join('') : '<p class="cx-none">All done for today.</p>'}</section>`;
+  }
   function accountsView() {
     const sel = frontOf(), done = PIDS.filter(p => phaseOf(p) === 'logged').length, open = PIDS.find(p => phaseOf(p) === 'wrap');
     /* after a call the candidate could expect a result here: say plainly that it comes later */
     const facts = done || open ? PRO.facts([...(done ? [['done', `Call ${done} of ${PIDS.length} done`], ['done', 'Logged in the CRM']] : []), ...(open ? [['now', `Your call with ${fname(open)} is not logged yet`]] : []), done === PIDS.length ? ['done', 'Your results are open'] : ['lock', 'Your review comes after the hour']]) : '';
     return `${facts}<div class="cx-split"><section class="p-card cx-acc"><header><h2>Your call queue today</h2><span class="p-mut">In this order</span></header>
-      <table class="cx-tbl"><thead><tr><th>Account</th><th>Deal stage</th><th>Call due</th><th>Status</th></tr></thead><tbody>${PIDS.map(pid => {
+      <table class="cx-tbl" aria-label="Your call queue"><thead><tr><th>Account</th><th>Deal stage</th><th>Call due</th><th>Status</th></tr></thead><tbody>${PIDS.map(pid => {
         const p = T.prospects[pid], mail = pid === 'tom' && crm.tom && !crm.read.tom;
         return `<tr class="${pid === sel ? 'on' : ''}" data-front="${pid}"><td><button class="cx-who" data-front="${pid}" aria-pressed="${pid === sel}">${av(pid, 36)}<span><b>${p.name}</b> <span class="rm-ai">AI buyer</span><small>${p.role}, ${p.co}</small></span></button></td><td>${stageOf(DEAL_OF[pid])}</td><td>${dueOf(pid)}</td><td>${state(pid)}${mail ? '<small class="cx-new">New email</small>' : ''}</td></tr>`;
       }).join('')}</tbody></table>
-      <p class="p-note">Calls go in this order. Every buyer is played by AI. What you see here is what a new rep finds in the CRM on day one: the last rep’s notes, website visits and emails.</p></section>${accountCard(sel)}</div>`;
+      <p class="p-note">Calls go in this order. Every buyer is played by AI. What you see here is what a new rep finds in the CRM on day one: the last rep’s notes, website visits and emails.</p></section>${accountCard(sel)}
+      <div class="cx-day2">${todayCard()}${tasksCard()}</div></div>`;
   }
 
   /* ---------- the other tools: each one a page (a card) under the tabs ---------- */
