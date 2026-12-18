@@ -1,55 +1,49 @@
-/* MAYBE trial · the welcome, as a room. Shares globals from js/core.js and js/rooms.js.
-   Katrin stands in front of you and talks; what she names turns up beside her. Then three things to do before the first call,
-   each on a sheet over the room: the one-pager, the three accounts, the recording notice and the microphone.
-   The candidate sees a normal first morning. What they do here is logged silently with track() for the employer. */
+/* MAYBE trial · Onboarding (design 4). Shares globals from js/core.js, js/rooms.js and js/nav-pro.js.
+   A normal first morning: Katrin's recorded message as a sober video call, and a list of what to do before the hour starts
+   (product page, how today works with the recording notice, the three accounts, the microphone). A point opens in the main
+   column as a plain card. What the candidate does here is logged silently with track() for the employer. */
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; /* shared: call.js, debrief.js */
 
-/* step: 0 her message, 1 the one-pager, 2 the recording notice, 3 the accounts, 4 the microphone. hub: the list of three things.
-   done: steps that were opened and closed. vid: her message (i = line, at = seconds into it, t = seconds in all). */
+/* step: 0 her message, 1 the product page, 2 how today works, 3 the accounts, 4 the microphone.
+   done: steps that were opened and left. vid: her message (i = recording, at = seconds into it, t = seconds in all). */
 const onb = {
-  step: 0, hub: false, done: [], begun: false, t0: Date.now(), stepAt: Date.now(),
+  step: 0, seen: 0, done: [], begun: false, t0: Date.now(), stepAt: Date.now(),
   vid: { t: 0, i: 0, at: 0, playing: false, started: false, ended: false, cc: true, pauses: 0, watched: 0, logged: false },
   depth: 0, dm: [], draft: '', typing: false, quiz: null, quizAt: 0,
   consent: false, open: null, opened: [], mic: 'idle', micLvl: 0,
 };
-const ONB_STEPS = ['Welcome', 'One-pager', 'How today works', 'Your accounts', 'Mic check']; /* names in the log */
+const ONB_STEPS = ['Welcome', 'One-pager', 'How today works', 'Your accounts', 'Mic check']; /* names in the log: do not rename */
+const ONB_ROWS = [['Katrin\'s message', 'Plays once, 0:41'], ['Product page', 'What Plotline does, about three minutes'], ['How today works', 'With the recording notice to accept'], ['Your three accounts', 'Jonas, Aylin and Tom, with Sam\'s notes'], ['Microphone check', 'Say one sentence']];
 
 /* ---------- Katrin's message: seven recorded lines (audio/katrin-welcome-1..7.mp3) ----------
-   d = seconds of the recording. say = its phrases, timed on the pauses in the recording [from, to, words]: the subtitles, and
-   the mouth when there is no sound. show = what she is talking about; data-cue = the second she says it. */
-const VGAP = .45; /* breath between two lines */
-const onbFace = id => `<span class="onb-face"><img src="img/peeps/${id}.svg" alt=""></span>`;
-const ONB_PLAN = [['Ana', [[0, 40], [45, 30]]], ['Ben', [[0, 62], [44, 40]]], ['Cleo', [[10, 50]]], ['Dev', [[30, 45]]]];
+   d = seconds of the recording. x = her exact words (the subtitles). say = when she is actually speaking in it [from, to],
+   for the level when there is no sound. show = what she has on her screen while she says it. */
+const VGAP = .15; /* between two recordings (each already ends with a short silence) */
+const onbPerson = id => { const p = T.prospects[id]; return `<li>${av(id, 36)}<span><b>${p.name}</b><small>${p.role}, ${p.co}</small></span></li>`; };
+const onbPlan = rows => `<div class="o-plan">${rows.map(([n, b]) => `<div><span>${n}</span><u>${b.map(([l, w], k) => `<s class="${n === 'Ben' && k ? 'twice' : ''}" style="left:${l}%;width:${w}%"></s>`).join('')}</u></div>`).join('')}</div>`;
+const ONB_SHOW = {
+  hello: '<h3>In this message</h3><ul class="o-list"><li>What Plotline sells, and to whom</li><li>Your three accounts</li><li>Your job for today</li><li>How the hour works</li></ul>',
+  plan: `<h3>Plotline: who is free when</h3>${onbPlan([['Ana', [[0, 40], [45, 30]]], ['Ben', [[0, 62], [44, 40]]], ['Cleo', [[10, 50]]], ['Dev', [[30, 45]]]])}<p>Ben is booked twice. In a spreadsheet nobody sees it until it is too late.</p>`,
+  trio: () => `<h3>Your accounts, from Sam</h3><ul class="o-people">${['jonas', 'aylin', 'tom'].map(onbPerson).join('')}</ul>`,
+  todo: '<h3>Your job today</h3><ol class="o-list n"><li>Find out what double-booking costs them</li><li>Book a demo</li></ol><p>Not to close.</p>',
+  path: '<h3>The hour</h3><ol class="o-list n"><li>Call 1, Jonas</li><li class="on">1:1 with Katrin, two minutes</li><li>Call 2, Aylin</li><li>Call 3, Tom</li></ol>',
+  chat: '<h3>If you are stuck</h3><p>Message Katrin at any time, here and during the hour. Asking is normal.</p>',
+  rec: '<h3>Recorded and reviewed</h3><p>The hour is recorded. Feedback comes after it, in writing. Not during.</p>',
+};
 const VLINES = [
-  { d: 5.06, say: [[0, .39, 'Hi,'], [.55, 1.22, 'I\'m Katrin.'], [1.64, 3.02, 'I lead sales at Plotline,'], [3.36, 3.97, 'and from today'], [4.07, 4.89, 'you\'re on my team.']], show: '' },
-  { d: 7.9, say: [[0, 3.71, 'We sell to agencies that still plan their people in spreadsheets.'], [4.14, 6.14, 'So they book the same person twice,'], [6.5, 7.1, 'and find out'], [7.21, 7.74, 'too late.']],
-    show: `<div class="onb-prop r onb-plan cue" data-cue=".5"><h2>Know who is free when</h2>${ONB_PLAN.map(([n, b]) => `<div class="onb-row"><span>${n}</span><u>${b.map(([l, w], k) => n === 'Ben' && k ? `<s class="twice cue" data-cue="4.3" style="left:${l}%;width:${w}%"></s>` : `<s style="left:${l}%;width:${w}%"></s>`).join('')}</u></div>`).join('')}<p class="cue" data-cue="5.2">Ben is booked twice. In a sheet, nobody sees it.</p></div>` },
-  { d: 7.07, say: [[0, .59, 'Sam just'], [.7, 1.92, 'moved teams,'], [2.3, 4.3, 'so three of his accounts are yours now:'], [4.7, 5.32, 'Jonas,'], [5.69, 6.11, 'Aylin'], [6.39, 6.91, 'and Tom.']],
-    show: `<div class="onb-prop l onb-trio">${[['jonas', 4.6], ['aylin', 5.55], ['tom', 6.25]].map(([id, at]) => { const p = T.prospects[id]; return `<div class="cue" data-cue="${at}">${onbFace(id)}<span><b>${p.name}</b>${p.role}, ${p.co}</span></div>`; }).join('')}</div>` },
-  { d: 6.02, say: [[0, 1.21, 'Your job today'], [1.32, 2.34, 'isn\'t to close.'], [2.75, 4.5, 'Find out what double-booking costs them,'], [4.92, 5.85, 'then book a demo.']],
-    show: '<div class="onb-prop r onb-todo" data-quiet><p class="cue" data-cue="2.7">Find out what it <mark>costs them</mark>.</p><p class="cue" data-cue="4.8">Then book a demo.</p></div>' },
-  { d: 4.04, say: [[0, .89, 'I\'ll listen in,'], [1.27, 3.89, 'and we\'ll talk for two minutes after your first call.']],
-    show: `<ol class="onb-prop l onb-path cue" data-quiet data-cue=".2"><li>${onbFace('jonas')}You call Jonas</li><li class="me cue" data-cue="1.2">${onbFace('katrin')}Two minutes with me</li><li>${onbFace('aylin')}You call Aylin</li><li>${onbFace('tom')}You call Tom</li></ol>` },
-  { d: 4.41, chat: .9, say: [[0, .52, 'Stuck?'], [.97, 1.6, 'Message me.'], [2.05, 3.15, 'Everyone here asks,'], [3.47, 4.24, 'all the time.']], show: '' },
-  { d: 5.82, say: [[0, 1.49, 'We record the hour'], [1.74, 4.63, 'so I can give you proper feedback afterwards.'], [5.07, 5.67, 'Good luck.']],
-    show: '<div class="onb-prop r onb-rec" data-quiet><p class="cue" data-cue=".2"><i></i>The hour is recorded</p><p class="cue" data-cue="3.2">Feedback comes after it, in writing. Not during.</p></div>' },
+  { d: 5.06, show: 'hello', x: 'Hi, I\'m Katrin. I lead sales at Plotline, and from today you\'re on my team.', say: [[0, .39], [.55, 1.22], [1.64, 3.02], [3.36, 3.97], [4.07, 4.89]] },
+  { d: 7.9, show: 'plan', x: 'We sell to agencies that still plan their people in spreadsheets. So they book the same person twice, and find out too late.', say: [[0, 3.71], [4.14, 6.14], [6.5, 7.1], [7.21, 7.74]] },
+  { d: 7.07, show: 'trio', x: 'Sam just moved teams, so three of his accounts are yours now: Jonas, Aylin and Tom.', say: [[0, .59], [.7, 1.92], [2.3, 4.3], [4.7, 5.32], [5.69, 6.11], [6.39, 6.91]] },
+  { d: 6.02, show: 'todo', x: 'Your job today isn\'t to close. Find out what double-booking costs them, then book a demo.', say: [[0, 1.21], [1.32, 2.34], [2.75, 4.5], [4.92, 5.85]] },
+  { d: 4.04, show: 'path', x: 'I\'ll listen in, and we\'ll talk for two minutes after your first call.', say: [[0, .89], [1.27, 3.89]] },
+  { d: 4.41, show: 'chat', x: 'Stuck? Message me. Everyone here asks, all the time.', say: [[0, .52], [.97, 1.6], [2.05, 3.15], [3.47, 4.24]] },
+  { d: 5.82, show: 'rec', x: 'We record the hour so I can give you proper feedback afterwards. Good luck.', say: [[0, 1.49], [1.74, 4.63], [5.07, 5.67]] },
 ];
-/* when each word is said; a line of two sentences that is too long for one subtitle becomes two */
-VLINES.reduce((t, L, i) => {
-  L.t = t;
-  const long = L.say.reduce((n, p) => n + p[2].split(' ').length, 0) > 16; let page = 0;
-  L.words = L.say.flatMap(([a, b, x]) => {
-    const len = x.length; let k = 0;
-    const out = x.split(' ').map(y => { const o = { x: y, t: a + (b - a) * k / len, p: page }; k += y.length + 1; return o; });
-    if (long && /[.?!]$/.test(x)) page++;
-    return out;
-  });
-  return t + L.d + (i < VLINES.length - 1 ? VGAP : 0);
-}, 0);
+VLINES.reduce((t, L, i) => { L.t = t; return t + L.d + (i < VLINES.length - 1 ? VGAP : 0); }, 0); /* when each recording begins */
 const VLEN = Math.round(VLINES[VLINES.length - 1].t + VLINES[VLINES.length - 1].d);
 
 /* One <audio> for the seven files (phones only let the element you touched play). A file that is missing or will not play is
-   replaced by the clock: same subtitles, simulated mouth. */
+   replaced by the clock: same subtitles, simulated level. */
 const kv = { el: null, level: null, src: [], gone: [], line: -1, stuck: 0, seen: 0, at: 0 };
 function kvLoad() {
   if (kv.src.length) return;
@@ -78,107 +72,131 @@ const ONB_HANDOFF = {
 };
 const onbClock = () => { const m = 30 + Math.floor((Date.now() - onb.t0) / 60000); return `09:${String(Math.min(m, 59)).padStart(2, '0')}`; };
 const onbSince = t => Math.round((Date.now() - t) / 1000);
-const onbMode = () => onb.hub ? 'hub' : onb.step ? 'sheet' : onb.vid.started ? 'play' : 'cover';
 
-/* ---------- messages with Katrin: the line at her side. She writes in black, you in lime, like the subtitles ---------- */
-const onbWhere = () => onb.hub ? 'hub' : onb.step;
-const dmItem = (m, cls = '') => `<div class="onb-msg ${m.me ? 'me' : ''} ${cls}" data-mid="${m.id}"><span class="onb-sr">${m.me ? 'You' : 'Katrin'}: </span>${m.x}</div>`;
-const DM_DOTS = '<div class="onb-msg onb-typing" aria-label="Katrin is typing"><i></i><i></i><i></i></div>';
+/* ---------- messages with Katrin (persist across steps) ---------- */
+const dmItem = m => `<div class="${m.me ? 'bubble-me' : 'cl-kw'}" data-mid="${m.id}">${m.me ? '' : '<b>Katrin</b> '}${m.x}</div>`;
 const onbAsking = () => onb.step === 1 && onb.quizAt && onb.quiz === null;
-function onbChat() {
-  return `<section class="onb-chat" aria-label="Messages with Katrin"><div id="onb-dm" aria-live="polite">${onb.dm.filter(m => m.s === onbWhere()).map(m => dmItem(m)).join('')}</div>
-   <form id="onb-dmf" autocomplete="off"><input id="onb-dmi" aria-label="Message Katrin" placeholder="${onbAsking() ? 'Your answer, one sentence' : 'Message Katrin'}" value="${esc(onb.draft)}"><button aria-label="Send">${ic('send', 18)}</button></form></section>`;
+function dmPanel() {
+  return `<section class="p-card c-kat o-kat"><header>${av('katrin', 28)}<h2>Katrin Vogel</h2><span class="rm-ai">AI manager</span></header>
+   <div id="onb-dm" aria-live="polite">${onb.dm.map(dmItem).join('') || '<p class="p-mut o-nomsg">Questions before you start? Ask her here.</p>'}</div>
+   <form id="onb-dmf" autocomplete="off"><input id="onb-dmi" aria-label="Message Katrin" placeholder="${onbAsking() ? 'Your answer, one sentence' : 'Message Katrin'}" value="${esc(onb.draft)}"><button aria-label="Send">${ic('send', 16)}</button></form></section>`;
 }
 /* Katrin's messages arrive after a typing indicator. A message is stored at once, so a repaint never loses it. */
 let dmSeq = 0;
 function dmPush(m, delay = 0) {
-  m.id = ++dmSeq; m.s = onbWhere();
+  m.id = ++dmSeq;
   const show = () => {
     if (!m.me) onb.typing = false;
-    const list = $('#onb-dm'); if (!list || m.s !== onbWhere() || list.querySelector(`[data-mid="${m.id}"]`)) return;
-    if (!m.me) list.querySelectorAll('.onb-typing').forEach(x => x.remove());
-    list.insertAdjacentHTML('beforeend', dmItem(m, 'rm-arrive')); list.scrollTop = 1e6;
+    const list = $('#onb-dm'); if (!list || list.querySelector(`[data-mid="${m.id}"]`)) return;
+    list.querySelectorAll('.cl-dots,.o-nomsg').forEach(x => x.remove()); list.insertAdjacentHTML('beforeend', dmItem(m)); list.scrollTop = 1e6;
   };
   if (m.me) { onb.dm.push(m); show(); return; }
   later(() => {
     onb.dm.push(m); onb.typing = true;
-    const list = $('#onb-dm'); if (list) { list.insertAdjacentHTML('beforeend', DM_DOTS); list.scrollTop = 1e6; }
-    later(show, 1100 + Math.min(m.x.length * 12, 1400));
+    const list = $('#onb-dm'); if (!list) return;
+    list.insertAdjacentHTML('beforeend', '<div class="cl-kw cl-dots" aria-label="Katrin is typing"><b>Katrin</b> <i></i><i></i><i></i></div>'); list.scrollTop = 1e6;
+    later(() => { show(); dmToast(m); }, 1100 + Math.min(m.x.length * 12, 1400));
   }, delay);
+}
+/* a small notice when Katrin writes and her messages are off screen (phones, a long page) */
+function dmToast(m) {
+  const list = $('#onb-dm'); if (!list) return; const r = list.getBoundingClientRect();
+  if (r.top < innerHeight - 40 && r.bottom > 60 || document.activeElement === $('#onb-dmi')) return;
+  const old = $('#onb-toast'); if (old) old.remove();
+  app.querySelector('.onb').insertAdjacentHTML('beforeend', `<button id="onb-toast" class="o-toast">${av('katrin', 28)}<span><b>Katrin</b> ${m.x.length > 64 ? m.x.slice(0, 62) + '…' : m.x}</span></button>`);
+  track('manager.toast', { offscreen: true });
 }
 const KATRIN_REPLY = 'Good question. Short answer: check Sam\'s notes in the CRM first, they\'ll tell you more than I can. Bring the rest to our 1:1.';
 
-/* ---------- the sheets ---------- */
-const onbFacts = (rows, cls = '') => `<dl class="onb-facts ${cls}">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+/* ---------- the points, each as a card in the main column ---------- */
+const onbFacts = (rows, cls = '') => `<dl class="p-facts o-facts ${cls}">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const onbFoot = (next, { off = false, back = true } = {}) => `<footer class="o-foot">${back ? '<button class="btn ghost" data-prev>Back</button>' : ''}${next ? `<button class="btn" data-next ${off ? 'disabled' : ''}>${next}</button>` : ''}</footer>`;
+/* her message, as a sober video call: her tile, what she shows, the controls, the subtitles */
+function onbCap() {
+  const v = onb.vid;
+  if (!v.cc) return '<p class="p-mut o-nocap">Subtitles are off.</p>';
+  if (!v.started) return '<p class="p-mut o-nocap">Her words appear here while she talks.</p>';
+  return VLINES.slice(0, v.i + 1).map(L => `<div class="cl-b them"><div class="cl-bm"><b>Katrin</b><span class="mono">${fmt(L.t)}</span></div><span class="cl-bt">${esc(L.x)}</span></div>`).join('');
+}
+const onbShown = () => { const s = ONB_SHOW[onb.vid.started ? VLINES[onb.vid.i].show : 'hello']; return typeof s === 'function' ? s() : s; };
+function onbCtrls() {
+  const v = onb.vid;
+  if (v.ended) return `<span class="o-watched">${PRO.mark('done')}Message watched</span><button class="btn" data-next>Next: product page</button>`;
+  if (!v.started) return `<button class="btn" id="vstart">${ic('play', 16)}Play message</button>`;
+  return `<button class="p-tool ${v.playing ? '' : 'on'}" id="vplay" aria-pressed="${!v.playing}">${ic(v.playing ? 'pause' : 'play', 18)}<span>${v.playing ? 'Pause' : 'Play'}</span></button><button class="p-tool ${v.cc ? 'on' : ''}" id="vcc" aria-pressed="${v.cc}">${ic('cc', 18)}<span>Subtitles</span></button>`;
+}
+function stepWelcome() {
+  const v = onb.vid;
+  return `<div class="o-call">
+    <div class="p-tiles o-tiles"><div class="p-tile them">${av('katrin', 148)}<canvas data-wave="them" aria-hidden="true"></canvas>
+      <footer><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>Recorded message</small></span><em data-state="them"></em></footer></div>
+     <div class="p-tile o-share" id="vcard" data-i="${v.started ? v.i : -1}">${onbShown()}</div></div>
+    <div class="c-bar"><span class="c-clock">Message <b id="vtime">${fmt(v.t)}</b> of ${fmt(VLEN)}</span><div class="c-ctrls" id="vctl">${onbCtrls()}</div></div>
+    <section class="p-card c-talk o-talk"><header><h2>Subtitles</h2><span class="p-mut">The message plays once. You can pause it.</span></header><div class="cl-bubbles" id="cap" aria-live="polite" tabindex="0">${onbCap()}</div></section></div>`;
+}
 function stepOnePager() {
-  const week = [['Ana', [[0, 40], [45, 30]]], ['Ben', [[0, 80], [60, 35]]], ['Cleo', [[10, 50]]], ['Dev', [[30, 45]]], ['Eli', [[0, 25], [55, 40]]]];
-  return `<h1 id="onb-h">Plotline in one page</h1><p class="onb-soft">About three minutes. Plotline is a made-up company for this trial.</p>
-    <figure class="onb-week"><figcaption>Who is free when, week 51</figcaption>
-     ${week.map(([n, b]) => `<div class="onb-row"><span>${n}</span><u>${b.map(([l, w], k) => `<s class="${n === 'Ben' && k ? 'twice' : ''}" style="left:${l}%;width:${w}%"></s>`).join('')}</u></div>`).join('')}
+  return `<article class="p-card o-doc" id="onb-doc"><header><h2>Product page</h2><span class="p-mut">Plotline is a made-up company for this trial</span></header><div class="o-in">
+    <figure class="o-week"><figcaption>Who is free when, week 51</figcaption>${onbPlan([['Ana', [[0, 40], [45, 30]]], ['Ben', [[0, 80], [60, 35]]], ['Cleo', [[10, 50]]], ['Dev', [[30, 45]]], ['Eli', [[0, 25], [55, 40]]]])}
      <p>Ben is double-booked Tuesday to Wednesday. In a spreadsheet nobody sees it until Tuesday.</p></figure>
     ${onbFacts([['The pain', 'Agencies double-book people and find out too late: a missed deadline, a lost weekend, a freelancer paid twice.'], ['What Plotline does', 'One capacity view: who is free when, across every project. Imports a spreadsheet in about five minutes.'], ['Who buys', 'Head of Ops or COO, often with the founder. 8 to 80 people.'], ['Price', `${T.company.price}. ${T.company.trial}, no card needed.`], ['What we don\'t do', 'No time tracking, no invoicing. If they need that, say so. Don\'t stretch it.']])}
-    <h2>What you'll hear</h2>
-    <div class="onb-hear">${['We\'re fine with spreadsheets.', 'We tried a tool once. Nobody updated it.', 'Send me an email.'].map(x => `<p><span>${x}</span></p>`).join('')}</div>
-    <p>Don't argue. Ask what happened last time.</p>
-    <h2>A good first hour</h2>
-    ${onbFacts([['Find the pain before you pitch', 'Ask how they plan today and what it cost them last time.'], ['End every call with a next step', 'A time, a date, and who joins.'], ['Write it down', 'Notes and stage in the CRM after each call, in your own words.']])}
-    <blockquote>“Nobody books two demos on day one. I care more about how you get there.”<footer>Katrin</footer></blockquote>`;
+    <h3>What you'll hear</h3><ul class="o-list q"><li>“We're fine with spreadsheets.”</li><li>“We tried a tool once. Nobody updated it.”</li><li>“Send me an email.”</li></ul><p>Don't argue. Ask what happened last time.</p>
+    </div>${onbFoot('Next: how today works')}</article>`;
 }
 function stepToday() {
-  return `<h1 id="onb-h">This hour is recorded and&nbsp;reviewed</h1>
-    ${onbFacts([['Recorded', 'Your calls, notes and messages.'], ['Reviewed by', 'People at Plotline, with help from AI. You get written feedback afterwards. Not during.'], ['Who is AI', 'Katrin and the prospects. They will say so if you ask.'], ['Never evaluated', 'Accent, voice, looks, personality type.']], 'big')}
-    <button class="onb-check ${onb.consent ? 'on' : ''}" role="checkbox" aria-checked="${onb.consent}" id="onb-consent"><span class="box">${onb.consent ? ic('check', 18) : ''}</span>I understand the hour is recorded and reviewed</button>`;
+  return `<article class="p-card o-doc"><header><h2>How today works</h2><span class="p-mut">One hour, three calls</span></header><div class="o-in">
+    <h3>A good first hour</h3>
+    ${onbFacts([['Find the pain before you pitch', 'Ask how they plan today and what it cost them last time.'], ['End every call with a next step', 'A time, a date, and who joins.'], ['Write it down', 'Notes and stage in the CRM after each call, in your own words.']], 'wide')}
+    <p class="o-quote">“Nobody books two demos on day one. I care more about how you get there.” <span class="p-mut">Katrin</span></p>
+    <h3>This hour is recorded and reviewed</h3>
+    ${onbFacts([['Recorded', 'Your calls, notes and messages.'], ['Reviewed by', 'People at Plotline, with help from AI. You get written feedback afterwards. Not during.'], ['Who is AI', 'Katrin and the prospects. They will say so if you ask.'], ['Never evaluated', 'Accent, voice, looks, personality type.']])}
+    <button class="o-check ${onb.consent ? 'on' : ''}" role="checkbox" aria-checked="${onb.consent}" id="onb-consent"><span class="box">${onb.consent ? ic('check', 14) : ''}</span>I understand the hour is recorded and reviewed</button>
+    </div>${onbFoot('Next: your accounts', { off: !onb.consent })}</article>`;
 }
 function stepAccounts() {
-  const p = T.prospects[onb.open], h = ONB_HANDOFF[onb.open];
-  return `<h1 id="onb-h">Three people, yours now</h1>
-    <div class="onb-three">${Object.values(T.prospects).map(x => `<button data-acct="${x.id}" aria-expanded="${onb.open === x.id}" class="${onb.open === x.id ? 'on' : ''}"><i data-peep="${x.id}" data-key="meet" data-smile="${x.id === 'tom' ? .95 : .5}" data-cls="onb-bust ${onb.open && onb.open !== x.id ? 'tint' : ''}"></i><span>${x.name.split(' ')[0]}</span></button>`).join('')}</div>
-    ${p ? `<h2>${p.name}</h2><p class="onb-role">${p.role} at ${p.co}, ${p.size} people in ${p.city} <span class="rm-ai">AI buyer</span></p>
-      <blockquote>“${h.note}”<footer>Sam's note, handed over on Friday</footer></blockquote>
-      ${onbFacts([['Stage', h.status], ['Last activity', `${h.last}, ${h.when}`], ['Came from', h.src], ['Phone', p.phone], ['Email', p.email]])}<p class="onb-soft">Full history, emails and website visits are in the CRM.</p>`
-    : `<blockquote>“Hi! These three are yours now. My notes are with each of them and in the CRM. Kranich looked warm last week, the others less so. Shout if anything's unclear, I'm two desks over.”<footer>Sam Becker, Account Executive. He had your job until Friday.</footer></blockquote><p class="onb-soft">Pick a person to read what Sam knows about them.</p>`}`;
+  const rows = Object.values(T.prospects).map(p => {
+    const h = ONB_HANDOFF[p.id], open = onb.open === p.id;
+    return `<li class="${open ? 'open' : ''}"><button class="o-acct" data-acct="${p.id}" aria-expanded="${open}">${av(p.id, 40)}<span class="who"><b>${p.co}</b><small>${p.name}, ${p.role} <span class="rm-ai">AI buyer</span></small></span><span class="f">${p.city}<small>${p.size} people</small></span><span class="f">${h.status}<small>${h.last}, ${h.when}</small></span>${ic('right', 16)}</button>
+      ${open ? `<div class="o-more"><blockquote>“${h.note}”<footer>Sam's note, handed over on Friday</footer></blockquote>${onbFacts([['Came from', h.src], ['Phone', p.phone], ['Email', p.email]])}<p class="p-note">Full history, emails and website visits are in the CRM.</p></div>` : ''}</li>`;
+  }).join('');
+  return `<article class="p-card o-doc"><header><h2>Your three accounts</h2><span class="p-mut">Owner changed to you in the CRM</span></header>
+    <div class="o-in"><blockquote>“Hi! These three are yours now. My notes are below and in the CRM. Kranich looked warm last week, the others less so. Shout if anything's unclear, I'm two desks over.”<footer>Sam Becker, Account Executive. He had your job until Friday.</footer></blockquote></div>
+    <ul class="o-accts">${rows}</ul>${onbFoot('Next: microphone check')}</article>`;
 }
 const ONB_MIC = { idle: 'Press “Test microphone”, then say it out loud.', asking: 'Allow microphone access in your browser.', testing: 'Listening…', quiet: 'We couldn\'t hear you. Check your input device and try again.', denied: 'Microphone access is blocked. Allow it in your browser\'s site settings, then try again.', none: 'No microphone found. Plug in a headset and try again.', ok: 'Level good. You\'re ready.' };
 function stepMic() {
-  const m = onb.mic;
-  return `<h1 id="onb-h">Say “Hi&nbsp;Katrin, I'm&nbsp;ready”</h1>
-    <div class="onb-lvl ${m}" id="onb-lvl" aria-hidden="true">${'<i></i>'.repeat(36)}</div>
-    <p class="onb-state ${m}" role="status">${m === 'ok' ? ic('check', 24) : ''}${ONB_MIC[m] || ''}</p>
-    <p>Your calls go through the dialer in the CRM. We only check the level here; nothing is recorded yet.</p>
-    <p class="onb-soft">Using <span id="onb-micname">${onb.micName ? esc(onb.micName) : 'your default microphone'}</span>. <button class="onb-link" data-prev>What is recorded, and who reviews it</button></p>`;
+  const m = onb.mic, busy = m === 'testing' || m === 'asking';
+  return `<article class="p-card o-doc"><header><h2>Microphone check</h2><span class="p-mut">Nothing is recorded yet</span></header><div class="o-in o-mic">
+    <p class="o-say">Say: “Hi Katrin, I'm ready”</p>
+    <div class="onb-lvl ${m}" id="onb-lvl" aria-hidden="true">${'<i></i>'.repeat(40)}</div>
+    <p class="o-state ${m}" role="status">${m === 'ok' ? PRO.mark('done') : ''}${ONB_MIC[m] || ''}</p>
+    <p class="p-note">Your calls go through the dialer in the CRM. We only check the level here. Using <span id="onb-micname">${onb.micName ? esc(onb.micName) : 'your default microphone'}</span>.</p>
+    </div><footer class="o-foot"><button class="btn ghost" data-prev>Back</button>${m === 'ok' ? '' : `<button class="btn" id="onb-mictest" ${busy ? 'disabled' : ''}>${ic('mic', 16)}${m === 'testing' ? 'Listening…' : busy ? 'Waiting…' : m === 'idle' ? 'Test microphone' : 'Try again'}</button>`}</footer></article>`;
 }
 
-/* ---------- the room ---------- */
-/* the three things: [step it opens, what, why, icon, done?, what the island says] */
-const onbJobs = () => [
-  [1, 'Read what Plotline does', 'One page, about three minutes', 'note', onb.done.includes(1), 'Read the page'],
-  [3, 'Meet your three accounts', 'Jonas, Aylin and Tom, with Sam\'s notes', 'people', onb.done.includes(3), 'Meet the three'],
-  [onb.consent ? 4 : 2, 'Say hi to test your microphone', 'Calls are recorded and reviewed afterwards', 'mic', onb.consent && onb.mic === 'ok', 'Test your mic'],
-];
-const onbReady = () => onbJobs().every(j => j[4]);
-const onbHubHTML = () => `<section class="onb-hub">${onbChat()}<h1 class="rm-big">${onbReady() ? 'That\'s all. Jonas is&nbsp;first' : 'Three things before you&nbsp;call'}</h1>
-    <ul>${onbJobs().map(([n, a, b, i, ok]) => `<li><button class="onb-job ${ok ? 'ok' : ''}" data-step="${n}"><span class="n">${ic(ok ? 'check' : i, 20)}</span><span><b>${a}</b><span>${b}</span></span>${ok ? '<span class="onb-sr">Done</span>' : ''}${ic('right', 20)}</button></li>`).join('')}</ul></section>`;
-const onbSheet = () => [null, stepOnePager, stepToday, stepAccounts, stepMic][onb.step]();
-function onboarding() {
-  const m = onbMode(), side = m === 'hub' || m === 'sheet', v = onb.vid, x = side ? '.23' : '.5';
-  return `<div class="screen room lav onb ${m}" data-at="${m + onb.step}">
-    <i data-dots="violet" data-key="welcome" data-you-color="91,33,182" data-from="${x},.42" data-from-s=".5,${m === 'play' ? '.56' : '.28'}" data-you="${x},.5" data-you-s=".5,.2"></i>
-    <div class="rm-top"><span data-quiet>Your first day at Plotline</span><span class="rm-ai" data-quiet>Katrin is an AI manager</span></div>
-    ${side ? '' : '<div class="onb-type" aria-hidden="true"><span>Day</span><span>one</span></div>'}
-    <i data-peep="katrin" data-key="welcome" data-role="them" data-cls="fig onb-k ${side ? 'aside' : m === 'play' ? 'near' : ''} ${m}"></i>
-    ${m === 'cover' ? '<div class="onb-who" data-quiet><h1>Hi, I\'m Katrin. I lead sales here.</h1><p>You work with me for the next hour. Three buyers to call, and I\'m listening in.</p></div>' : ''}
-    ${m === 'play' ? `<div id="vcard"></div>${v.i > 5 || v.i === 5 && v.at > VLINES[5].chat ? onbChat() : ''}<div class="rm-subs" aria-live="polite" ${v.cc ? '' : 'hidden'}><p class="rm-sub"><span id="cap"></span></p></div>` : ''}
-    ${m === 'hub' ? onbHubHTML() : ''}
-    ${m === 'sheet' ? `<section class="onb-sheet rm-sheet" role="dialog" aria-labelledby="onb-h" tabindex="-1"><button class="onb-x" data-close aria-label="Back to the three things">${ic('x', 20)}</button><div class="onb-in s${onb.step}" id="onb-doc" tabindex="0" role="region" aria-labelledby="onb-h">${onbSheet()}</div></section>${onb.step === 1 ? onbChat() : ''}` : ''}
-  </div>`;
+/* ---------- the screen ---------- */
+const onbDone = n => n === 0 ? onb.vid.ended : n === 2 ? onb.consent : n === 4 ? onb.mic === 'ok' : onb.done.includes(n);
+const onbReady = () => [0, 1, 2, 3, 4].every(onbDone);
+function onbSide() {
+  const left = [0, 1, 2, 3, 4].filter(n => !onbDone(n)).length;
+  return `<aside class="c-side o-side"><section class="p-card o-before"><header><h2>Before you start</h2><span class="p-mut">${5 - left} of 5 done</span></header>
+    <ol>${ONB_ROWS.map(([a, b], n) => `<li><button class="o-row ${n === onb.step ? 'on' : ''}" data-step="${n}" ${n && !onb.vid.ended ? 'disabled' : ''} ${n === onb.step ? 'aria-current="step"' : ''}>${PRO.mark(onbDone(n) ? 'done' : n === onb.step ? 'now' : 'todo')}<span><b>${a}</b><small>${n && !onb.vid.ended ? 'After Katrin\'s message' : b}</small></span><span class="o-sr">${onbDone(n) ? ', done' : ''}</span></button></li>`).join('')}</ol>
+    <footer>${onb.begun ? `<a class="btn" href="${PRO.next().href}">${PRO.next().label}</a>` : `<button class="btn" id="onb-start" ${onbReady() ? '' : 'disabled'}>Start the hour</button>`}<p class="p-note">${onb.begun ? 'The hour has started.' : onbReady() ? 'The clock starts when you press it: 60 minutes, three calls.' : `${left} ${left === 1 ? 'point' : 'points'} left. Then the clock starts: 60 minutes, three calls.`}</p></footer></section>
+   ${dmPanel()}</aside>`;
 }
-/* Repaint only what is inside the open sheet: it does not arrive twice, and keeps its scroll and your place on the keyboard. */
+const onbMain = () => [stepWelcome, stepOnePager, stepToday, stepAccounts, stepMic][onb.step]();
+function onboarding() {
+  return `<div class="screen pro onb s${onb.step}">${PRO.head('Onboarding', 'Katrin, your AI manager at Plotline, explains the job. Watch her message, go through the points on the right, test your microphone, then start the hour.')}
+    <div class="c-grid2 o-grid"><div class="o-main" id="onb-main" tabindex="-1">${onbMain()}</div>${onbSide()}</div></div>`;
+}
+/* Repaint without losing your place: the keyboard focus, what you were typing to Katrin, the scroll of her messages. */
 function onbPaint() {
-  const doc = $('#onb-doc'), root = $('.onb');
-  if (!doc || !root || root.dataset.at !== onbMode() + onb.step) { if (parseRoute()[0] === 'onboarding') render(); return; }
-  const a = document.activeElement, key = doc.contains(a) ? a.id ? '#' + a.id : a.dataset.acct ? `[data-acct="${a.dataset.acct}"]` : '' : '', y = doc.scrollTop;
-  doc.innerHTML = onbSheet(); doc.scrollTop = y; ROOM.island();
-  const b = key && doc.querySelector(key); if (b) b.focus({ preventScroll: true });
+  if (parseRoute()[0] !== 'onboarding') return;
+  const a = document.activeElement, key = a && app.contains(a) ? a.id ? '#' + a.id : a.dataset.acct ? `[data-acct="${a.dataset.acct}"]` : a.dataset.step ? `[data-step="${a.dataset.step}"]` : 'next' in a.dataset ? '[data-next]' : '' : '';
+  const i = $('#onb-dmi'); onb.draft = i ? i.value : onb.draft;
+  render();
+  const b = key && app.querySelector(key); if (b && !b.disabled) b.focus({ preventScroll: true });
+  const l = $('#onb-dm'); if (l) l.scrollTop = 1e6;
+  const c = $('#cap'); if (c) c.scrollTop = 1e6;
 }
 
 /* ---------- her message: plays once, no seeking ---------- */
@@ -186,36 +204,32 @@ function vidLog() {
   const v = onb.vid; if (v.logged) return;
   v.logged = true; track('video.watch', { watched: Math.round(v.watched), of: VLEN, pauses: v.pauses, cc: v.cc, finished: v.ended });
 }
-/* subtitles, what she shows and the clock, for the second she is at */
+/* the clock, the subtitles and what she shows, for the second she is at */
 function onbVideoPaint() {
-  const v = onb.vid, L = VLINES[v.i], cap = $('#cap'), card = $('#vcard'); if (!cap || !card) return;
-  const said = L.words.filter(w => w.t <= v.at + .06), page = said.length ? said[said.length - 1].p : 0, key = v.i + '.' + page;
-  if (cap.dataset.k !== key) { cap.dataset.k = key; cap.innerHTML = L.words.filter(w => w.p === page).map(w => `<i data-t="${w.t.toFixed(2)}">${esc(w.x)}</i>`).join(' '); }
-  cap.querySelectorAll('i:not(.on)').forEach(w => { if (+w.dataset.t <= v.at + .06) w.classList.add('on'); });
-  if (card.dataset.i !== String(v.i)) { card.dataset.i = v.i; card.innerHTML = L.show; }
-  card.querySelectorAll('.cue:not(.in)').forEach(c => { if (+c.dataset.cue <= v.at) c.classList.add('in'); });
-  if (v.i === 5 && v.at > L.chat && !$('.onb-chat')) { card.insertAdjacentHTML('afterend', onbChat()); $('.onb-chat').classList.add('rm-arrive', 'new'); }
-  const tm = $('#vtime'); if (tm) tm.textContent = fmt(v.t);
+  const v = onb.vid, tm = $('#vtime'), cap = $('#cap'), card = $('#vcard'); if (!cap || !card) return;
+  if (tm) tm.textContent = fmt(v.t);
+  if (card.dataset.i !== String(v.i)) { card.dataset.i = v.i; card.innerHTML = onbShown(); }
+  if (cap.dataset.k !== v.i + '.' + v.cc) { cap.dataset.k = v.i + '.' + v.cc; cap.innerHTML = onbCap(); cap.scrollTop = 1e6; }
 }
 function onbVideoTick() {
-  if (parseRoute()[0] !== 'onboarding' || onb.step !== 0 || onb.hub) return;
+  if (parseRoute()[0] !== 'onboarding' || onb.step !== 0) return;
   const v = onb.vid, L = VLINES[v.i], now = performance.now(), dt = Math.min(1.2, (now - (kv.at || now)) / 1000); kv.at = now;
-  if (!$('#map').hidden) kvStop(); // the presenter opened the map: she waits
+  if (!$('#map').hidden) kvStop(); // the presenter's menu is open: she waits
   else if (v.playing) {
     if (kvOn() && v.at < L.d) {
       if (kv.el.paused && !kv.el.ended && kv.el.readyState > 2) kvPlay();
       const c = kv.el.ended ? L.d : kv.el.currentTime;
       if (c > kv.seen) { kv.seen = c; kv.stuck = 0; v.at = c; } else if ((kv.stuck += dt) > 2) { kv.gone[v.i] = true; kvStop(); }
     } else v.at += dt;
-    v.watched += dt; v.t = Math.min(VLEN, L.t + Math.min(v.at, L.d));
+    v.watched = v.t = Math.min(VLEN, L.t + Math.min(v.at, L.d)); // no seeking: where she is, is what was watched
     const last = v.i === VLINES.length - 1;
     if (v.at >= L.d + (last ? .2 : VGAP)) {
-      if (last) { v.playing = false; v.ended = true; v.t = VLEN; kvStop(); track('video.end', { pauses: v.pauses }); vidLog(); onbVideoPaint(); ROOM.island(); later(onbHub, 900); return; }
+      if (last) { v.playing = false; v.ended = true; v.watched = v.t = VLEN; kvStop(); track('video.end', { pauses: v.pauses }); vidLog(); onbPaint(); return; }
       v.i++; v.at = 0; kvPlay();
     }
   }
   onbVideoPaint();
-  later(onbVideoTick, 60);
+  later(onbVideoTick, 80);
 }
 const onbPlay = on => { onb.vid.playing = on; kv.at = performance.now(); if (on) kvPlay(); else kvStop(); };
 
@@ -249,7 +263,7 @@ async function onbMicTest() {
   kit.raf = requestAnimationFrame(loop);
 }
 
-/* ---------- moving inside the room ---------- */
+/* ---------- step lifecycle ---------- */
 function onbLeaveStep() {
   onbMicStop();
   const secs = onbSince(onb.stepAt), s = onb.step;
@@ -257,57 +271,33 @@ function onbLeaveStep() {
   if (s === 0) { if (onb.vid.playing) onbPlay(false); if (!onb.vid.ended) track('video.skip', { at: Math.round(onb.vid.t), of: VLEN }); vidLog(); }
   if (s === 1) { track('doc.read', { secs, depth: onb.depth }); if (onb.quizAt && onb.quiz === null) track('quiz.skipped', { secs: onbSince(onb.quizAt) }); }
   if (s === 3) track('doc.handoff.read', { opened: onb.opened.slice(), secs });
-  if (s && !onb.done.includes(s)) onb.done.push(s);
+  if (!onb.done.includes(s)) onb.done.push(s);
 }
-/* the same room with something else in it: no room change, so no opening circle */
-function onbShow(focus) {
-  const i = $('#onb-dmi'); onb.draft = i ? i.value : ''; onb.typing = false;
-  clearTimers(); track('route', { to: 'onboarding' }); render(); SCREENS.onboarding.enter();
-  const f = focus && $(focus); if (f) f.focus({ preventScroll: true });
-}
-function onbHub() {
-  if (onb.hub || !onb.vid.ended) return;
-  const from = onb.step; onbLeaveStep();
-  onb.hub = true; onb.step = 0; onbShow(from ? `.onb-hub li:nth-child(${from === 1 ? 1 : from === 3 ? 2 : 3}) button` : '');
-}
+/* another point of the same screen: no change of screen, so it does not go through the router's transition */
 function onbGoStep(n) {
-  if (n < 1 || n >= ONB_STEPS.length || n === onb.step || !onb.vid.ended) return;
-  if (!onb.hub) onbLeaveStep();
-  onb.hub = false; onb.step = n; onbShow('.onb-sheet');
+  if (n === onb.step || n < 0 || n >= ONB_STEPS.length || (n > 0 && !onb.vid.ended)) return;
+  const tt = $('#onb-toast'); if (tt) tt.remove();
+  const i = $('#onb-dmi'); onb.draft = i ? i.value : ''; onb.typing = false;
+  onbLeaveStep(); onb.step = n; onb.seen = Math.max(onb.seen, n); onb.stepAt = Date.now();
+  clearTimers(); track('route', { to: 'onboarding' }); render(); scrollTo(0, 0); SCREENS.onboarding.enter();
+  $('#onb-main').focus({ preventScroll: true });
 }
-const onbDepth = () => { const d = $('#onb-doc'); if (d && onb.step === 1) onb.depth = Math.max(onb.depth, Math.min(100, Math.round((d.scrollTop + d.clientHeight) / d.scrollHeight * 100))); };
-
-/* the one thing to do now, in the island */
-function onbAct() {
-  const m = onbMode(), v = onb.vid, next = onbJobs().find(j => !j[4]), on = v.playing || v.ended;
-  const start = () => onb.begun ? ISL.act('Your desk', 'href="#crm"', { icon: 'desk' }) : ISL.act('Start the hour', 'id="onb-start"', { icon: 'phone' });
-  if (m === 'cover') return ISL.act('Play message', 'id="vstart"', { icon: 'play' });
-  if (m === 'play') return ISL.text(`<span><span id="vtime"></span><span class="of"> / ${fmt(VLEN)}</span></span>`, 'onb-time') + ISL.btn('cc', v.cc ? 'Subtitles off' : 'Subtitles on', `id="vcc" aria-pressed="${v.cc}"`, { on: v.cc }) + ISL.act(on ? 'Pause' : 'Play', 'id="vplay"', { icon: on ? 'pause' : 'play', sec: on, off: v.ended });
-  if (m === 'hub') return next ? ISL.act(next[5], `data-step="${next[0]}"`, { icon: next[3] }) : start();
-  if (onb.step === 1) return ISL.act('Done reading', 'data-next', { icon: 'check' });
-  if (onb.step === 2) return ISL.act('Continue', 'data-next', { icon: 'right', off: !onb.consent });
-  if (onb.step === 3) return ISL.act('Got it', 'data-next', { icon: 'check' });
-  if (onb.mic === 'ok') return onbReady() ? start() : ISL.act('Done', 'data-next', { icon: 'check' });
-  const busy = onb.mic === 'testing' || onb.mic === 'asking';
-  return ISL.act(onb.mic === 'testing' ? 'Listening…' : busy ? 'Waiting…' : onb.mic === 'idle' ? 'Test microphone' : 'Try again', 'id="onb-mictest"', { icon: 'mic', off: busy });
-}
+const onbDepth = () => { const d = $('#onb-doc'); if (!d || onb.step !== 1) return; const r = d.getBoundingClientRect(); onb.depth = Math.max(onb.depth, Math.min(100, Math.round((innerHeight - r.top) / r.height * 100))); };
 
 SCREENS.onboarding = {
   render: onboarding,
-  tone: 'lav',
-  island: () => ISL.hour('onboarding', onbAct()),
-  painted: () => { if (onbMode() === 'play') onbVideoPaint(); },
+  tone: 'paper',
+  island: () => '', /* the buttons are in the screen, next to what they act on */
   voice() {
     const v = onb.vid;
-    if (onb.mic === 'testing') return { who: 'you', level: onb.micLvl };
     if (onb.typing) return { who: 'think', level: 0 };
-    if (!v.playing || onb.step || onb.hub || !$('#map').hidden) return { who: 'listen', level: 0 };
+    if (!v.playing || onb.step || !$('#map').hidden) return { who: 'listen', level: 0 };
     if (kvOn()) return { who: 'them', level: kv.level() };
     return { who: 'them', level: VLINES[v.i].say.some(([a, b]) => v.at >= a && v.at <= b) ? ROOM.fake(v.at + v.i * 7) : 0 };
   },
   enter() {
     onb.stepAt = Date.now(); kvLoad(); kv.at = performance.now();
-    if (onb.step === 0 && !onb.hub) { if (onb.vid.ended) { later(onbHub, 300); return; } if (onb.vid.playing) kvPlay(); if (onb.vid.started) onbVideoTick(); }
+    if (onb.step === 0) { if (onb.vid.playing) kvPlay(); if (onb.vid.started && !onb.vid.ended) onbVideoTick(); }
     if (onb.step === 1) onbDepth();
     if (onb.step === 1 && onb.quizAt === 0) {
       later(() => {
@@ -318,20 +308,21 @@ SCREENS.onboarding = {
     }
   },
   click(t, ds) {
-    if (parseRoute()[0] !== 'onboarding' || !t.closest('.onb,#island')) return false;
+    if (parseRoute()[0] !== 'onboarding' || !t.closest('.onb')) return false;
     const v = onb.vid;
     if ('step' in ds) onbGoStep(+ds.step);
-    else if ('next' in ds) { if (onb.step !== 2) onbHub(); else if (onb.consent) onbGoStep(4); }
-    else if ('prev' in ds) { if (onb.step === 4) onbGoStep(2); else onbHub(); }
-    else if ('close' in ds) onbHub();
-    else if (t.id === 'vstart') { v.started = true; onbPlay(true); track('video.play', { at: 0, afterSecs: onbSince(onb.stepAt) }); render(); $('#vplay').focus({ preventScroll: true }); onbVideoTick(); }
-    else if (t.id === 'vplay') { if (v.ended) return true; onbPlay(!v.playing); if (!v.playing) v.pauses++; track(v.playing ? 'video.play' : 'video.pause', { at: Math.round(v.t) }); ROOM.island(); $('#vplay').focus({ preventScroll: true }); }
-    else if (t.id === 'vcc') { v.cc = !v.cc; track('video.cc', { on: v.cc }); const s = $('.onb .rm-subs'); if (s) s.hidden = !v.cc; ROOM.island(); $('#vcc').focus({ preventScroll: true }); }
+    else if ('next' in ds) { if (onb.step === 0 && !v.ended) return true; if (onb.step === 2 && !onb.consent) return true; onbGoStep(onb.step + 1); }
+    else if ('prev' in ds) onbGoStep(onb.step - 1);
+    else if (t.id === 'onb-toast') { t.remove(); track('manager.toast.open'); const f = $('#onb-dmf'); if (f) { f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); later(() => $('#onb-dmi') && $('#onb-dmi').focus({ preventScroll: true }), 500); } }
+    else if (t.id === 'vstart') { v.started = true; onbPlay(true); track('video.play', { at: 0, afterSecs: onbSince(onb.stepAt) }); onbPaint(); $('#vplay').focus({ preventScroll: true }); onbVideoTick(); }
+    else if (t.id === 'vplay') { if (v.ended) return true; onbPlay(!v.playing); if (!v.playing) v.pauses++; track(v.playing ? 'video.play' : 'video.pause', { at: Math.round(v.t) }); $('#vctl').innerHTML = onbCtrls(); $('#vplay').focus({ preventScroll: true }); }
+    else if (t.id === 'vcc') { v.cc = !v.cc; track('video.cc', { on: v.cc }); $('#vctl').innerHTML = onbCtrls(); $('#vcc').focus({ preventScroll: true }); onbVideoPaint(); }
     else if (t.id === 'onb-consent') { onb.consent = !onb.consent; track('doc.consent', { on: onb.consent, secs: onbSince(onb.stepAt) }); onbPaint(); }
     else if ('acct' in ds) { const id = ds.acct; onb.open = onb.open === id ? null : id; if (onb.open && !onb.opened.includes(id)) onb.opened.push(id); if (onb.open) track('doc.handoff.open', { account: id }); onbPaint(); }
     else if (t.id === 'onb-mictest') onbMicTest();
     else if (t.id === 'onb-start') {
-      onbMicStop(); if (!onb.hub) { onbLeaveStep(); onb.hub = true; onb.step = 0; } onb.begun = true;
+      if (!onbReady()) return true;
+      onbMicStop(); onbLeaveStep(); onb.begun = true;
       track('hour.start', { onboardingSecs: onbSince(onb.t0), accountsOpened: onb.opened.length, quiz: onb.quiz !== null, video: Math.round(onb.vid.watched) }); location.hash = 'crm';
     }
     else return false;
@@ -341,7 +332,7 @@ SCREENS.onboarding = {
     if (e.target.id !== 'onb-dmf') return false;
     e.preventDefault();
     const inp = $('#onb-dmi'), v = (inp.value || '').trim(); if (!v) return true;
-    inp.value = '';
+    inp.value = ''; onb.draft = '';
     dmPush({ me: 1, x: esc(v) });
     if (onbAsking()) {
       onb.quiz = v; track('quiz.answer', { text: v, chars: v.length, secs: onbSince(onb.quizAt) });
@@ -354,9 +345,8 @@ SCREENS.onboarding = {
     return true;
   },
 };
-/* how far down the one-pager they actually read (0 to 100). The sheet scrolls, not the window */
-document.addEventListener('scroll', e => { if (e.target.id === 'onb-doc' && parseRoute()[0] === 'onboarding') onbDepth(); }, { passive: true, capture: true });
-addEventListener('keydown', e => { if (e.key === 'Escape' && parseRoute()[0] === 'onboarding' && onbMode() === 'sheet' && $('#map').hidden) onbHub(); });
+/* how far down the product page they actually read (0 to 100) */
+addEventListener('scroll', () => { if (parseRoute()[0] === 'onboarding') onbDepth(); }, { passive: true });
 /* paste into onboarding fields can mean outside help: log it quietly */
 document.addEventListener('paste', e => { if (e.target.closest && e.target.closest('.onb')) track('clipboard.paste', { where: 'onboarding', chars: (e.clipboardData && e.clipboardData.getData('text') || '').length }); });
-addEventListener('hashchange', () => { if (!location.hash.startsWith('#onboarding')) { onbMicStop(); kvStop(); } });
+addEventListener('hashchange', () => { if (!location.hash.startsWith('#onboarding')) { onbMicStop(); kvStop(); const tt = document.getElementById('onb-toast'); if (tt) tt.remove(); } });
