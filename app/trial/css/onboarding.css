@@ -10,7 +10,7 @@
 .pro .o-tiles{flex:none;min-height:0;height:clamp(230px,36vh,360px);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0}
 .pro.onb .o-tiles .p-tile{border:0;border-radius:0;box-shadow:none}
 .pro .o-share{align-items:stretch;justify-content:center;gap:10px;padding:22px 30px;text-align:left;font-size:15px;background:var(--bg);border-left:1px solid var(--line2)}
-.pro .o-share h3{color:var(--mut);font-weight:550}
+.pro .o-share h2{font-size:14px;font-weight:550;letter-spacing:0;color:var(--mut)}
 .pro .o-share p{color:var(--ink2)}
 .o-list{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-weight:550}
 .o-list li{display:flex;gap:10px;align-items:baseline}
