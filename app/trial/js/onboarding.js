@@ -1,7 +1,8 @@
 /* MAYBE trial · Onboarding (design 4). Shares globals from js/core.js, js/rooms.js and js/nav-pro.js.
-   A normal first morning: Katrin's recorded message as a sober video call, and a list of what to do before the hour starts
-   (product page, how today works with the recording notice, the three accounts, the microphone). A point opens in the main
-   column as a plain card. What the candidate does here is logged silently with track() for the employer. */
+   The first screen anyone sees. One centred column: Katrin's recorded message as a sober player (her tile, what she shows,
+   the subtitle, the controls), and below it, quieter, the four points to go through before the hour starts (product page,
+   how today works with the recording notice, the three accounts, the microphone). A point opens where the player was.
+   What the candidate does here is logged silently with track() for the employer. */
 const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; /* shared: call.js, debrief.js */
 
 /* step: 0 her message, 1 the product page, 2 how today works, 3 the accounts, 4 the microphone.
@@ -10,10 +11,10 @@ const onb = {
   step: 0, seen: 0, done: [], begun: false, t0: Date.now(), stepAt: Date.now(),
   vid: { t: 0, i: 0, at: 0, playing: false, started: false, ended: false, cc: true, pauses: 0, watched: 0, logged: false },
   depth: 0, dm: [], draft: '', typing: false, quiz: null, quizAt: 0,
-  consent: false, open: null, opened: [], mic: 'idle', micLvl: 0,
+  consent: false, open: null, opened: [], mic: 'idle', micLvl: 0, chat: false, script: false,
 };
 const ONB_STEPS = ['Welcome', 'One-pager', 'How today works', 'Your accounts', 'Mic check']; /* names in the log: do not rename */
-const ONB_ROWS = [['Katrin\'s message', 'Plays once, 0:41'], ['Product page', 'What Plotline does, about three minutes'], ['How today works', 'With the recording notice to accept'], ['Your three accounts', 'Jonas, Aylin and Tom, with Sam\'s notes'], ['Microphone check', 'Say one sentence']];
+const ONB_ROWS = [null, ['Product page', 'About three minutes'], ['How today works', 'Recording notice'], ['Your three accounts', 'With Sam\'s notes'], ['Microphone check', 'Say one sentence']];
 
 /* ---------- Katrin's message: seven recorded lines (audio/katrin-welcome-1..7.mp3) ----------
    d = seconds of the recording. x = her exact words (the subtitles). say = when she is actually speaking in it [from, to],
@@ -73,13 +74,18 @@ const ONB_HANDOFF = {
 const onbClock = () => { const m = 30 + Math.floor((Date.now() - onb.t0) / 60000); return `09:${String(Math.min(m, 59)).padStart(2, '0')}`; };
 const onbSince = t => Math.round((Date.now() - t) / 1000);
 
-/* ---------- messages with Katrin (persist across steps) ---------- */
+/* ---------- messages with Katrin (persist across steps) ----------
+   Out of the first view: they open under the four points when she writes, or from "Ask Katrin". */
 const dmItem = m => `<div class="${m.me ? 'bubble-me' : 'cl-kw'}" data-mid="${m.id}">${m.me ? '' : '<b>Katrin</b> '}${m.x}</div>`;
 const onbAsking = () => onb.step === 1 && onb.quizAt && onb.quiz === null;
 function dmPanel() {
   return `<section class="p-card c-kat o-kat"><header>${av('katrin', 28)}<h2>Katrin Vogel</h2><span class="rm-ai">AI manager</span></header>
    <div id="onb-dm" role="log" aria-label="Messages with Katrin" tabindex="0">${onb.dm.map(dmItem).join('') || '<p class="p-mut o-nomsg">Questions before you start? Ask her here.</p>'}</div>
    <form id="onb-dmf" autocomplete="off"><input id="onb-dmi" aria-label="Message Katrin" placeholder="${onbAsking() ? 'Your answer, one sentence' : 'Message Katrin'}" value="${esc(onb.draft)}"><button aria-label="Send">${ic('send', 16)}</button></form></section>`;
+}
+function onbChatShow() {
+  onb.chat = true; const c = $('#onb-chat'); if (c && !c.firstElementChild) c.innerHTML = dmPanel();
+  const b = $('#onb-ask'); if (b) b.setAttribute('aria-expanded', 'true');
 }
 /* Katrin's messages arrive after a typing indicator. A message is stored at once, so a repaint never loses it. */
 let dmSeq = 0;
@@ -92,8 +98,9 @@ function dmPush(m, delay = 0) {
   };
   if (m.me) { onb.dm.push(m); show(); return; }
   later(() => {
-    onb.dm.push(m); onb.typing = true;
+    onbChatShow(); onb.dm.push(m); onb.typing = true;
     const list = $('#onb-dm'); if (!list) return;
+    list.querySelectorAll('.o-nomsg').forEach(x => x.remove());
     list.insertAdjacentHTML('beforeend', '<div class="cl-kw cl-dots" aria-label="Katrin is typing"><b>Katrin</b> <i></i><i></i><i></i></div>'); list.scrollTop = 1e6;
     later(() => { show(); dmToast(m); }, 1100 + Math.min(m.x.length * 12, 1400));
   }, delay);
@@ -111,29 +118,36 @@ const KATRIN_REPLY = 'Good question. Short answer: check Sam\'s notes in the CRM
 /* ---------- the points, each as a card in the main column ---------- */
 const onbFacts = (rows, cls = '') => `<dl class="p-facts o-facts ${cls}">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const onbFoot = (next, { off = false, back = true } = {}) => `<footer class="o-foot">${back ? '<button class="btn ghost" data-prev>Back</button>' : ''}${next ? `<button class="btn" data-next ${off ? 'disabled' : ''}>${next}</button>` : ''}</footer>`;
-/* her message, as a sober video call: her tile, what she shows, the controls, the subtitles */
+/* her message, as a sober player: her tile and what she shows, the sentence she is saying, the controls under it */
 const onbCapRow = L => `<div class="cl-b them"><div class="cl-bm"><b>Katrin</b><span class="mono">${fmt(L.t)}</span></div><span class="cl-bt">${esc(L.x)}</span></div>`;
 function onbCap() {
   const v = onb.vid;
-  if (!v.cc) return '<p class="p-mut o-nocap">Subtitles are off.</p>';
-  if (!v.started) return '<p class="p-mut o-nocap">Her words appear here while she talks.</p>';
-  return VLINES.slice(0, v.i + 1).map(onbCapRow).join('');
+  if (!v.cc) return '<span class="o-hint">Subtitles are off.</span>';
+  if (!v.started) return `<span class="o-hint">${VLEN} seconds, with subtitles. The message plays once; you can pause it.</span>`;
+  return esc(VLINES[v.i].x);
 }
 const onbShown = () => { const s = ONB_SHOW[onb.vid.started ? VLINES[onb.vid.i].show : 'hello']; return typeof s === 'function' ? s() : s; };
-function onbCtrls() {
-  const v = onb.vid;
-  if (v.ended) return `<span class="o-watched">${PRO.mark('done')}Message watched</span><button class="btn" data-next>Next: product page</button>`;
-  if (!v.started) return `<button class="btn" id="vstart">${ic('play', 16)}Play message</button>`;
-  return `<button class="p-tool ${v.playing ? '' : 'on'}" id="vplay" aria-pressed="${!v.playing}">${ic(v.playing ? 'pause' : 'play', 18)}<span>${v.playing ? 'Pause' : 'Play'}</span></button><button class="p-tool ${v.cc ? 'on' : ''}" id="vcc" aria-pressed="${v.cc}">${ic('cc', 18)}<span>Subtitles</span></button>`;
+function onbBar() {
+  const v = onb.vid, pct = Math.round(v.t / VLEN * 1000) / 10;
+  const play = v.ended ? `<span class="o-watched">${PRO.mark('done')}Message watched</span>`
+    : !v.started ? `<button class="btn" id="vstart">${ic('play', 16)}Play message</button>`
+      : `<button class="p-tool ${v.playing ? '' : 'on'}" id="vplay" aria-pressed="${!v.playing}">${ic(v.playing ? 'pause' : 'play', 18)}<span>${v.playing ? 'Pause' : 'Play'}</span></button>`;
+  return `<div class="c-bar o-bar" id="vctl">${play}
+    <div class="o-prog" id="vprog" role="progressbar" aria-label="Message progress" aria-valuemin="0" aria-valuemax="${VLEN}" aria-valuenow="${Math.round(v.t)}"><i style="width:${pct}%"></i></div>
+    <span class="o-time"><b id="vtime">${fmt(v.t)}</b> of ${fmt(VLEN)}</span>
+    <button class="p-tool ${v.cc ? 'on' : ''}" id="vcc" aria-pressed="${v.cc}">${ic('cc', 18)}<span>Subtitles</span></button>
+    ${v.ended ? '<button class="btn" data-next>Next: product page</button>' : ''}</div>`;
 }
+function onbBarPaint(focus) { const b = $('#vctl'); if (!b) return; b.outerHTML = onbBar(); const f = focus && $(focus); if (f) f.focus({ preventScroll: true }); }
 function stepWelcome() {
   const v = onb.vid;
-  return `<div class="o-call">
-    <div class="p-tiles o-tiles"><div class="p-tile them">${av('katrin', 148)}<canvas data-wave="them" aria-hidden="true"></canvas>
-      <footer><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>Recorded message</small></span><em data-state="them"></em></footer></div>
-     <div class="p-tile o-share" id="vcard" data-i="${v.started ? v.i : -1}">${onbShown()}</div></div>
-    <div class="c-bar"><span class="c-clock">Message <b id="vtime">${fmt(v.t)}</b> of ${fmt(VLEN)}</span><div class="c-ctrls" id="vctl">${onbCtrls()}</div></div>
-    <section class="p-card c-talk o-talk"><header><h2>Subtitles</h2><span class="p-mut">The message plays once. You can pause it.</span></header><div class="cl-bubbles" id="cap" aria-live="polite" tabindex="0">${onbCap()}</div></section></div>`;
+  return `<section class="o-player" aria-label="Katrin's message">
+     <div class="p-tiles o-tiles"><div class="p-tile them">${av('katrin', 128)}<canvas data-wave="them" aria-hidden="true"></canvas>
+       <footer><span><b>Katrin Vogel</b><span class="rm-ai">AI manager</span><small>Recorded message</small></span><em data-state="them"></em></footer></div>
+      <div class="p-tile o-share" id="vcard" data-i="${v.started ? v.i : -1}">${onbShown()}</div></div>
+     <p class="o-sub" id="cap" aria-live="polite" data-k="${v.i}.${v.cc}">${onbCap()}</p></section>
+    ${onbBar()}
+    ${v.started ? `<details class="o-script" id="vscript" ${onb.script ? 'open' : ''}><summary>${v.ended ? 'Transcript' : 'Transcript so far'}</summary><div class="p-card"><div class="cl-bubbles" id="vlines" tabindex="0">${VLINES.slice(0, v.i + 1).map(onbCapRow).join('')}</div></div></details>` : ''}`;
 }
 function stepOnePager() {
   return `<article class="p-card o-doc" id="onb-doc"><header><h2>Product page</h2><span class="p-mut">Plotline is a made-up company for this trial</span></header><div class="o-in">
@@ -177,17 +191,21 @@ function stepMic() {
 /* ---------- the screen ---------- */
 const onbDone = n => n === 0 ? onb.vid.ended : n === 2 ? onb.consent : n === 4 ? onb.mic === 'ok' : onb.done.includes(n);
 const onbReady = () => [0, 1, 2, 3, 4].every(onbDone);
-function onbSide() {
-  const left = [0, 1, 2, 3, 4].filter(n => !onbDone(n)).length;
-  return `<aside class="c-side o-side"><section class="p-card o-before"><header><h2>Before you start</h2><span class="p-mut">${5 - left} of 5 done</span></header>
-    <ol>${ONB_ROWS.map(([a, b], n) => `<li><button class="o-row ${n === onb.step ? 'on' : ''}" data-step="${n}" ${n && !onb.vid.ended ? 'disabled' : ''} ${n === onb.step ? 'aria-current="step"' : ''}>${PRO.mark(onbDone(n) ? 'done' : n === onb.step ? 'now' : 'todo')}<span><b>${a}</b><small>${n && !onb.vid.ended ? 'After Katrin\'s message' : b}</small></span><span class="o-sr">${onbDone(n) ? ', done' : ''}</span></button></li>`).join('')}</ol>
-    <footer>${onb.begun ? `<a class="btn" href="${PRO.next().href}">${PRO.next().label}</a>` : `<button class="btn" id="onb-start" ${onbReady() ? '' : 'disabled'}>Start the hour</button>`}<p class="p-note">${onb.begun ? 'The hour has started.' : onbReady() ? 'The clock starts when you press it: 60 minutes, three calls.' : `${left} ${left === 1 ? 'point' : 'points'} left. Then the clock starts: 60 minutes, three calls.`}</p></footer></section>
-   ${dmPanel()}</aside>`;
+/* the four points, in a quiet row under the message. While she talks nothing competes with her: the row waits. */
+function onbSteps() {
+  const wait = !onb.vid.ended, done = [1, 2, 3, 4].filter(onbDone).length;
+  return `<section class="o-before ${wait ? 'wait' : ''}" aria-labelledby="onb-bh">
+    <header><h2 id="onb-bh">Before you start</h2><span class="p-mut">${wait ? 'After Katrin\'s message' : `${done} of 4 done`}</span>
+      <span class="o-links">${onb.step ? '<button class="o-link" data-step="0">Katrin\'s message</button>' : ''}<button class="o-link" id="onb-ask" aria-expanded="${!!onb.chat}" aria-controls="onb-chat">Ask Katrin</button></span></header>
+    <div class="p-card o-steps"><ol>${[1, 2, 3, 4].map(n => `<li><button class="o-row ${n === onb.step ? 'on' : ''}" data-step="${n}" ${wait ? 'disabled' : ''} ${n === onb.step ? 'aria-current="step"' : ''}>${PRO.mark(onbDone(n) ? 'done' : n === onb.step ? 'now' : 'todo')}<span><b>${ONB_ROWS[n][0]}</b><small>${ONB_ROWS[n][1]}</small></span><span class="o-sr">${onbDone(n) ? ', done' : ''}</span></button></li>`).join('')}</ol>
+     <div class="o-go">${onb.begun ? `<a class="btn" href="${PRO.next().href}">${PRO.next().label}</a>` : `<button class="btn" id="onb-start" ${onbReady() ? '' : 'disabled'}>Start the hour</button>`}</div></div>
+    <p class="p-note">${onb.begun ? 'The hour has started.' : onbReady() ? 'The clock starts when you press Start the hour: 60 minutes, three calls.' : 'Start the hour opens when the message and the four points are done. Then the clock runs: 60 minutes, three calls.'}</p>
+    <div id="onb-chat">${onb.chat ? dmPanel() : ''}</div></section>`;
 }
 const onbMain = () => [stepWelcome, stepOnePager, stepToday, stepAccounts, stepMic][onb.step]();
 function onboarding() {
-  return `<div class="screen pro onb s${onb.step}">${PRO.head('Onboarding', 'Katrin, your AI manager at Plotline, explains the job. Watch her message, go through the points on the right, test your microphone, then start the hour.')}
-    <div class="c-grid2 o-grid"><div class="o-main" id="onb-main" tabindex="-1">${onbMain()}</div>${onbSide()}</div></div>`;
+  return `<div class="screen pro onb s${onb.step}"><div class="o-col">${PRO.head('Onboarding', 'Katrin, your AI manager at Plotline, explains the job. Watch her message, go through the four points below, then start the hour.')}
+    <div class="o-main" id="onb-main" tabindex="-1">${onbMain()}</div>${onbSteps()}</div></div>`;
 }
 /* Repaint without losing your place: the keyboard focus, what you were typing to Katrin, the scroll of her messages. */
 function onbPaint() {
@@ -197,7 +215,7 @@ function onbPaint() {
   render();
   const b = key && app.querySelector(key); if (b && !b.disabled) b.focus({ preventScroll: true });
   const l = $('#onb-dm'); if (l) l.scrollTop = 1e6;
-  const c = $('#cap'); if (c) c.scrollTop = 1e6;
+  const c = $('#vlines'); if (c) c.scrollTop = 1e6;
 }
 
 /* ---------- her message: plays once, no seeking ---------- */
@@ -205,16 +223,16 @@ function vidLog() {
   const v = onb.vid; if (v.logged) return;
   v.logged = true; track('video.watch', { watched: Math.round(v.watched), of: VLEN, pauses: v.pauses, cc: v.cc, finished: v.ended });
 }
-/* the clock, the subtitles and what she shows, for the second she is at */
+/* the clock, the progress, the subtitle and what she shows, for the second she is at */
 function onbVideoPaint() {
-  const v = onb.vid, tm = $('#vtime'), cap = $('#cap'), card = $('#vcard'); if (!cap || !card) return;
+  const v = onb.vid, tm = $('#vtime'), cap = $('#cap'), card = $('#vcard'), bar = $('#vprog'); if (!cap || !card) return;
   if (tm) tm.textContent = fmt(v.t);
+  if (bar) { bar.firstElementChild.style.width = (v.t / VLEN * 100).toFixed(1) + '%'; bar.setAttribute('aria-valuenow', Math.round(v.t)); }
   if (card.dataset.i !== String(v.i)) { card.dataset.i = v.i; card.innerHTML = onbShown(); }
   if (cap.dataset.k !== v.i + '.' + v.cc) {
-    const n = cap.querySelectorAll('.cl-b').length; cap.dataset.k = v.i + '.' + v.cc;
-    if (v.cc && n && n <= v.i + 1) cap.insertAdjacentHTML('beforeend', VLINES.slice(n, v.i + 1).map(onbCapRow).join('')); // only the new line: a screen reader reads it once
-    else cap.innerHTML = onbCap();
-    cap.scrollTop = 1e6;
+    cap.dataset.k = v.i + '.' + v.cc; cap.innerHTML = onbCap();
+    const l = $('#vlines'), n = l ? l.children.length : 0;
+    if (l && n <= v.i) { l.insertAdjacentHTML('beforeend', VLINES.slice(n, v.i + 1).map(onbCapRow).join('')); l.scrollTop = 1e6; }
   }
 }
 function onbVideoTick() {
@@ -321,8 +339,9 @@ SCREENS.onboarding = {
     else if ('prev' in ds) onbGoStep(onb.step - 1);
     else if (t.id === 'onb-toast') { t.remove(); track('manager.toast.open'); const f = $('#onb-dmf'); if (f) { f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); later(() => $('#onb-dmi') && $('#onb-dmi').focus({ preventScroll: true }), 500); } }
     else if (t.id === 'vstart') { v.started = true; onbPlay(true); track('video.play', { at: 0, afterSecs: onbSince(onb.stepAt) }); onbPaint(); $('#vplay').focus({ preventScroll: true }); onbVideoTick(); }
-    else if (t.id === 'vplay') { if (v.ended) return true; onbPlay(!v.playing); if (!v.playing) v.pauses++; track(v.playing ? 'video.play' : 'video.pause', { at: Math.round(v.t) }); $('#vctl').innerHTML = onbCtrls(); $('#vplay').focus({ preventScroll: true }); }
-    else if (t.id === 'vcc') { v.cc = !v.cc; track('video.cc', { on: v.cc }); $('#vctl').innerHTML = onbCtrls(); $('#vcc').focus({ preventScroll: true }); onbVideoPaint(); }
+    else if (t.id === 'vplay') { if (v.ended) return true; onbPlay(!v.playing); if (!v.playing) v.pauses++; track(v.playing ? 'video.play' : 'video.pause', { at: Math.round(v.t) }); onbBarPaint('#vplay'); }
+    else if (t.id === 'vcc') { v.cc = !v.cc; track('video.cc', { on: v.cc }); onbBarPaint('#vcc'); const c = $('#cap'); if (c) { c.dataset.k = v.i + '.' + v.cc; c.innerHTML = onbCap(); } }
+    else if (t.id === 'onb-ask') { onbChatShow(); const f = $('#onb-dmi'); if (f) { f.scrollIntoView({ block: 'nearest' }); f.focus({ preventScroll: true }); } }
     else if (t.id === 'onb-consent') { onb.consent = !onb.consent; track('doc.consent', { on: onb.consent, secs: onbSince(onb.stepAt) }); onbPaint(); }
     else if ('acct' in ds) { const id = ds.acct; onb.open = onb.open === id ? null : id; if (onb.open && !onb.opened.includes(id)) onb.opened.push(id); if (onb.open) track('doc.handoff.open', { account: id }); onbPaint(); }
     else if (t.id === 'onb-mictest') onbMicTest();
@@ -351,6 +370,8 @@ SCREENS.onboarding = {
     return true;
   },
 };
+/* the transcript stays open or closed across repaints */
+document.addEventListener('toggle', e => { if (e.target.id === 'vscript') onb.script = e.target.open; }, true);
 /* how far down the product page they actually read (0 to 100) */
 addEventListener('scroll', () => { if (parseRoute()[0] === 'onboarding') onbDepth(); }, { passive: true });
 /* paste into onboarding fields can mean outside help: log it quietly */
