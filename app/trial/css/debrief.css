@@ -5,9 +5,10 @@
 .d-main{display:flex;flex-direction:column;gap:12px;min-width:0}
 .pro.db .p-tiles{flex:none;min-height:0;height:clamp(240px,36vh,320px)}
 .d-dot{width:8px;height:8px;border-radius:50%;background:#a1a1aa}.db.live .d-dot{background:var(--good)}
-.db.joining .p-tile.them .av,.db.ended .p-tile.them .av{opacity:.5}
+.db.joining .p-tile.them .av{opacity:.5}
 .p-tile.off .d-off{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:#f1f0ea;color:var(--mut);font-size:14px;text-align:center}
-.pro.db .d-talk{flex:none;height:clamp(170px,26vh,300px)}
+.pro.db .d-talk{flex:none;height:clamp(170px,26vh,300px)}.pro.db.ended .d-talk{height:auto;max-height:440px}
+.pro .d-meet{padding:2px 18px 6px}
 .d-none{padding:12px 0;margin:0}
 
 /* your answer */
@@ -36,7 +37,7 @@
 .db-dots i:nth-child(2){animation-delay:.15s}.db-dots i:nth-child(3){animation-delay:.3s}
 @keyframes db-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:.9;transform:translateY(-2px)}}
 
-@media(max-width:1180px){.pro.db .p-tile.them{padding-bottom:80px}}
+@media(max-width:1180px){.pro.db .p-tile.them{padding-bottom:80px}.pro.db .c-bar{justify-content:space-between;gap:12px}.pro.db .c-clock{position:static}}
 @media(max-width:860px){
   .pro.db .p-tiles{height:auto}.pro.db .p-tile{padding-bottom:94px}.pro.db .p-tile.them{padding-bottom:106px}.pro.db .d-talk{height:250px}.d-talk>header .p-mut{display:none}
   .pro.db .cl-b{grid-template-columns:1fr;gap:1px}.pro.db .cl-bm{justify-content:flex-start;gap:10px}
