@@ -16,7 +16,8 @@ PRO.hour = () => {
   const log = readLog(), has = t => log.some(e => e.type === t);
   let advice = false; try { advice = !!sessionStorage.getItem('maybe-trial-feedback'); } catch { }
   const done = Math.max(pids.filter(p => phase(p) === 'logged').length, window.MAYBE_HOUR ? MAYBE_HOUR.calls().length : 0), over = Date.now() - trialStart >= 3600e3;
-  return { pids, phase, open, next, done, total: pids.length, left: Math.max(0, pids.length - done), begun: has('hour.start') || done > 0 || !!open, met: advice || has('debrief.end'), unlocked: done >= pids.length || (over && done > 0) };
+  const joined = has('debrief.join'), inMeeting = location.hash === '#debrief' && !(has('debrief.end') || has('debrief.left_early')); // the 1:1 counts as done once it is over (or, in a sample hour, once its advice exists), not while you sit in it
+  return { pids, phase, open, next, done, total: pids.length, left: Math.max(0, pids.length - done), begun: has('hour.start') || done > 0 || !!open, joined, met: !inMeeting && (joined || advice), unlocked: done >= pids.length || (over && done > 0) };
 };
 /* the next thing to do in the hour */
 PRO.next = () => {
