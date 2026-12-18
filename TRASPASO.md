@@ -23,16 +23,21 @@
 - `c72fc3a` abrir `#call-<pid>` ya no marca solo: pantalla previa con «Call Jonas»; solo marca directo lo que lleve `data-dial`.
 - 441/441 pruebas; `git diff --stat HEAD -- api assets` vacío; llamada con motor de voz simulado bien a 1440 y 375.
 
-## En marcha (constructores, cada uno en su carpeta y rama desde `465dbe0`)
-- D (`C:\dev\maybe-r-katrin`, `boris/s-katrin`): Onboarding y 1:1. Archivos: `js/onboarding.js`, `css/onboarding.css`, `js/debrief.js`, `css/debrief.css`.
-- C (`C:\dev\maybe-r-crm`, `boris/s-crm`): CRM y todas sus vistas. Archivos: `js/crm.js`, `css/crm.css`.
-- B (`C:\dev\maybe-r-empresa`, `boris/s-empresa`): Candidate y sus hojas. Archivos: `js/employer.js`, `css/employer.css`.
-- Primera entrega 02:30, final 04:00. Las junto yo en `boris/serio` (etiqueta `antes-de-juntar-*` antes de cada unión).
+## Juntado (18-dic 01:20): toda la demo está en diseño 4
+- C, CRM: `boris/s-crm` f798cf2 → `4202582`. B, Candidate y sub-vistas de Cohort: `boris/s-empresa` d0a89ab → `3d5f927`.
+  D, Onboarding y 1:1 (primera entrega): `boris/s-katrin` bd1f6bb → `51eb16d`. Etiquetas `antes-de-juntar-s-*`.
+- Recorrido completo de la hora con clics (motor de voz simulado, micrófono falso) a 1440×900 y 375×812: 36 paradas, sin errores
+  de consola, sin desborde lateral, sin barra de reserva abajo, sin data-peep. Guion: `scratchpad/walk.cjs`.
+- axe: sin fallos de contraste; arreglados los avisos de estructura de mis pantallas (`fe891df`).
+- Tablero de todas las pantallas: `muestra-serio/TODAS-1440.png`. Navegación: `muestra-serio/NAV-1440.png`, `NAV-375.png`.
 
 ## Falta
-- Juntar las tres ramas; recorrido entero con clics a 1440 y 375; 441 pruebas; capturas de todas las pantallas.
-- Captura de la navegación sobre el CRM ya rehecho (la de ahora enseña el CRM antiguo debajo de la barra nueva).
-- Quitar al final lo que ya no se use del diseño 3 (isla de reserva, `peep.js` si nadie lo pide).
+- **Onboarding centrado** (lo más importante: es la primera pantalla). La entrega de D salió con dos columnas, antes de leer la
+  corrección de Boris («mensaje centrado y protagonista, sin columna lateral»). Pedido a D a las 01:05; plazo 04:00, antes si puede.
+- Entregas finales de C (vistas secundarias del CRM, toast que tapa «Call …»), B (dl de la ficha) y D (axe, tableta): 04:00.
+- Tras juntar las finales: repetir `walk.cjs` a 1440 y 375, 441 pruebas, rehacer `TODAS-1440.png`.
+- Limpieza opcional al final: `peep.js`, `call-room.*`, `review-room.*`, la isla de reserva (nadie las usa ya).
+- Una vez las pruebas dieron 440/441 justo tras juntar a D; no se repitió en 6 pasadas seguidas (441/441). Sin identificar.
 
 ## Sin comprobar
 - Voz real de OpenAI (no hay clave aquí), calificación y Katrin con IA, Safari, teléfono físico.
