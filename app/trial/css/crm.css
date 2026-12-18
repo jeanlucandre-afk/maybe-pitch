@@ -41,11 +41,13 @@
 .cx-tbl td{padding:12px;border-top:1px solid var(--line2);vertical-align:middle}.cx-tbl tbody tr:first-child td{border-top:0}
 .cx-tbl :is(th,td):first-child{padding-left:18px}.cx-tbl :is(th,td):last-child{padding-right:18px}
 .cx-tbl tr[data-front]{cursor:pointer}.cx-tbl tbody tr[data-front]:hover td{background:#faf9f5}.cx-tbl tr.on td,.cx-tbl tbody tr.on:hover td{background:var(--lav2)}.cx-tbl tr.on td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
-.cx-who{display:flex;gap:11px;align-items:center;text-align:left;background:none;border:0;padding:0;font:inherit;line-height:1.35;color:inherit}.cx-who b{font-weight:600}.cx-who small,.cx-who>span>span:last-child:not(.rm-ai){display:block;color:var(--mut);font-size:13.5px;font-weight:400}
+.cx-who{display:flex;gap:11px;align-items:center;text-align:left;background:none;border:0;padding:0;font:inherit;line-height:1.35;color:inherit}.cx-who b{font-weight:600}.cx-who small{display:block;color:var(--mut);font-size:13.5px;font-weight:400}
 .cx-new{display:block;color:var(--pri-d);font-size:13.5px;font-weight:550;margin-top:2px}
 
 /* accounts: the list, and the one you picked */
 .cx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:16px;align-items:start}
+.cx-split>.cx-d{grid-row:span 2}.cx-day2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.cx-mini>header{justify-content:space-between;padding-block:12px}.cx-mini ul{list-style:none;margin:0;padding:4px 18px 8px}.cx-mini li{display:flex;align-items:baseline;gap:14px;padding:8px 0;border-top:1px solid var(--line2)}.cx-mini li:first-child{border:0}.cx-mini li .cx-when{width:44px}.cx-mini li.past{color:var(--mut)}.cx-mini li .cx-new{margin:0 0 0 auto}.cx-mini .cx-task:first-of-type{border-top:0}
 .cx-acc>.p-note{padding:12px 18px 14px;border-top:1px solid var(--line2)}
 .cx-d>header{align-items:center;gap:13px;padding:16px 18px}.cx-d>header h2,.cx-facts>header h2{font-size:18px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.cx-d>header p,.cx-facts>header p{color:var(--mut);font-size:14px}
 .cx-stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line2);font-weight:550}
@@ -135,8 +137,7 @@
 button.cx-tr{cursor:pointer}button.cx-tr:hover{background:#faf9f5}
 .cx-tr.th{color:var(--mut);font-size:13.5px;font-weight:550;border-top:0;border-bottom:1px solid var(--hair);padding-block:10px}.cx-tr.th+.cx-tr{border-top:0}
 .cx-tr.q{grid-template-columns:minmax(0,1fr) auto}.cx-tr.q>.ico{color:var(--mut)}
-.cx-tr .cx-who b{display:block;color:var(--ink)}
-.cx-done{display:inline-flex;align-items:center;gap:8px;color:var(--ink2);white-space:nowrap}
+.cx-tr .cx-who>span{color:var(--mut);font-size:13.5px}.cx-tr .cx-who b{display:block;color:var(--ink);font-size:15px}
 .cx-task{display:flex;align-items:center;gap:16px;padding:2px 18px;border-top:1px solid var(--line2);line-height:1.4}
 .cx-task label{flex:1;display:flex;align-items:center;gap:12px;min-height:50px;cursor:pointer;color:var(--mut);font-size:14px}.cx-task b{display:block;font-weight:550;font-size:15px;color:var(--ink)}
 .cx-task input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--pri);cursor:pointer}.cx-task.done b{font-weight:400;color:var(--mut);text-decoration:line-through}
@@ -159,20 +160,22 @@ button.cx-tr{cursor:pointer}button.cx-tr:hover{background:#faf9f5}
 .cx-tl p{color:var(--ink2)}.cx-tl .btn{margin-top:8px}
 .cx-facts>header{align-items:center;gap:12px;padding:14px 18px}.cx-facts>.p-facts{padding:6px 18px 10px}.cx-facts .p-facts>div{padding:7px 0}.cx-facts dd>span{display:block;font-size:13.5px;color:var(--mut)}.cx-facts dd{overflow-wrap:anywhere}
 
-/* something arrives: a plain card, bottom right */
-#cx-toasts{position:fixed;z-index:32;right:var(--gut);bottom:20px;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 24px))}
+/* something arrives: a plain card, bottom left, where it covers no button */
+#cx-toasts{position:fixed;z-index:32;left:var(--gut);bottom:20px;display:flex;flex-direction:column;gap:8px;width:min(360px,calc(100vw - 24px))}
 .cx-toast{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line-strong);border-radius:12px;background:#fff;color:var(--ink);text-align:left;font:inherit;font-size:14.5px;line-height:1.4;box-shadow:0 16px 40px -20px rgba(11,11,15,.4);transition:opacity .25s}
 .cx-toast:hover{background:#faf9f5}.cx-toast b{display:block;font-weight:600}.cx-toast>span:last-child{flex:1;min-width:0}.cx-toast span>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}.cx-toast.gone{opacity:0}
 
-@media(max-width:1180px){.cx-split,.cx-filed{grid-template-columns:minmax(0,1fr)}.cx-world{width:100%;justify-content:space-between;padding-top:2px}}
+@media(max-width:1180px){.cx-split,.cx-filed{grid-template-columns:minmax(0,1fr)}.cx-split>.cx-d{grid-row:auto}.cx-world{width:100%;justify-content:space-between;padding-top:2px}}
 @media(max-width:860px){
   .cx-next{justify-content:flex-start;width:100%}.cx-next .btn{flex:1 1 auto;justify-content:center}.cx-left{width:100%}
   .cx-tabs{margin-inline:calc(var(--gut) * -1);padding-inline:calc(var(--gut) - 8px);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.cx-tabs::after{content:"";flex:0 0 22px}
-  .cx-world{align-items:flex-start;padding:8px 0}.cx-notif{right:0;left:0;width:auto}
+  /* less above the content on a phone: the tabs first, the line about the simulation under them, the intro only on Accounts */
+  .cx-bar{flex-wrap:wrap;border-bottom:0}.cx-tabs{box-shadow:inset 0 -1px 0 var(--hair);margin-bottom:0;flex:1 1 100%}.crm:not(.cx-v-home) .p-head p{display:none}
+  .cx-world{align-items:flex-start;padding:10px 0 0}.cx-notif{right:0;left:0;width:auto}
   /* the accounts as a list: who, and where the call stands */
   .cx-tbl thead{display:none}.cx-tbl,.cx-tbl tbody,.cx-tbl tr,.cx-tbl td{display:block}.cx-tbl tr{position:relative;padding:12px 16px;border-top:1px solid var(--line2)}.cx-tbl tbody tr:first-child{border-top:0}
   .cx-tbl td{padding:0!important;border:0;background:none!important;box-shadow:none!important}.cx-tbl td:nth-child(2),.cx-tbl td:nth-child(3){display:none}.cx-tbl td:nth-child(4){margin:8px 0 0 47px;font-size:14px}.cx-tbl tr.on{background:var(--lav2);box-shadow:inset 3px 0 0 var(--pri)}
-  .cx-d>footer>*{flex:1 1 auto;justify-content:center}
+  .cx-d>footer>*{flex:1 1 auto;justify-content:center}.cx-day2{grid-template-columns:minmax(0,1fr)}
   /* list first; what you open takes the card */
   .cx-two{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;overflow:visible}.cx-list{border-right:0;overflow:visible}.cx-two:not(.has)>.cx-pane,.cx-two.has>.cx-list{display:none}.cx-pane{overflow:visible}
   .cx-mrow.on,.cx-chan.on{background:none;box-shadow:none}
@@ -182,7 +185,7 @@ button.cx-tr{cursor:pointer}button.cx-tr:hover{background:#faf9f5}
   .cx-week{display:none}.cx-agenda{display:block;padding:0 0 6px}.cx-agenda h3{padding:16px 16px 8px}
   .cx-ag{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--line2)}.cx-ag>span{width:44px;flex:none;color:var(--mut);font-variant-numeric:tabular-nums}.cx-ag b{display:block;font-weight:550}.cx-ag div>span{color:var(--mut);font-size:14px}.cx-ag.done b{font-weight:400;color:var(--mut)}.cx-ag.mine{box-shadow:inset 3px 0 0 var(--pri);background:var(--lav2)}
   .cx-kan{grid-template-columns:repeat(var(--n),72vw);padding:14px 16px}
-  .cx-tr.th{display:none}.cx-tr:not(.q){grid-template-columns:minmax(0,1fr) auto;padding-inline:16px}.cx-tr:not(.q)>:nth-child(n+3){display:none}.cx-tr>span:nth-child(2):not(.cx-done):not(.cx-st){text-align:right;font-size:14px;max-width:36vw}.cx-tr.q{padding-inline:16px}.cx-tel{display:none}
+  .cx-tr.th{display:none}.cx-tr:not(.q){grid-template-columns:minmax(0,1fr) auto;padding-inline:16px}.cx-tr:not(.q)>:nth-child(n+3){display:none}.cx-tr>span:nth-child(2):not(.cx-st){text-align:right;font-size:14px;max-width:36vw}.cx-tr.q{padding-inline:16px}.cx-tel{display:none}
   .cx-task{padding-inline:16px;gap:10px}.cx-ask kbd{display:none}.cx-rows h3{padding-inline:16px}
   .cx-l{flex-direction:column;gap:0}.cx-main>.cx-bar .rm-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
   #cx-toasts{left:12px;right:12px;width:auto;bottom:12px}
