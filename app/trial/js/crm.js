@@ -48,14 +48,19 @@
   const doneOf = pid => ['wrap', 'logged'].includes(phaseOf(pid));
   const durOf = pid => { const d = (TC() ? TC().dur(pid) : (recOf(pid) || {}).dur) || 0; return `${Math.floor(d / 60)}:${two(d % 60)}`; };
   const atOf = pid => (crm.callAt || {})[pid] || (pid === 'jonas' && crm.doneAt) || '';
-  const nextCall = () => TC() ? TC().next() : 'jonas';
+  /* the hour as the frame sees it (js/nav-pro.js). With a sample hour loaded the calls are done although nobody dialled here:
+     those accounts read as done, and the next step is the results, not a call. Read once per repaint. */
+  let hourAt = 0, hourNow = null;
+  const hour = () => { if (Date.now() - hourAt > 200) { hourNow = typeof PRO !== 'undefined' && PRO.hour ? PRO.hour() : null; hourAt = Date.now(); } return hourNow; };
+  const sampleDone = pid => { const H = hour(); return !!H && phaseOf(pid) === 'idle' && PIDS.indexOf(pid) < H.done; };
+  const nextCall = () => PIDS.find(p => phaseOf(p) !== 'logged' && !sampleDone(p)) || null;
   const canDial = pid => nextCall() === pid && !(TC() && TC().busy());
   const callPhase = () => phaseOf('jonas');
   const callDone = () => doneOf('jonas');
   /* the stage of a deal: moved by hand, or by the call you logged, whichever came last */
   const stageOf = id => { const r = PID_OF[id] && recOf(PID_OF[id]), m = crm.moved[id]; return m && (m.after || !(r && r.stage)) ? m.stage : r && r.stage ? r.stage : W.deals[id].stage; };
   /* Katrin asked for two minutes after the first call: until you joined her, that comes before Aylin */
-  const katrinWaits = () => nextCall() === 'aylin' && phaseOf('jonas') === 'logged' && !(crm.met || (crm.met = readLog().some(e => e.type === 'debrief.join')));
+  const katrinWaits = () => nextCall() === 'aylin' && phaseOf('jonas') === 'logged' && !(crm.met || (crm.met = (hour() || {}).met || readLog().some(e => e.type === 'debrief.join')));
 
   /* ---------- people ---------- */
   const PEEP = { katrin: T.manager.name, you: 'You', jonas: T.prospects.jonas.name, aylin: T.prospects.aylin.name, tom: T.prospects.tom.name };
@@ -141,7 +146,7 @@
     ];
   }
   const AUTO = { log: 'jonas', 'log-aylin': 'aylin', 'log-tom': 'tom', jonas: 'jonas', aylin: 'aylin', tomcall: 'tom' };
-  const autoDone = id => !!AUTO[id] && phaseOf(AUTO[id]) === 'logged';
+  const autoDone = id => !!AUTO[id] && (phaseOf(AUTO[id]) === 'logged' || sampleDone(AUTO[id]));
   const taskDone = t => !!(crm.tasksDone[t.id] || autoDone(t.id));
   const isNewMail = m => !crm.read[m.id] && !!(m.unread || m.id === 'tom');
   const unreadMail = () => mails().filter(isNewMail).length;
@@ -152,7 +157,7 @@
     const btn = (label, attrs, icon, ghost) => `<a class="btn ${ghost ? 'ghost' : ''}" ${attrs}>${ic(icon, 17)}${label}</a>`;
     const open = PIDS.find(p => ['ringing', 'live', 'wrap'].includes(phaseOf(p)));
     if (open) return btn(phaseOf(open) === 'wrap' ? `Log your call with ${fname(open)}` : `Back to your call with ${fname(open)}`, `href="#call-${open}"`, 'phone');
-    const nx = nextCall(); if (!nx) return btn('Open your results', 'href="#results"', 'flag');
+    const nx = nextCall(); if (!nx || (hour() || {}).unlocked) return btn('Open your results', 'href="#results"', 'flag');
     const dial = ghost => btn(`Call ${fname(nx)}`, `href="#call-${nx}" data-dial="${nx}"`, 'phone', ghost);
     return katrinWaits() ? dial(true) + btn('Join Katrin for your 1:1', 'href="#debrief"', 'video') : dial(false);
   }
@@ -191,14 +196,14 @@
   /* where a call stands, in the words of the list: never its result, that comes after the hour */
   function callState(pid) {
     const ph = phaseOf(pid), n = PIDS.indexOf(pid) + 1;
-    if (ph === 'logged') return ['done', `Call ${n} done, logged`];
+    if (ph === 'logged' || sampleDone(pid)) return ['done', `Call ${n} done, logged`];
     if (ph === 'wrap') return ['now', 'Call ended, not logged yet'];
     if (ph === 'ringing' || ph === 'live') return ['now', 'On the call now'];
     return nextCall() === pid ? ['now', 'Next'] : ['todo', 'Later'];
   }
   const state = pid => { const [st, x] = callState(pid); return `<span class="cx-st">${PRO.mark(st)}${x}</span>`; };
   function accountCard(pid) {
-    const p = T.prospects[pid], id = DEAL_OF[pid], d = W.deals[id], acts = W.activity[id], note = acts.find(x => x.kind === 'note'), ph = phaseOf(pid);
+    const p = T.prospects[pid], id = DEAL_OF[pid], d = W.deals[id], acts = W.activity[id], note = acts.find(x => x.kind === 'note'), ph = phaseOf(pid), done = callState(pid)[0] === 'done';
     const sig = (x, extra = '') => `<li><div><span>${x[0]}</span><span class="cx-when">${x[1]}</span></div>${extra}</li>`;
     const sigs = acts.filter(x => ['web', 'open', 'reply', 'form', 'email'].includes(x.kind)).slice(0, 3).map(x => {
       const k = actKey(id, x);
@@ -209,11 +214,11 @@
     });
     if (pid === 'tom' && crm.tom) sigs.unshift(sig([`Emailed you: “${esc(T.curveball ? T.curveball.subj : W.tomMail.s)}”`, `Today, ${crm.tom.t}`], `<button class="cx-more" data-view="inbox" data-mail="tom">${(crm.thread.tom || []).length ? 'Open the thread' : crm.read.tom ? 'Answer him' : 'Open his email'}${ic('right', 15)}</button>`));
     const k = note && actKey(id, note);
-    const call = ph === 'logged' ? `<span class="cx-st">${PRO.mark('lock')}Your review comes after the hour</span>`
+    const call = done ? `<span class="cx-st">${PRO.mark(nextCall() ? 'lock' : 'done')}${nextCall() ? 'Your review comes after the hour' : 'Your results are open'}</span>`
       : ['ringing', 'live', 'wrap'].includes(ph) ? `<a class="btn ghost" href="#call-${pid}">${ic('phone', 17)}${ph === 'wrap' ? 'Log this call' : 'Back to the call'}</a>`
       : canDial(pid) ? `<a class="btn ghost" href="#call-${pid}" data-dial="${pid}">${ic('phone', 17)}Call ${fname(pid)}</a>` : `<span class="cx-st">${PRO.mark('todo')}Call ${PIDS.indexOf(pid) + 1}, after ${fname(nextCall() || pid)}</span>`;
     return `<aside class="p-card cx-d" aria-label="${p.name}"><header>${av(pid, 52)}<div><h2>${p.name} <span class="rm-ai">AI buyer</span></h2><p>${p.role} at ${p.co}, ${p.size} people in ${p.city}</p></div></header>
-      <div class="cx-stat">${state(pid)}<span class="cx-when">${ph === 'logged' ? `Called at ${atOf(pid) || wnow()}` : `Call due ${dueOf(pid)}`}</span></div>
+      <div class="cx-stat">${state(pid)}<span class="cx-when">${done ? (atOf(pid) ? `Called at ${atOf(pid)}` : 'Called today') : `Call due ${dueOf(pid)}`}</span></div>
       ${pid === 'aylin' && katrinWaits() ? '<p class="cx-hint">Katrin wants two minutes with you before this call.</p>' : ''}
       <section><h3>${note ? 'Note from Sam Becker' : 'From Sam’s handover email'}</h3><blockquote>“${note ? esc(nice(crm.open[k] ? note.full : note.b)) : HANDOVER}”</blockquote>
        <div class="cx-by"><span class="cx-when">Sam Becker, ${note ? note.t : 'Dec 14'}</span>${note ? more(k, 'note', 'Show less', 'Read the whole note') : `<button class="cx-more" data-view="inbox" data-mail="sam">Read the handover${ic('right', 15)}</button>`}</div></section>
@@ -221,16 +226,26 @@
       <section><dl class="p-facts"><div><dt>Works with</dt><dd>${d.uses === 'Unknown' ? 'Not known yet' : d.uses}</dd></div><div><dt>Deal stage</dt><dd>${stageOf(id)}</dd></div><div><dt>Phone</dt><dd>${p.phone}</dd></div>${d.others.map(o => `<div><dt>Also there</dt><dd>${o[0]}, ${nice(o[1])}</dd></div>`).join('')}</dl></section>
       <footer><button class="btn ghost" data-view="deal" data-deal="${id}">Open the whole file</button>${call}</footer></aside>`;
   }
+  /* under the queue: the rest of your day, one click from its tab */
+  function todayCard() {
+    const ev = events().filter(e => e.d === 2).sort((a, b) => a.h - b.h), m = wmin() / 60;
+    return `<section class="p-card cx-mini"><header><h2>Today</h2><button class="p-link" data-view="cal">Open the calendar</button></header><ul>${ev.map(e => { const now = m >= e.h && m < e.h + e.len; return `<li class="${e.done || m >= e.h + e.len ? 'past' : ''}"><span class="cx-when">${hhmm(e.h)}</span><span>${esc(nice(e.t))}</span>${now ? '<small class="cx-new">Now</small>' : ''}</li>`; }).join('')}</ul></section>`;
+  }
+  function tasksCard() {
+    const open = tasks().filter(t => t.today && !taskDone(t));
+    return `<section class="p-card cx-mini"><header><h2>Your tasks today</h2><button class="p-link" data-view="tasks">All tasks</button></header>${open.length ? open.slice(0, 5).map(t => taskRow(t)).join('') : '<p class="cx-none">All done for today.</p>'}</section>`;
+  }
   function accountsView() {
-    const sel = frontOf(), done = PIDS.filter(p => phaseOf(p) === 'logged').length, open = PIDS.find(p => phaseOf(p) === 'wrap');
+    const sel = frontOf(), done = PIDS.filter(p => callState(p)[0] === 'done').length, open = PIDS.find(p => phaseOf(p) === 'wrap');
     /* after a call the candidate could expect a result here: say plainly that it comes later */
     const facts = done || open ? PRO.facts([...(done ? [['done', `Call ${done} of ${PIDS.length} done`], ['done', 'Logged in the CRM']] : []), ...(open ? [['now', `Your call with ${fname(open)} is not logged yet`]] : []), done === PIDS.length ? ['done', 'Your results are open'] : ['lock', 'Your review comes after the hour']]) : '';
     return `${facts}<div class="cx-split"><section class="p-card cx-acc"><header><h2>Your call queue today</h2><span class="p-mut">In this order</span></header>
-      <table class="cx-tbl"><thead><tr><th>Account</th><th>Deal stage</th><th>Call due</th><th>Status</th></tr></thead><tbody>${PIDS.map(pid => {
+      <table class="cx-tbl" aria-label="Your call queue"><thead><tr><th>Account</th><th>Deal stage</th><th>Call due</th><th>Status</th></tr></thead><tbody>${PIDS.map(pid => {
         const p = T.prospects[pid], mail = pid === 'tom' && crm.tom && !crm.read.tom;
         return `<tr class="${pid === sel ? 'on' : ''}" data-front="${pid}"><td><button class="cx-who" data-front="${pid}" aria-pressed="${pid === sel}">${av(pid, 36)}<span><b>${p.name}</b> <span class="rm-ai">AI buyer</span><small>${p.role}, ${p.co}</small></span></button></td><td>${stageOf(DEAL_OF[pid])}</td><td>${dueOf(pid)}</td><td>${state(pid)}${mail ? '<small class="cx-new">New email</small>' : ''}</td></tr>`;
       }).join('')}</tbody></table>
-      <p class="p-note">Calls go in this order. Every buyer is played by AI. What you see here is what a new rep finds in the CRM on day one: the last rep’s notes, website visits and emails.</p></section>${accountCard(sel)}</div>`;
+      <p class="p-note">Calls go in this order. Every buyer is played by AI. What you see here is what a new rep finds in the CRM on day one: the last rep’s notes, website visits and emails.</p></section>${accountCard(sel)}
+      <div class="cx-day2">${todayCard()}${tasksCard()}</div></div>`;
   }
 
   /* ---------- the other tools: each one a page (a card) under the tabs ---------- */
@@ -450,11 +465,14 @@
     if (callDone() && !crm.doneAt) { crm.doneAt = wnow(); crm.doneSec = Math.round(e); save(); }
     fire('ole', e >= 25 && crm.view !== 'chat', () => chatIn('sales-floor', 'ole', 'Anyone else getting an echo on the dialer? Headset fixed it for me.', false));
     fire('tom', e >= 240 || callDone(), () => tomArrive(callDone() ? 'after-call' : 'crm'));
-    fire('nudge', e >= 180 && !crm.dialAt && !callDone(), () => { track('manager.nudge', { reason: 'not dialed yet', secs: Math.round(e) }); chatIn('dm-katrin', 'katrin', 'All good? Jonas is usually easiest to reach before 10.', true); });
+    fire('nudge', e >= 180 && !crm.dialAt && !callDone() && !sampleDone('jonas'), () => { track('manager.nudge', { reason: 'not dialed yet', secs: Math.round(e) }); chatIn('dm-katrin', 'katrin', 'All good? Jonas is usually easiest to reach before 10.', true); });
     fire('logask', callPhase() === 'wrap' && crm.doneSec && e - crm.doneSec >= 40, () => { track('manager.nudge', { reason: 'call not logged' }); chatIn('dm-katrin', 'katrin', 'Saw you finished with Jonas. Log it before our 1:1, please.', true); });
     fire('remind', wmin() >= 10 * 60 + 15, () => notify({ who: 'katrin', title: 'In 15 min: 1:1 Katrin / You', body: '10:30, room “Elbe”', go: { view: 'cal' } }));
   }
   setInterval(worldTick, 1000);
+  /* the hour moved on somewhere else (a call was graded, a sample hour was loaded): repaint if that changes what this page says */
+  let hourSig = '';
+  document.addEventListener('hour:update', () => { hourAt = 0; const H = hour() || {}, sig = [H.done, H.unlocked, H.met].join(); if (sig !== hourSig) { hourSig = sig; paint(); } });
   /* candidate-side toasts never follow you off the CRM (results, employer pages), and you always come back to Accounts, on the next buyer */
   addEventListener('hashchange', () => { if (!onCrm()) { const b = document.getElementById('cx-toasts'); if (b) b.innerHTML = ''; Object.assign(crm, { view: 'home', front: null, notifOpen: false }); save(); } });
 

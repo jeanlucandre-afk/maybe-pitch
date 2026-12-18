@@ -29,7 +29,7 @@ PRO.next = () => {
   return { label: `Prepare call ${H.pids.indexOf(H.next) + 1} with ${first(H.next)}`, href: '#crm' };
 };
 /* the header every screen starts with: its name (as in the top bar), and in one line what it is and what you can do here */
-PRO.head = (title, line, right = '') => `<header class="p-head"><div><h1>${title}</h1><p>${line}</p></div>${right}</header>`;
+PRO.head = (title, line, right = '') => `<div class="p-head"><div><h1>${title}</h1><p>${line}</p></div>${right}</div>`;
 /* a row of facts with their state: PRO.facts([['done', 'Call 1 of 3 done'], ['lock', 'Your review comes after the hour']], buttons) */
 PRO.mark = st => `<i class="p-mark ${st}">${st === 'done' ? ic('check', 11) : st === 'lock' ? ic('padlock', 13) : ''}</i>`;
 PRO.facts = (rows, acts = '') => `<section class="p-card p-done"><ul>${rows.map(([st, x]) => `<li class="${st}">${PRO.mark(st)}${x}</li>`).join('')}</ul>${acts ? `<div class="p-acts">${acts}</div>` : ''}</section>`;

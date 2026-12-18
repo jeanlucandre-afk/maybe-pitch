@@ -39,7 +39,7 @@ function cKatrin() {
     <form id="clwf" autocomplete="off"><input id="clwi" aria-label="Ask Katrin privately" maxlength="400" placeholder="Ask privately, ${esc(first())} can’t hear"><button aria-label="Send">${ic('send', 16)}</button></form></section>`;
 }
 const cTile = (who, id, name, sub, tag = '') => `<div class="p-tile ${who}">${av(id, who === 'them' ? 148 : 104)}<canvas data-wave="${who}" aria-hidden="true"></canvas>
-    <footer><span><b>${esc(name)}</b>${tag}${sub ? `<small>${sub}</small>` : ''}</span><em data-state="${who}"></em></footer></div>`;
+    <footer role="none"><span><b>${esc(name)}</b>${tag}${sub ? `<small>${sub}</small>` : ''}</span><em data-state="${who}"></em></footer></div>`;
 
 /* ---------- before the call. Opening this screen does not dial by itself: a call starts when you press Call, here or in the CRM
    (any button or link with data-dial). So looking around the top bar, or stepping through with [ and ], never starts one. ---------- */
