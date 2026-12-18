@@ -31,7 +31,7 @@ const PRO = (() => {
   (function loop(now) {
     requestAnimationFrame(loop);
     const cs = document.querySelectorAll('canvas[data-wave]'); if (!cs.length) return;
-    const s = SCREENS[(location.hash.slice(1) || 'start').split('-')[0]], v = s && s.voice ? s.voice() : { who: 'listen', level: 0 };
+    const s = SCREENS[(location.hash.slice(1) || 'onboarding').split('-')[0]], v = s && s.voice ? s.voice() : { who: 'listen', level: 0 };
     if (v.who === 'them' || v.who === 'you') peak[v.who] = Math.max(peak[v.who], v.level || 0);
     if (v.who !== who) {
       who = v.who; document.body.dataset.who = who;
