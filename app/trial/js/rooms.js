@@ -42,7 +42,7 @@ const ISL = {
 const ROOM = (() => {
   const isl = $('#island'), mapEl = $('#map');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const hash = () => location.hash.slice(1) || 'start', name = () => hash().split('-')[0], arg = () => hash().slice(name().length + 1);
+  const hash = () => location.hash.slice(1) || 'onboarding', name = () => hash().split('-')[0], arg = () => hash().slice(name().length + 1);
   const val = (v, ...a) => typeof v === 'function' ? v(...a) : v;
 
   /* A screen's own buttons (what island() returns) are painted where the screen put <div data-acts></div>, next to what they act
@@ -179,7 +179,6 @@ const ROOM = (() => {
     if (!document.startViewTransition || still.matches || !app.innerHTML) { go(); return; }
     const t = document.startViewTransition(go); [t.ready, t.finished, t.updateCallbackDone].forEach(p => p.catch(() => { }));
   }
-  /* SCREENS.start, the cover, is in js/cover-pro.js */
 
   return { open, island, map, sync, fake, listen, tone: t => { document.body.dataset.tone = t; } };
 })();

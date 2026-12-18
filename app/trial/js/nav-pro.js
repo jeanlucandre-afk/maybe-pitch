@@ -1,5 +1,6 @@
 /* MAYBE trial · navigation (18 Dec, after Boris tried it live). One fixed bar at the top, the same on every screen: the logo, the
-   overview, the candidate's five sections with their state, the company's two, and a small Presenter button. The section names
+   candidate's five sections with their state, the company's two, and a small Presenter button. There is no cover page: the
+   demo is the software, and it opens on the onboarding, as in Luc's design. The section names
    are the ones of Luc's design. A screen's own buttons live inside the screen, next to what they act on (js/rooms.js paints
    island() into the screen's <div data-acts></div>). Also here: where the hour stands (PRO.hour), the next step (PRO.next), the
    header every screen starts with (PRO.head) and the row of facts shown when something is finished (PRO.facts).
@@ -15,7 +16,8 @@ PRO.hour = () => {
   const log = readLog(), has = t => log.some(e => e.type === t);
   let advice = false; try { advice = !!sessionStorage.getItem('maybe-trial-feedback'); } catch { }
   const done = Math.max(pids.filter(p => phase(p) === 'logged').length, window.MAYBE_HOUR ? MAYBE_HOUR.calls().length : 0), over = Date.now() - trialStart >= 3600e3;
-  return { pids, phase, open, next, done, total: pids.length, left: Math.max(0, pids.length - done), begun: has('hour.start') || done > 0 || !!open, met: advice || has('debrief.end'), unlocked: done >= pids.length || (over && done > 0) };
+  const joined = has('debrief.join'), inMeeting = location.hash === '#debrief' && !(has('debrief.end') || has('debrief.left_early')); // the 1:1 counts as done once it is over (or, in a sample hour, once its advice exists), not while you sit in it
+  return { pids, phase, open, next, done, total: pids.length, left: Math.max(0, pids.length - done), begun: has('hour.start') || done > 0 || !!open, joined, met: !inMeeting && (joined || advice), unlocked: done >= pids.length || (over && done > 0) };
 };
 /* the next thing to do in the hour */
 PRO.next = () => {
@@ -38,12 +40,12 @@ const TOP = (() => {
   const sample = () => { try { return sessionStorage.getItem('maybe-sample'); } catch { return null; } };
   const SAY = { done: 'done', todo: 'not done yet', lock: 'locked' };
   function html() {
-    const h = location.hash.slice(1) || 'start', r = h.split('-')[0], H = PRO.hour();
+    const h = location.hash.slice(1) || 'onboarding', r = h.split('-')[0], H = PRO.hour();
     const item = (k, href, label, st = '', more = '') => `<li class="${st} ${r === k ? 'on' : ''}"><a href="#${href}" ${r === k ? 'aria-current="page"' : ''}>${st ? PRO.mark(st) : ''}<span>${label}</span>${more ? `<small>${more}</small>` : ''}${st ? `<span class="sr">, ${SAY[st]}</span>` : ''}</a></li>`;
     const callTo = r === 'call' && h !== 'call' ? h : 'call-' + (H.open || H.next || H.pids[H.pids.length - 1]);
     let cand = T.cands[0].id; try { cand = r === 'candidate' ? h.slice(10) || cand : eSel(eLineup()).id; } catch { }
-    return `<a class="top-logo" href="#start" aria-label="MAYBE, overview"><span class="map-word">MAYBE<i></i></span></a>
-      <nav class="top-tabs" aria-label="Sections"><ol>${item('start', 'start', 'Overview')}</ol>
+    return `<a class="top-logo" href="#onboarding" aria-label="MAYBE"><span class="map-word">MAYBE<i></i></span></a>
+      <nav class="top-tabs" aria-label="Sections">
         <div class="top-g" role="group" aria-labelledby="top-c"><span class="top-l" id="top-c">Candidate</span><ol class="steps">
           ${item('onboarding', 'onboarding', 'Onboarding', H.begun ? 'done' : 'todo')}${item('crm', 'crm', 'CRM', H.done || H.open ? 'done' : 'todo')}${item('call', callTo, 'Live call', H.done >= H.total ? 'done' : 'todo', `${H.done} of ${H.total}`)}
           ${item('debrief', 'debrief', '1:1', H.met ? 'done' : 'todo')}${item('results', 'results', 'Results', H.unlocked ? 'todo' : 'lock', H.unlocked ? '' : `after your ${H.total} calls`)}</ol></div>

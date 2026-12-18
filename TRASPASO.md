@@ -1,3 +1,44 @@
+# TRASPASO · DISEÑO 4 (serio) · rama `boris/serio` · carpeta `C:\dev\maybe-serio`
+
+> Al día: 18-dic 00:55 (Berlín). Plazo final 07:30. Sin push. Servidor: `$env:PORT=3050; node api/_voice/dev-server.js`.
+> El diseño 3 sigue intacto en `boris/rediseno` (no tocar). Si el 4 no llega bien, va el diseño 2 (`boris/final-v3`).
+
+## Qué pidió Boris (por orden)
+1. Diseño 4 = el 3 corregido: serio, retratos pequeños, papel y blanco, datos y procedencia. Muestra de 3 pantallas: hecha.
+2. Portada nueva para empresas («See the work, not the CV»): se hizo y Boris la RETIRÓ (punto 4). `js/cover-pro.js` borrado; queda en el historial (`5d29366`).
+3. 18-dic, tras probarlo en vivo: navegación «súper confusa» → barra SUPERIOR fija igual en todas las pantallas con los nombres de Luc
+   (Overview | Candidate: Onboarding · CRM · Live call · 1:1 · Results | Company: Cohort · Candidate | Presenter), acciones dentro de
+   cada pantalla, una línea que diga qué es cada pantalla; y dejar EVIDENTE que el resultado llega al final (candado en la barra,
+   tarjeta neutra al colgar, estado claro si se abre Results antes). Aplicar a TODAS las pantallas.
+
+4. 18-dic 01:00, corrección: SIN portada ni «Overview». La demo es el software: la raíz abre `#onboarding`, como en Luc. La barra
+   queda: Candidate (Onboarding · CRM · Live call · 1:1 · Results) | Company (Cohort · Candidate) | Presenter. La bienvenida de
+   Katrin: su mensaje centrado y protagonista, sobrio, con subtítulos y su voz; sin columna lateral (avisado a D).
+
+## Hecho (commits en `boris/serio`)
+- `aaa4d29` barra superior (`js/nav-pro.js`, `css/nav-pro.css`), menú Presenter pequeño, `PRO.hour()`, `PRO.next()`, `PRO.head()`,
+  `PRO.facts()`; botones dentro de la pantalla (`<div data-acts>` o propios); Results bloqueado con explicación; tarjeta al colgar.
+- `465dbe0` `app/trial/PRO.md`: la guía del diseño 4 para quien construya.
+- `3ede347` capturas `muestra-serio/NAV-*.png`.
+- `c72fc3a` abrir `#call-<pid>` ya no marca solo: pantalla previa con «Call Jonas»; solo marca directo lo que lleve `data-dial`.
+- 441/441 pruebas; `git diff --stat HEAD -- api assets` vacío; llamada con motor de voz simulado bien a 1440 y 375.
+
+## En marcha (constructores, cada uno en su carpeta y rama desde `465dbe0`)
+- D (`C:\dev\maybe-r-katrin`, `boris/s-katrin`): Onboarding y 1:1. Archivos: `js/onboarding.js`, `css/onboarding.css`, `js/debrief.js`, `css/debrief.css`.
+- C (`C:\dev\maybe-r-crm`, `boris/s-crm`): CRM y todas sus vistas. Archivos: `js/crm.js`, `css/crm.css`.
+- B (`C:\dev\maybe-r-empresa`, `boris/s-empresa`): Candidate y sus hojas. Archivos: `js/employer.js`, `css/employer.css`.
+- Primera entrega 02:30, final 04:00. Las junto yo en `boris/serio` (etiqueta `antes-de-juntar-*` antes de cada unión).
+
+## Falta
+- Juntar las tres ramas; recorrido entero con clics a 1440 y 375; 441 pruebas; capturas de todas las pantallas.
+- Captura de la navegación sobre el CRM ya rehecho (la de ahora enseña el CRM antiguo debajo de la barra nueva).
+- Quitar al final lo que ya no se use del diseño 3 (isla de reserva, `peep.js` si nadie lo pide).
+
+## Sin comprobar
+- Voz real de OpenAI (no hay clave aquí), calificación y Katrin con IA, Safari, teléfono físico.
+
+---
+
 # CERRADO (17-dic, noche): este diseño NO va al inversor
 
 Decisión de Boris, por la planificación: «muy bonito, pero parece un videojuego; le quita seriedad y credibilidad». Al inversor va la v3 del chat D
